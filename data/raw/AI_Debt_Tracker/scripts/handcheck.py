@@ -62,9 +62,14 @@ HOLDOUT_W5 = ["1652044-2025-03-31", "51143-2025-06-30", "1083301-2025-06-30", "1
 # company is left that was never hand-checked, so the Week 5 continuation rule picks them all. Graded once.
 HOLDOUT_W6 = ["1341439-2024-12-31", "1652044-2025-06-30", "1835632-2024-12-31", "1101239-2025-06-30",
               "1326801-2025-06-30"]
+# Week 7's held-out set, drawn after the P59 fix (seed 20261127) and before any of them was read, by Week 5's
+# continuation rule. Graded once.
+HOLDOUT_W7 = ["1640147-2025-03-31", "1083301-2025-03-31", "1868275-2024-12-31", "51143-2025-03-31",
+              "2488-2024-12-31"]
 DRAW_SEEDS = {"week 3": (20261031, EPISODES + HOLDOUT), "week 4": (20261107, EPISODES + HOLDOUT + HOLDOUT_W3),
               "week 5": (20261113, EPISODES + HOLDOUT + HOLDOUT_W3 + HOLDOUT_W4),
-              "week 6": (20261120, EPISODES + HOLDOUT + HOLDOUT_W3 + HOLDOUT_W4 + HOLDOUT_W5)}
+              "week 6": (20261120, EPISODES + HOLDOUT + HOLDOUT_W3 + HOLDOUT_W4 + HOLDOUT_W5),
+              "week 7": (20261127, EPISODES + HOLDOUT + HOLDOUT_W3 + HOLDOUT_W4 + HOLDOUT_W5 + HOLDOUT_W6)}
 
 RATE = re.compile(r"(\d{1,2}\.\d{1,4})\s*%")
 YEAR = re.compile(r"\b(20[2-7]\d)\b")
@@ -77,7 +82,7 @@ def episodes(ids: list[str] | None = None) -> dict:
     with open(ROOT / "manifests" / "dev.csv", encoding="utf-8") as f:
         rows = {e["episode_id"]: e for e in csv.DictReader(line for line in f if not line.startswith("#"))}
     return {k: rows[k] for k in (ids if ids is not None
-                                 else EPISODES + HOLDOUT + HOLDOUT_W3 + HOLDOUT_W4 + HOLDOUT_W5 + HOLDOUT_W6)}
+                                 else EPISODES + HOLDOUT + HOLDOUT_W3 + HOLDOUT_W4 + HOLDOUT_W5 + HOLDOUT_W6 + HOLDOUT_W7)}
 
 
 def draw(week: str, n: int = 5) -> list[str]:
@@ -312,6 +317,22 @@ Also seen (not graded): the Week 5 set's TeraWulf report now agrees — P47's fi
 convertible-only filer."""
 
 
+FRESH_NOTE_W7 = """Drawn after the P59 fix was written and before any of these reports was transcribed (`HOLDOUT_W7`,
+reproducible with `draw("week 7")`, seed 20261127), by Week 5's continuation rule. The five reports were transcribed
+from their printed text by a Claude subagent given only the printed text, the numbered table rows and four earlier
+transcriptions as format examples — not the answer key, the grader or the code (a model judgment, P8). Two were
+spot-checked against the printed rows before grading (Snowflake's notes table and balance sheet; IBM's short- and
+long-term debt and MD&A total). Graded once.
+
+**Disclosure.** Snowflake's April 2025 10-Q is also the opening report of a later dev episode, and its notes table was
+looked at this week while fixing the opening-ledger reader (P63) — the printed table, not the key's values. The other
+four were not opened by hand before the draw. The subagent flagged one judgment most likely to disagree: IBM prints
+every debt total combined with $1,031 m of finance leases, so the combined $63,284 m was recorded; it agrees.
+
+**Result:** 5 of 5 agree. Four of the five are totals-only (L3), which is a weaker test than Week 6's two L1 reports;
+Constellation's and AMD's 10-K maturity ladders agree too (5 of 5 and 2 of 2 totals)."""
+
+
 def grade_one(ep_id: str, e: dict, ak) -> tuple[str, bool, list[str]]:
     t = json.loads((HC / f"{ep_id}.json").read_text(encoding="utf-8"))
     if t.get("status") == "draft":
@@ -373,8 +394,8 @@ def grade_one(ep_id: str, e: dict, ak) -> tuple[str, bool, list[str]]:
 
 def grade() -> int:
     eps, held, fresh, fresh4 = episodes(EPISODES), episodes(HOLDOUT), episodes(HOLDOUT_W3), episodes(HOLDOUT_W4)
-    fresh5, fresh6 = episodes(HOLDOUT_W5), episodes(HOLDOUT_W6)
-    ak = AnswerKey(extracted_periods(), {int(e["cik"]) for g in (eps, held, fresh, fresh4, fresh5, fresh6)
+    fresh5, fresh6, fresh7 = episodes(HOLDOUT_W5), episodes(HOLDOUT_W6), episodes(HOLDOUT_W7)
+    ak = AnswerKey(extracted_periods(), {int(e["cik"]) for g in (eps, held, fresh, fresh4, fresh5, fresh6, fresh7)
                                          for e in g.values()})
     head = ["| Episode | Company | Report | Level | Printed | Key | Matched | Totals within 2% | Agree? |",
             "|---|---|---|---|---|---|---|---|---|"]
@@ -388,7 +409,8 @@ def grade() -> int:
               ("Week 3 held-out set, re-graded after the Week 4 fixes", fresh),
               ("Week 4 held-out set, re-graded after the Week 5 fixes", fresh4),
               ("Week 5 held-out set, re-graded after the Week 6 fixes", fresh5),
-              ("Week 6 held-out set (fresh; graded once)", fresh6))
+              ("Week 6 held-out set, re-graded after the Week 7 fix (P59)", fresh6),
+              ("Week 7 held-out set (fresh; graded once)", fresh7))
     for title, group in groups:
         present = {k: v for k, v in group.items() if (HC / f"{k}.json").exists()}
         rows, agree, gradable = [], 0, len(group)
@@ -415,6 +437,8 @@ def grade() -> int:
             L += [FRESH_NOTE_W5 + "\n"]
         if group is fresh6:
             L += [FRESH_NOTE_W6 + "\n"]
+        if group is fresh7:
+            L += [FRESH_NOTE_W7 + "\n"]
     L += ["## Review notes\n"] + notes
     gate_path = ROOT / "manifests" / "week2_gate.json"
     gate = json.loads(gate_path.read_text(encoding="utf-8")) if gate_path.exists() else {}

@@ -249,9 +249,16 @@ are still graded per bond. Evidence: [`docs/universe_v1_review.md`](docs/univers
 | P56 | **Existing notes read from a prospectus as new issues.** Descriptions of notes already outstanding, with no amount, added as new bonds. | Week 5 full run (Equinix, 10 of the 26 false additions in L1 episodes). | **Fixed (Week 6):** a new bond with no amount is not added; it becomes a question, and an investigator drops it when the ledger already holds that coupon and year in any currency, or when the model says the filing does not offer it. |
 | P57 | **A proposed offering added as its own bond.** A launch or blank preliminary prospectus has no coupon yet, so its event has no match key and cannot merge with the priced bond. | Week 5 full run (10 false additions: Oracle, CoreWeave, Super Micro, Cipher Mining, Applied Digital, Equinix). | **Fixed (Week 6):** a coupon-less new event is folded into a priced new event of the same year (and currency) filed the same day or later, unless its own filing prices other tranches (a floating-rate note) or it is marked floating; with no priced bond after it, it is a question, not a bond. |
 | P58 | **The banks' option read as a bond.** "Up to an additional $45 million" listed as an instrument (the reader's version of P38). | Week 5 full run (4 false additions) and fresh reader set. | **Fixed (Week 6):** code marks a new instrument whose cited amount follows "additional" or precedes the option words (`reader.mark_options`); the engine records it and does not add it, and its amount never wins a merged bond's principal. |
-| P59 | **An offering compared in the unit of its carrying tag.** Alphabet's 2025 euro notes are tagged with a €6.75 bn face and a $7,903 m carrying amount; the key's offering amount is the carrying one, so it is a *dollar* offering, and a currency-strict L2 comparison with the printed €6.75 bn fails. | Week 6 fresh held-out check (Alphabet 10-Q, June 2025: 3 of 4 offerings). | Open (Week 7): the offering-level twin of P37 — not fixed against the set that found it. |
+| P59 | **An offering compared in the unit of its carrying tag.** Alphabet's 2025 euro notes are tagged with a €6.75 bn face and a $7,903 m carrying amount; the key's offering amount is the carrying one, so it is a *dollar* offering, and a currency-strict L2 comparison with the printed €6.75 bn fails. | Week 6 fresh held-out check (Alphabet 10-Q, June 2025: 3 of 4 offerings). | **Fixed (Week 7):** when an offering's carrying amount is tagged in a unit other than its own currency and a face is tagged in that currency, the face is the offering, in its own currency (`grader.offering_amount`) — only when carrying ÷ face is a plausible exchange rate (0.8–1.6): the first version also caught Microsoft's euro issuance (€4.1 bn original face, $2.7 bn left) and broke the calibration set (9 of 10), so it was narrowed (10 of 10 again). The Week 6 set that found it is now a calibration; Week 7's fresh set was drawn after the fix. |
 | P60 | **An opening report the agent may not read.** Core Scientific's opening reports for two dev episodes are amendments (a 10-K/A and a 10-Q/A) filed on the same day as the target report, and Super Micro's 10-K for June 2024 and 10-Q for September 2024 were filed late, close to the targets that follow them; `edgar_pit` refuses a filing that close to the cut-off (P29's margin), so agent start has no opening ledger there, while B0 and oracle start use it. | Week 6 opening-ledger reader. | Not a defect — the point-in-time rule doing its job. Counted in the A4 gap and stated. |
 | P61 | **The opening-ledger reader's column and units.** (a) A header with one cell per column (Salesforce: Instrument / Maturity Date / Principal Outstanding as of January 31, 2025 / Interest Terms / Contractual Interest Rate) was not read, so the last number in the row, the coupon, was taken as the amount (six bonds in each of two reports). (b) The parser keeps 160 characters of a caption, so "(in thousands)" can be cut off; the table then took the document's commonest unit and a Super Micro total was read in billions. (c) A table of *available* borrowings was read as debt. | Week 6 first pass of the opening-ledger reader on dev. | **Fixed (Week 6), on dev:** a header with one cell per column names the amount column by its period-end date, and a column headed as a rate is never the amount; the document's unit vote counts captions; available-borrowing tables score as off-topic. Every report re-read with the model's saved answer (a cut-off answer asked again); both passes are in `docs/opening_reader.md`. |
+| P62 | **A debt table continued on the next page, skipped.** The parser makes the continuation a second table (caption "Table of Contents"); the model listed its rows on some runs and not on others (Broadcom: 23 of about 40 notes, then 39). | Week 6 opening-ledger reader on dev (Broadcom, two of four reports). | **Fixed (Week 7, dev):** a candidate table the model named no row from, holding at least three rows that state a coupon and a year, is read by code; a bond already read is not read twice. |
+| P63 | **A convertible-only filer's notes table scored as off-topic.** Snowflake prints its notes in a table of net carrying values *and* fair values, so the caption's "fair value" ruled it out; its header (Principal / Unamortized costs / Net carrying value / Fair value) has no label cell. | Week 6 opening-ledger reader (Snowflake, 0 of 2 notes in three reports). | **Fixed (Week 7, dev):** a caption naming carrying values beside fair values is not off-topic; a header that starts its columns with "Principal" names the amount. (Super Micro's convertibles are printed only in prose and on the balance sheet: still not read.) |
+| P64 | **Total debt read from the wrong row.** The model named long-term debt without its current portion, a subtotal, or a cash table as total debt (Alphabet, Amazon, Equinix, Intel, Snowflake). | Week 6: total debt within 2% on 37 of 76 opening reports. | **Fixed (Week 7, dev):** a row labelled total debt or principal is kept; otherwise code sums the balance sheet's debt lines (short-term, current portion, long-term, convertible notes; never leases). 52 of 76 on the same reports. |
+| P65 | **A denomination or a deal's total read as a bond with no maturity.** "Minimum denominations of $2,000" and a multi-tranche offering's total became new bonds with no maturity year: 24 maturity questions in Week 6, almost none a real bond. | Week 6 investigators (Broadcom, IBM, Equinix). | **Fixed (Week 7):** in the engine, an amount with no coupon and no maturity is a denomination under $1 m, or the total of a deal when the same filing prices tranches; recorded, not added, not a question. |
+| P66 | **The same bond held in dollars and read in euros.** Digital Realty's €850 m 3.875% 2033 notes are keyed in dollars ($941 m) with no currency in the label, so the opening ledger holds them in dollars; a filing that names the euro note adds it again, because the engine holds a bond only in the same currency. | Week 7 diagnosis of Week 6's three remaining false additions. | Open (v1 frozen): a week 9 candidate — the same coupon and year in another currency is the same bond when the held one's currency is not stated. |
+| P67 | **A year in a member name read as the maturity.** Cipher Mining's 1.75% convertible notes are tagged *Convertible Notes, 2023*; the key reads 2023 as the due year, so the report's 2030 notes cannot match. | Week 7 diagnosis of Week 6's three remaining false additions. | Open (answer key): the twin of P33 for a series named by year. |
+| P68 | **Loan repayments subtracted past what was owed.** TeraWulf's opening report (June 2024) owed $72.3 m on its term loan; three 8-Ks in the quarter each reported a repayment ($183.5 m in all, some of it amounts paid to date), and the engine took each off total debt, which ended at −$111 m. | Week 7 v1 run: the signal contract refused the record (total debt below zero) — the only one of 95. | Open (v1 frozen): a week 9 candidate — a repayment of a loan with no ledger id is capped at the loans the opening report holds, and a negative total becomes a check finding. |
 
 ## 3.5 How the data is used
 
@@ -340,6 +347,14 @@ cited sentences.)*
 The signals are computed by code from the ledger, never written by the AI. They are published as a
 versioned contract (`schema_version 1.0`), separate from a short human-readable quarterly note in
 which every number is pulled from the contract and checked against it.
+
+*As built in week 7.* `signals/compute.py` computes every signal above from each closing ledger except two:
+debt vs capital spending (capital spending is not read in v1) and the unannounced share (it needs the next report,
+which only the grader sees); both are published as null with the reason. The maturity wall is known to the year
+only (a bond counts when its year is at most the year of quarter end + 12 or 24 months — an upper bound), and debt
+due vs cash uses the cash on the opening report's balance sheet. The draft contract is a JSON Schema,
+`contracts/signals_v1.schema.json` (`1.0-draft`); every record is validated before it is written
+(`signals/contract.py`).
 
 ---
 
@@ -446,6 +461,14 @@ class EpisodeState(TypedDict):
 
 *As built in week 6.* The **opening-ledger reader** (`graph/nodes/opening.py`) runs before the timeline, not beside triage: code scores the report's tables as debt tables, `qwen3:4b` points at the rows that are one instrument and their kind, and code reads every value from the cited cell and the row's label; the period-end column is settled by the header when it can be (P61). The **investigators** (`graph/nodes/investigator.py`) do less than the row above plans: they do not yet search older filings. An exit of an unknown bond is matched to the opening ledger on a looser key (same coupon and year in another currency; same year and principal with no coupon); a new bond named with no amount is dropped if the ledger already holds it, else the model says whether the filing offers it and points at the passage with its amount; a new bond with no maturity gets the passage with its due date. Each answer is an amendment to one event, and the graph loops back to the ledger, at most two rounds.
 
+*As built in week 7.* The investigators now search older filings for an exit of a bond the opening ledger does not
+hold: the company's (and its issuing subsidiaries') prospectuses, term sheets and 8-Ks reporting a new obligation
+from the 12 years before the window, newest first, at most 25 per question, through `edgar_pit` (so still before the
+cut-off). The first debt passage naming the coupon and the year with an amount is the original offering; code reads
+the amount, and the engine takes it off total debt (the bond was in the opening report's total but not itemised).
+Code only, no model. The opening-ledger reader gained P62–P64 (continued tables, carrying-and-fair-value tables, total
+debt from the balance sheet) and reads cash for the signals; the engine gained P65 (denominations and deal totals).
+
 ## 7.4 Graph
 
 ```
@@ -468,6 +491,11 @@ stopped.
 - All model calls go through **one GPU semaphore** sized to Ollama's parallel slots
   (`OLLAMA_NUM_PARALLEL=2–3`). Ollama batches concurrent requests, so readers really do run at the
   same time — but the speed-up on one GPU is measured, not assumed (ablation A3).
+
+*As built in week 7* (`graph/scheduler.py`): a pool of 4 threads, one company each, quarters oldest first; one
+process-wide SEC rate limiter; one GPU semaphore of size 1 (`OLLAMA_NUM_PARALLEL=1` — the laptop ran out of memory at 2
+in Weeks 5 and 6), so model calls queue and the other work overlaps them. An exception stays in its episode: it is
+recorded with its traceback and the company moves on. Each company has its own SQLite checkpoint file.
 
 ## 7.6 Live mode
 
@@ -619,6 +647,8 @@ Removed bonds caught: 3 of 14 (B0: 1). The precision loss is 26 bonds added that
 
 *Week 6, the merge fixes and agent start* ([`docs/agent_start.md`](docs/agent_start.md)), the same 45 L1 episodes, graded with this week's P47 and P49 grader fixes. **Oracle start with P56–P58 fixed: recall 97.9%, precision 93.3%** (Week 5: 90.2%); the bonds added that the report does not hold fell from 26 to **3**; new bonds caught 31 of 34. Against B0, paired: recall +7.0 points (+4.9 to +9.6), precision +0.5 (−0.2 to +1.4) — the precision loss is gone. **Agent start** (the opening ledger read from the report, not borrowed): **recall 90.1%, precision 95.5%**; the A4 gap is **−7.9 points of recall** (−15.3 to −2.0) and +2.2 of precision; against B0 the agent is level on recall (−0.9, −9.4 to +6.0) and ahead on precision (+2.6). Total debt within 2%: oracle start 44 of 79, agent start 26 of 79, B0 40. The investigators (ablation A1) changed no L1 grade. The opening-ledger reader on its own ([`docs/opening_reader.md`](docs/opening_reader.md)), 94 dev reports: L1 recall 89.7%, precision 98.8% (rules only 83.8%, 97.9%).
 
+*Week 7, v1 unattended* ([`docs/v1_run.md`](docs/v1_run.md)), the same 45 L1 episodes, every row re-graded with the P59 fix; v1 made every decision in the run (no cached triage, readings or opening ledgers) and chose its own opening report. **v1: recall 85.8%** (70.4–97.9), **precision 93.8%** (88.6–97.3); new bonds caught 30 of 34, removed bonds caught 8 of 14. Paired against Week 6's agent start: recall −4.3 points (−20.6 to +10.0), precision −1.6 (−5.5 to +0.9) — no difference shown either way. Against B0: recall −5.1 (−19.1 to +5.9), precision +1.0 (−2.2 to +3.2). Against Week 6's oracle start the A4 gap is −12.2 points of recall (−26.0 to −1.4). **Total debt within 2%: 32 of 79** (Week 6 agent start 26, B0 40, oracle start 44); L2 offering recall 84.5%, precision 88.8%. The opening-ledger reader on its own, the same 94 reports with Week 6's model answers reused where the tables are unchanged: recall 89.7% → **96.8%**, precision 98.8% → 99.1%, total debt within 2% 37 → **52 of 76** (P62–P64; tuned on dev, so not an independent estimate). Self-catch: 15 of 47 wrong episodes flagged (32%).
+
 ## 9.4 Ablations
 
 | | Change | Question answered |
@@ -707,6 +737,10 @@ quarters). Full results in [`docs/feasibility.md`](docs/feasibility.md):
 | *Week 6:* agent start vs oracle start (A4) | recall **90.1% vs 97.9%** (−7.9 points, paired), precision 95.5% vs 93.3% — measured |
 | *Week 6:* self-catch rate | agent start: the checks flagged **17 of 50** episodes that ended wrong (34%), and 11 of 36 that ended right; oracle start 16 of 39 (41%) — measured |
 | *Week 6:* fresh held-out hand-check (after P47, P49) | **4 of 5** agree; Alphabet disagrees (P59, logged) |
+| *Week 7:* v1 unattended over the dev window | **95 of 95** episodes, **0 crashes**, 70 minutes, 4 companies at a time, one model slot — pass |
+| *Week 7:* signal contract (draft 1.0) | **94 of 95** company-quarter records and 12 of 12 sector-quarter records validate — **not met**: the one refused record is a real ledger defect (P68, TeraWulf's total below zero) |
+| *Week 7:* v1 accuracy (agent start, re-graded with P59) | recall **85.8%**, precision 93.8% vs Week 6 agent start 90.1%, 95.5% (paired: −4.3, −1.6, neither shown); total debt within 2% **32 of 79** (was 26) |
+| *Week 7:* fresh held-out hand-check (after P59) | **5 of 5** agree (four totals-only); calibration 10 of 10 after narrowing P59 |
 
 Verdict: **go.**
 
@@ -743,13 +777,14 @@ data/raw/AI_Debt_Tracker/
                    supervisor.py              # LangGraph episode graph: Send fan-out, SQLite checkpoints  [week 5]
                    nodes/opening.py           # opening-ledger reader (agent start)                     [week 6]
                    nodes/investigator.py      # one per open question; amendments, max 2 rounds         [week 6]
-                   state.py  scheduler.py  nodes/…
+                   scheduler.py               # batch scheduler: companies in parallel, quarters in order [week 7]
+                   state.py  nodes/…
     ledger/        parsers.py  matcher.py                                                            [week 1]
                    values.py                  # amounts, rates, maturity years from cited words         [week 4]
                    engine.py  checks.py       # merge, maturity sweep, ledger; self-checks               [week 5]
                                               # + launch folding, options, loans, amendments            [week 6]
     llm/           ollama_client.py  schemas.py
-    signals/       compute.py  contract.py
+    signals/       compute.py  contract.py    # the §4.2 signals; validation against the contract       [week 7]
     eval/          fsn.py  answer_key.py                                                             [week 1]
                    grader.py  baselines/carry_forward.py                                             [week 2]
                    baselines/regex_reader.py (B1)  baselines/single_call.py (B2)                     [week 4]
@@ -762,6 +797,7 @@ data/raw/AI_Debt_Tracker/
                    reader_eval.py                                                                    [week 4]
                    run_episodes.py  episodes_report.py                                               [week 5]
                    opening_eval.py  run_week6.py  week6_report.py                                    [week 6]
+                   opening_w7.py  run_week7.py (freeze · run · score)  week7_report.py               [week 7]
                    demo.py
   manifests/       dev.csv  test.csv  generalisation.csv  week1_gate.json                            [week 1]
                    handcheck/<episode>.json   (13 transcriptions of printed debt tables)  week2_gate.json [week 2]
@@ -769,6 +805,7 @@ data/raw/AI_Debt_Tracker/
                    handcheck/ +5  triage_labels_w4.json  reader_truth.json  week4_gate.json          [week 4]
                    handcheck/ +5  triage_labels_w5.json  reader_truth_w5.json  week5_gate.json       [week 5]
                    handcheck/ +5 (fresh held-out)  week6_gate.json                                   [week 6]
+                   handcheck/ +5 (fresh held-out)  v1_freeze.json  week7_gate.json                   [week 7]
   docs/            feasibility.md  worklog.md  universe_v1_review.md  answer_key_week1.md
                    bakeoff.md  bakeoff_set.md  week1_review.md                                       [week 1]
                    answer_key.md  baseline_b0.md  handcheck.md  changes_dev.md                       [week 2]
@@ -776,8 +813,10 @@ data/raw/AI_Debt_Tracker/
                    reader.md  reader_truth.md  triage_labels_w4.md                                   [week 4]
                    episodes.md  triage_labels_w5.md                                                  [week 5]
                    opening_reader.md  agent_start.md                                                 [week 6]
+                   v1_run.md                                                                         [week 7]
                    archive/   (superseded: universe_draft.json, run_log_pending.md)
                    (later: findings.md, demo.md, mcp_server.md)
+  contracts/       signals_v1.schema.json   (the draft signal contract, 1.0-draft)                   [week 7]
   tests/
 ```
 
@@ -888,3 +927,9 @@ the A4 gap), investigators for the 53 open questions, loan facilities (capacity 
 **Week 6 gate** (`manifests/week6_gate.json`): delegated by Om Mali in advance, not reviewed. Weeks 3 to 6 are all DELEGATED, not CLEARED.
 
 **Week 7 begins with** the opening-ledger reader's misses (Broadcom's tables read differently run to run; Snowflake's and Super Micro's convertible tables; total debt within 2% on only 26 of 79 agent-start episodes), investigators that search older filings for the 15 unknown exits and the 24 maturity questions, P59, and the three additions still not in the report; then §11's week 7: tag **v1**, the batch scheduler, signals, and an unattended run of the whole dev window.
+
+*Done in week 7 (27 November 2026):* the opening-ledger reader: a continued debt table read by code when the model names nothing from it (P62), a convertible notes table no longer scored off-topic and a "Principal" header column found (P63), total debt kept only from a row labelled total debt or principal and otherwise summed from the balance sheet (P64) — on the same 94 reports, recall 89.7% → 96.8% and total debt within 2% 37 → 52 of 76. The engine: denominations and deal totals are recorded, not questions (P65). The investigators search prospectuses, term sheets and new-obligation 8-Ks from the 12 years before the window for a repaid bond the opening ledger did not hold (v1: 5 found, 13 left open; 135 older filings opened). The grader: an amount kept in a translated currency is graded at face (P59, narrowed after the hand-check moved Microsoft's euro offering). A fresh held-out hand-check, **5 of 5 agree**. Built: the batch scheduler (one company per thread, quarters in order, one GPU slot), the §4.2 signals computed by code, and a draft signal contract (`contracts/signals_v1.schema.json`). **v1 frozen** (`manifests/v1_freeze.json`: 48 files, the model digest, the settings; the git tag is the owner's) and **run unattended over the whole dev window: 95 of 95 episodes, 0 crashes, 70 minutes.** The signal contract refused 1 of 95 records — TeraWulf's total debt below zero, a real defect (P68), so that half of the check is not met. Week 6's three undiagnosed additions: one is the key's (P39 kind), one an agent defect (P66), one the key's (P67). The grader edit came ten minutes after the run started; the run imports no grader code; logged as an amendment in the freeze manifest.
+
+**Week 7 gate** (`manifests/week7_gate.json`): delegated by Om Mali in advance, not reviewed. Weeks 3 to 7 are all DELEGATED, not CLEARED. The v1 tag is not made: the repository owner makes it when committing.
+
+**Week 8 begins with** the owner's v1 tag and a decision on the frozen grader amendment; then §11's week 8 on the test split, which nobody has run: B0, B1, B2, v1 and the ablations A1–A5 with bootstrap intervals and the cost table. P66, P67 and P68 wait for week 9's improvement round (dev only, re-run as v2), with Super Micro's convertibles, which are stated only in prose.

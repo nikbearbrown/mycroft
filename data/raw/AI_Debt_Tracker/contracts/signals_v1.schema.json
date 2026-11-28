@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ai-debt-tracker/signals/1.0-draft",
+  "title": "AI Debt Tracker signal contract",
+  "description": "Draft (week 7) of the versioned signal contract, DESIGN.md section 4.2. Computed by code from the closing ledger (src/ai_debt_tracker/signals/compute.py); no model writes a number. Frozen as 1.0 in week 10. Dollar amounts are USD; foreign-currency changes are not converted and are counted instead.",
+  "$defs": {
+    "usd": {"type": "number", "minimum": 0},
+    "usd_or_null": {"type": ["number", "null"], "minimum": 0},
+    "signed_usd": {"type": "number"},
+    "company_quarter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "company_cik", "company", "group", "quarter_end", "episode", "as_of", "total_debt",
+                   "net_new_borrowing", "maturity_wall", "average_coupon_pct", "debt_due_vs_cash", "debt_vs_capex",
+                   "unannounced_share", "not_computed", "counts", "model_judgment", "provenance"],
+      "properties": {
+        "schema_version": {"const": "1.0-draft"},
+        "company_cik": {"type": "integer", "minimum": 1},
+        "company": {"type": "string", "minLength": 1},
+        "group": {"type": "string", "minLength": 1},
+        "quarter_end": {"type": "string", "pattern": "^20\\d\\d-\\d\\d-\\d\\d$"},
+        "episode": {"type": "string", "minLength": 1},
+        "as_of": {"type": ["string", "null"]},
+        "total_debt": {
+          "type": "object", "additionalProperties": false,
+          "required": ["usd", "bonds_usd", "drawn_loans_usd", "other_usd", "basis"],
+          "properties": {
+            "usd": {"$ref": "#/$defs/usd_or_null"},
+            "bonds_usd": {"$ref": "#/$defs/usd"},
+            "drawn_loans_usd": {"$ref": "#/$defs/usd"},
+            "other_usd": {"$ref": "#/$defs/usd_or_null"},
+            "basis": {"type": ["string", "null"]}
+          }
+        },
+        "net_new_borrowing": {
+          "type": "object", "additionalProperties": false,
+          "required": ["usd", "added_usd", "repaid_usd", "matured_usd", "foreign_changes_not_converted"],
+          "properties": {
+            "usd": {"$ref": "#/$defs/signed_usd"},
+            "added_usd": {"$ref": "#/$defs/usd"},
+            "repaid_usd": {"$ref": "#/$defs/usd"},
+            "matured_usd": {"$ref": "#/$defs/usd"},
+            "foreign_changes_not_converted": {"type": "integer", "minimum": 0}
+          }
+        },
+        "maturity_wall": {
+          "type": "object", "additionalProperties": false,
+          "required": ["next_12m_usd", "next_24m_usd", "resolution"],
+          "properties": {
+            "next_12m_usd": {"$ref": "#/$defs/usd"},
+            "next_24m_usd": {"$ref": "#/$defs/usd"},
+            "resolution": {"type": "string"}
+          }
+        },
+        "average_coupon_pct": {"type": ["number", "null"], "minimum": 0, "maximum": 25},
+        "debt_due_vs_cash": {"type": ["number", "null"], "minimum": 0},
+        "debt_vs_capex": {"type": "null"},
+        "unannounced_share": {"type": "null"},
+        "not_computed": {"type": "object", "additionalProperties": {"type": "string"}},
+        "counts": {
+          "type": "object", "additionalProperties": false,
+          "required": ["bonds", "drawn_loans", "open_questions"],
+          "properties": {
+            "bonds": {"type": "integer", "minimum": 0},
+            "drawn_loans": {"type": "integer", "minimum": 0},
+            "open_questions": {"type": "integer", "minimum": 0}
+          }
+        },
+        "model_judgment": {"const": true},
+        "provenance": {
+          "type": "object", "additionalProperties": false,
+          "required": ["opening_report", "filings_read"],
+          "properties": {
+            "opening_report": {"type": ["string", "null"]},
+            "filings_read": {"type": "array", "items": {"type": "string", "pattern": "^\\d{10}-\\d{2}-\\d{6}$"}}
+          }
+        }
+      }
+    },
+    "sector_quarter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "quarter_end", "groups"],
+      "properties": {
+        "schema_version": {"const": "1.0-draft"},
+        "quarter_end": {"type": "string", "pattern": "^20\\d\\d-\\d\\d-\\d\\d$"},
+        "groups": {
+          "type": "object",
+          "required": ["all"],
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false,
+            "required": ["companies", "bonds_usd", "net_new_borrowing_usd", "total_debt_usd"],
+            "properties": {
+              "companies": {"type": "integer", "minimum": 1},
+              "bonds_usd": {"$ref": "#/$defs/usd"},
+              "net_new_borrowing_usd": {"$ref": "#/$defs/signed_usd"},
+              "total_debt_usd": {"$ref": "#/$defs/usd"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -17,8 +17,13 @@ the model points at a passage, code reads the value.
   exit_of_unknown      a repayment or redemption that matched nothing. Code tries the ledger with a relaxed key:
                        the same coupon and year in another currency; the same year and principal with no coupon; the
                        only bond with that coupon when the event names no year. A match rewrites the event's identity
-                       to the held bond's (citing the ledger row). Otherwise it stays open: the bond was issued
-                       before the opening report and is not in the opening ledger, or the event is misread.
+                       to the held bond's (citing the ledger row). Week 7: otherwise the company's older offering
+                       documents are searched (`search_older`: prospectuses, term sheets and 8-Ks reporting a new
+                       obligation from the 12 years before the window, still through `edgar_pit`), and the first
+                       passage naming the coupon and the year with an amount marks the bond as issued before the
+                       opening report: the engine takes its amount off total debt. Code only, no model. Otherwise it
+                       stays open: the bond was issued before the opening report and is not in the opening ledger,
+                       or the event is misread.
   launch_not_priced    (P57) a proposed offering with no priced bond after it in the window: nothing to read (the
                        window's filings were all triaged and read); stays open, not applied.
 
@@ -40,6 +45,7 @@ from . import reader as rd
 RATE_TOL = 0.005
 MAX_ROUNDS = 2
 MAX_PASSAGES = 25
+MAX_OLDER = 25                     # older offering documents opened per question (Week 7)
 
 SCHEMA = {"type": "object", "properties": {
     "offered_in_this_filing": {"type": "boolean"},
@@ -113,10 +119,34 @@ def _ledger_cite(i: dict) -> dict:
                                    "found": "ledger"}}}
 
 
+def _coupon_keys(c: float) -> list[str]:
+    return list(dict.fromkeys([f"{c:.3f}%", f"{c:.2f}%", f"{c:g}%", f"{c:.3f} %", f"{c:g} %"]))
+
+
+def search_older(e: dict, older, max_filings: int = MAX_OLDER):
+    """Week 7: the bond's original offering in the company's older filings (still before the episode's cut-off,
+    through `edgar_pit`). `older()` yields (filing meta, parsed main document), newest first; the first debt passage
+    that names the coupon and the maturity year and states an amount of at least $1 m is the offering. Code only:
+    the match and the amount are read from the passage. Returns (meta, passage id, passage, (amount, currency,
+    words)) or None."""
+    keys, year = _coupon_keys(e["coupon_pct"]), str(e.get("maturity_year") or "")
+    for n, (meta, doc) in enumerate(older()):
+        if n >= max_filings:
+            break
+        for pid, text in rd.select_passages([doc]):
+            if not any(k in text for k in keys) or (year and year not in text):
+                continue
+            amt = _amount_near(text, e)
+            if amt:
+                return meta, pid, text, amt
+    return None
+
+
 def investigate(q: dict, opening: list[dict], docs_for, model: str = "qwen3:4b", host: str | None = None,
-                gpu=None) -> dict:
+                gpu=None, older=None) -> dict:
     """One open question → {"question", "resolution", "amendment" | None, "model_judgment", "seconds"}.
-    `docs_for(accession)` returns the filing's parsed documents (main document first)."""
+    `docs_for(accession)` returns the filing's parsed documents (main document first); `older()` (Week 7, optional)
+    yields the company's older offering documents, newest first (`search_older`)."""
     t0 = time.time()
     e = q["event"]
     fp = engine.fingerprint(e)
@@ -133,8 +163,25 @@ def investigate(q: dict, opening: list[dict], docs_for, model: str = "qwen3:4b",
 
     if q["type"] == "exit_of_unknown":
         held = _held_relaxed(e, opening)
+        if held is None and older is not None and e.get("coupon_pct") is not None and e.get("maturity_year"):
+            hit = search_older(e, older)
+            if hit:
+                meta, pid, passage, amt = hit
+                setv = {"issued_before_opening": True}
+                if not e.get("principal"):
+                    setv["principal"] = amt[0]
+                    if amt[1]:
+                        setv["currency"] = amt[1]
+                return done(f"found in an older filing: {meta['form']} {meta['accession']} "
+                            f"({amt[1] or 'USD'} {amt[0]:,.0f})",
+                            {"fingerprint": fp, "resolution": "original offering found in an older filing",
+                             "set": setv,
+                             "sources": [{"accession": meta["accession"], "accepted": meta.get("accepted"),
+                                          "form": meta["form"],
+                                          "cites": {"principal": {"id": pid, "text": amt[2], "found": "older filing"}}}]})
         if held is None:
-            return done("open: matches no bond in the opening ledger, even on a looser key")
+            return done("open: matches no bond in the opening ledger, even on a looser key"
+                        + (", nor any older offering found" if older is not None else ""))
         return done(f"matched held bond {held.get('coupon_pct')}% {held.get('maturity_year')} {held.get('currency')} "
                     "on a looser key",
                     {"fingerprint": fp, "resolution": "exit matched on a looser key",

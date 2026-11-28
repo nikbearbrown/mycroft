@@ -123,7 +123,17 @@ def offering_amount(inst: dict) -> tuple[float | None, str | None, str]:
     An offering's tagged *face* is often the original deal size, not what is left: Microsoft's 2016
     issuance is tagged $19.8 bn face and $7.93 bn carrying, and the printed table shows $7,930 million
     outstanding (Week 2 hand-check). So the outstanding carrying amount comes first. Used by the key
-    and by anything that carries an offering forward, so both sides measure the same thing."""
+    and by anything that carries an offering forward, so both sides measure the same thing.
+
+    P59 (Week 6 held-out, fixed Week 7): when the carrying amount is a translation — tagged in a unit other than the
+    offering's own currency, with a face tagged in that currency (Alphabet's 2025 euro notes: €6.75 bn face, $7,903 m
+    carrying) — the face is the offering, in its own currency, as P37 does for single bonds. Only when the two are the
+    same debt at an exchange rate (carrying / face between 0.8 and 1.6): Microsoft's euro issuance is tagged €4.1 bn
+    face (the original deal) and $2.7 bn carrying (what is left), and the carrying amount is the one printed."""
+    own = inst.get("currency") or "USD"
+    if (inst.get("carrying") and inst.get("face") and (inst.get("carrying_uom") or "USD") != own
+            and (inst.get("face_uom") or own) == own and 0.8 <= inst["carrying"] / inst["face"] <= 1.6):
+        return inst["face"], "face (carrying is a translation, P59)", own
     if inst.get("carrying"):
         return inst["carrying"], "carrying", inst.get("carrying_uom") or "USD"
     p, basis = principal_of(inst)

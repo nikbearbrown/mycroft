@@ -18,6 +18,12 @@ DESIGN.md §7.1 rule 1 holds here as in the event reader: the model points, code
    zero is a bond repaid before the period end, so it is left out. A foreign-currency bond printed in dollars keeps
    its dollar amount as `amount_usd` and no own-currency principal, unless the label states one ("€500 million").
 
+Week 7 (P62–P64, found on Week 6's dev readings): a debt table continued on the next page is read by code when the model
+skipped it (P62); a table of carrying values beside fair values is not off-topic, and a header that starts its columns
+with "Principal" names the amount (P63, Snowflake); total debt comes from a row labelled total debt or principal, else
+from the balance sheet's debt lines summed by code (P64). Cash and cash equivalents are read from the balance sheet for
+the signals.
+
 `rules` is the same reader without the model: the best-scoring table, every row whose label has a coupon or a
 maturity, and the first amount cell. It is the comparison that says what the model's pointing adds.
 
@@ -42,6 +48,14 @@ CAPTION_DEBT = re.compile(r"\bdebt\b|borrowings|\bnotes\b|indebtedness|credit fa
 CAPTION_OFF = re.compile(r"fair value|lease|interest expense|amortization|derivative|swap|hedg|maturit(?:y|ies) of|"
                          r"future principal|schedule|available borrowings|unused|availability", re.I)
 RATE_HEAD = re.compile(r"\brate\b|%|interest terms", re.I)
+CARRYING = re.compile(r"carrying (?:value|amount)s?\b", re.I)
+PRINCIPAL_HEAD = re.compile(r"^\s*(?:outstanding\s+)?principal(?:\s+amount)?\s*$", re.I)
+# P64 (Week 7): debt lines of a balance sheet — current and non-current — summed by code when no total-debt row is read
+BS_DEBT = re.compile(r"\bdebt\b|borrowings|notes payable|commercial paper|convertible (?:senior )?notes|senior notes|"
+                     r"term loans?\b|loans? payable", re.I)
+BS_OFF = re.compile(r"lease|interest|total|deferred|tax|accrued|investment|receivable|securities|marketable|equity|"
+                    r"stock|liabilities\b|other", re.I)
+TRUSTED_TOTAL = re.compile(r"total debt|principal", re.I)
 TOTAL_ROW = re.compile(r"^\s*(?:total|net)\b(?!.*(?:principal|face|long-term debt, less|lease)).*\b(?:debt|borrowings|"
                        r"carrying amount|notes)\b", re.I)
 UNITS = re.compile(r"in\s+(thousands|millions|billions)", re.I)
@@ -106,7 +120,14 @@ def score_table(table) -> int:
     if n < 1:
         return 0
     cap = " ".join([table.caption or ""] + [" ".join(r) for r in rows[:2]])
-    return n + keyed + 4 * bool(CAPTION_DEBT.search(cap)) - 6 * bool(CAPTION_OFF.search(table.caption or ""))
+    return n + keyed + 4 * bool(CAPTION_DEBT.search(cap)) - 6 * off_topic(table.caption or "")
+
+
+def off_topic(caption: str) -> bool:
+    """A caption about fair values, leases, schedules… — except a table of *carrying* values and fair values side by
+    side, which is where a convertible-only filer prints its notes (P63, Week 7; Snowflake: "net carrying values and
+    fair values of each series of Notes")."""
+    return bool(CAPTION_OFF.search(caption)) and not CARRYING.search(caption)
 
 
 def candidate_tables(doc, k: int = MAX_TABLES) -> list:
@@ -271,7 +292,71 @@ def code_column(table, row: list[str], period_end: str) -> int | None:
             cells = [k for k in cells if k not in rates]
     if pc and len(cells) >= pc[1]:
         return cells[len(cells) - pc[1] + pc[0]]
+    # P63 (Week 7): a header with no label cell that starts its columns with "Principal" (Snowflake: Principal |
+    # Unamortized Debt Issuance Costs | Net Carrying Value | Fair Value) — the principal is that amount cell
+    if not pc:
+        for h in table.rows[:3]:
+            if h is row or len(h) >= len(row):
+                continue
+            k = next((k for k, c in enumerate(h) if PRINCIPAL_HEAD.match(c)), None)
+            if k is not None and k < len(cells):
+                return cells[k]
     return None
+
+
+def balance_sheet_total(doc, period_end: str) -> tuple[float, list[dict]] | None:
+    """P64 (Week 7): total debt from the balance sheet — the table with both total assets and total liabilities —
+    as the sum of its debt lines (short-term, current portion, long-term, convertible notes), each read from the
+    period-end column by code. Leases, interest and totals are not debt lines. Returns (total, the rows cited)."""
+    for t in doc.tables:
+        labels = [r[0].lower() for r in t.rows if r]
+        if not (any("total liabilities" in x for x in labels)
+                and any("total assets" in x or "total current assets" in x for x in labels)):
+            continue
+        units = table_units(t, doc)
+        found = []
+        for i, r in enumerate(t.rows):
+            if len(r) < 2 or not BS_DEBT.search(r[0]):
+                continue
+            if BS_OFF.search(re.sub(r"long-term debt", "", r[0], flags=re.I)):
+                continue
+            cells = amount_cells(r)
+            if not cells:
+                continue
+            col = code_column(t, r, period_end) or cells[0]
+            v = cell_amount(r[col]) if col < len(r) else None
+            if v:
+                found.append({"row": f"{t.id}.r{i}", "cell": col, "label": r[0][:80], "amount_usd": v * units})
+        return (sum(f["amount_usd"] for f in found), found) if found else None
+    return None
+
+
+def balance_sheet_cash(doc, period_end: str) -> dict | None:
+    """Week 7, for the signals (debt due vs cash): cash and cash equivalents at the period end, from the balance
+    sheet's own row, read by code. None when no such row is found."""
+    for t in doc.tables:
+        labels = [r[0].lower() for r in t.rows if r]
+        if not any("total assets" in x or "total current assets" in x for x in labels):
+            continue
+        for i, r in enumerate(t.rows):
+            if r and re.match(r"\s*cash and cash equivalents\s*$", r[0], re.I) and amount_cells(r):
+                col = code_column(t, r, period_end) or amount_cells(r)[0]
+                v = cell_amount(r[col]) if col < len(r) else None
+                if v:
+                    return {"usd": v * table_units(t, doc), "row": f"{t.id}.r{i}", "cell": col}
+        return None
+    return None
+
+
+def choose_total(read: dict | None, label: str | None, doc, period_end: str) -> tuple[dict, dict | None]:
+    """Which total debt the opening ledger starts from. A row the reader found that is labelled total debt or
+    principal is kept; otherwise the balance sheet's debt lines (P64); otherwise whatever row was read."""
+    if read and label and TRUSTED_TOTAL.search(label):
+        return read, None
+    bs = balance_sheet_total(doc, period_end)
+    if bs:
+        return ({"total_debt": bs[0]}, {"basis": "balance sheet debt lines (P64)", "rows": bs[1]})
+    return (read or {}), None
 
 
 def read_rules(doc, period_end: str) -> dict:
@@ -279,7 +364,9 @@ def read_rules(doc, period_end: str) -> dict:
     header names dates, else the first amount cell; total debt from the first row labelled 'total debt'."""
     cands = candidate_tables(doc, 1)
     if not cands:
-        return {"instruments": [], "totals": {}, "tables": [], "error": "no debt table"}
+        tot, basis = choose_total(None, None, doc, period_end)
+        return {"instruments": [], "totals": tot, "tables": [], "error": "no debt table",
+                "cash": balance_sheet_cash(doc, period_end)} | ({"totals_source": basis} if basis else {})
     t = cands[0]
     units = table_units(t, doc)
     insts, totals = [], []
@@ -302,9 +389,30 @@ def read_rules(doc, period_end: str) -> dict:
                 p["source"] = {"table": t.id, "row": f"{t.id}.r{i}", "cell": col}
                 insts.append(p)
     # total debt: a row labelled net or carrying first (the key's total is the balance sheet's), else the first
-    total = next((v for net, _, v in totals if net), None) or (totals[0][2] if totals else None)
-    return {"instruments": _dedupe(insts), "totals": {"total_debt": total} if total else {}, "tables": [t.id],
-            "model_judgment": False}
+    pick = next(((lab, v) for net, lab, v in totals if net), None) or ((totals[0][1], totals[0][2]) if totals else None)
+    tot, basis = choose_total({"total_debt": pick[1]} if pick else None, pick[0] if pick else None, doc, period_end)
+    out = {"instruments": _dedupe(insts), "totals": tot, "tables": [t.id], "model_judgment": False,
+           "cash": balance_sheet_cash(doc, period_end)}
+    if basis:
+        out["totals_source"] = basis
+    return out
+
+
+def keyed_rows(table, period_end: str, units: float) -> list[dict]:
+    """Rows a table states as one bond beyond doubt — a coupon and a year in the label, and an amount."""
+    out = []
+    for i, r in enumerate(table.rows[:MAX_ROWS]):
+        if not (instrument_row(r) and V.RATE.search(r[0]) and (P.DUE_YEAR.search(r[0]) or P.YEAR.search(r[0]))):
+            continue
+        cells = amount_cells(r)
+        p = parse_row(r, code_column(table, r, period_end) or cells[0], units, period_end)
+        if p and p["coupon_pct"] is not None and p["maturity_year"]:
+            p["kind"] = _kind(p, None)
+            p["source"] = {"table": table.id, "row": f"{table.id}.r{i}", "cell": code_column(table, r, period_end)
+                           or cells[0], "added_by": "code: a debt table the model skipped (P62)"}
+            p["model_judgment"] = False
+            out.append(p)
+    return out
 
 
 def read_opening(doc, form: str, period_end: str, model: str = "qwen3:4b", host: str | None = None,
@@ -340,16 +448,35 @@ def read_opening(doc, form: str, period_end: str, model: str = "qwen3:4b", host:
         p["source"] = {"table": t.id, "row": a["row"], "cell": col, "model_column": a.get("amount_column")}
         p["model_judgment"] = True
         insts.append(p)
-    totals = {}
+    # P62 (Week 7): a debt table continued on the next page is a second table, and the model does not always list
+    # its rows (Broadcom: 23 of about 40 notes on one run, all of them on another). A candidate table the model named
+    # no row from, holding at least three rows that state a coupon and a year, is read by code; a bond already read
+    # (same currency, coupon and year) is not read twice.
+    named = {i["source"]["table"] for i in insts}
+    have = {(i["currency"], i["coupon_pct"], i["maturity_year"]) for i in insts}
+    added = []
+    if named:
+        for t in tables:
+            if t.id in named:
+                continue
+            extra = [p for p in keyed_rows(t, period_end, table_units(t, doc))
+                     if (p["currency"], p["coupon_pct"], p["maturity_year"]) not in have]
+            if len(extra) >= 3:
+                added += extra
+                have |= {(p["currency"], p["coupon_pct"], p["maturity_year"]) for p in extra}
+    insts += added
+    read_total, label, totals_source = None, None, None
     td = ans.get("total_debt") or {}
     if td.get("row") in rows:
         t, r = rows[td["row"]]
         v = _total(t, r, code_column(t, r, period_end) or td.get("amount_column"), table_units(t, doc))
         if v:
-            totals = {"total_debt": v}
-            totals_source = {"row": td["row"], "cell": td.get("amount_column")}
+            read_total, label = {"total_debt": v}, r[0]
+            totals_source = {"row": td["row"], "cell": td.get("amount_column"), "label": r[0][:80]}
+    totals, bs = choose_total(read_total, label, doc, period_end)
     out = {"instruments": _dedupe(insts), "totals": totals, "tables": [t.id for t in tables], "refused": refused,
-           "model_judgment": True, "seconds": round(time.time() - t0, 2), "raw": (raw or "")[:40000]}
-    if totals:
-        out["totals_source"] = totals_source
+           "added_by_code": len(added), "model_judgment": True, "seconds": round(time.time() - t0, 2),
+           "cash": balance_sheet_cash(doc, period_end), "raw": (raw or "")[:40000]}
+    if bs or totals_source:
+        out["totals_source"] = bs or totals_source
     return out

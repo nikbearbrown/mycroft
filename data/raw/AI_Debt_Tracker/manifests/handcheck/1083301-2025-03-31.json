@@ -1,0 +1,18 @@
+{
+ "episode": "1083301-2025-03-31",
+ "company": "TeraWulf",
+ "report": "10-Q 20250331",
+ "accession": "0001083301-25-000038",
+ "level": "L3",
+ "status": "reviewed",
+ "holdout": "week 7",
+ "reviewer": "Claude subagent (model judgment, P8), 2026-11-27",
+ "source": "printed debt table / balance sheet / debt note text in the report's HTML",
+ "source_rows": "Balance sheet (in thousands) rows 56-62; Note 8 convertible notes table rows 202-207; principal maturities rows 208-214; Note 8 text (LGSA term loans, 2030 Convertible Notes)",
+ "review": "Totals only (the episode's level). Balance sheet first column is Mar 31 2025 (second Dec 31 2024), in thousands. The only debt outstanding is the 2.75% Convertible Senior Notes due Feb 1 2030: principal $500,000 k less debt issuance costs $11,891 k = $488,109 k (Note 8 rows 203-205; balance sheet row 62 'Convertible notes' $488,109 k). 'Convertible notes due within one year' is printed as a dash (row 206), so current = 0. The LGSA term loans were repaid in full in 2024 (Note 8 text), so none are outstanding. Finance lease liabilities ($2 k current, $291 k non-current) and operating lease liabilities are excluded; deferred rent liability ($31,960 k current, $58,040 k non-current) is not debt and is excluded. The principal-maturities table (rows 208-214) is by calendar year from 'Remainder of 2025' with $500,000 k 'Thereafter'; it is not a next-12-months ladder, so no ladder fields are recorded (the notes mature Feb 2030, within five years of Mar 31 2025, which the calendar 'Thereafter' bucket would misplace). Process note: transcribed from the printed report only; the answer key's values for these five reports were not printed or read before this transcription was written.",
+ "instruments": [],
+ "totals": {
+  "total_debt": 488109000.0,
+  "current": 0.0
+ }
+}

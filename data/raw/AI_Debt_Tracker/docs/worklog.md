@@ -4,6 +4,52 @@ Newest first.
 
 ---
 
+## 2026-11-27 — Week 7: v1 frozen and run unattended over the dev window
+
+**Week 6's leftovers.** The opening-ledger reader's misses had three causes, each fixed on dev. A debt table continued on
+the next page is a second table the model often named nothing from (Broadcom: 23 of about 40 notes); code now reads such
+a table when at least three rows state a coupon and a year (P62). Snowflake's convertible notes sit in a table of
+carrying and fair values that was scored off-topic, under a header starting "Principal" (P63). Total debt came from
+whatever row the model named, often long-term debt without its current portion; now only a row labelled total debt or
+principal is kept, and otherwise code sums the balance sheet's debt lines (P64). On the same 94 reports, with Week 6's
+model answers reused wherever the tables are unchanged (13 asked again): **recall 89.7% → 96.8%**, precision 98.8% →
+99.1%, **total debt within 2% 37 → 52 of 76**. Most of Week 6's 24 maturity questions were denominations ("$2,000") or a
+deal's total; the engine now records those instead of asking (P65). Investigators now search prospectuses, term sheets
+and new-obligation 8-Ks from the 12 years before the window for a repaid bond the opening ledger did not hold (Dell's
+5.85% 2025 notes, found in a 2023 424B3). P59 is fixed in the grader: an amount kept in a translated currency is graded at
+face. Its first version also moved Microsoft's euro offering (€4.1 bn deal against $2.7 bn left) and dropped the
+calibration set to 9 of 10, so it was narrowed to a carrying/face ratio of 0.8–1.6 (10 of 10 again). A **fresh held-out
+hand-check** (seed 20261127): **5 of 5 agree**, four of them totals-only; Snowflake's table had been seen during the P63
+work, which `docs/handcheck.md` discloses. Week 6's three unexplained additions: Applied Digital's is the key's (no
+maturity, the P39 kind), Digital Realty's is the agent's (P66, the same bond held in dollars and read in euros), Cipher
+Mining's is the key's (P67, "Convertible Notes, 2023" read as the due year).
+
+**Built.** A batch scheduler (`graph/scheduler.py`): one company per thread, its quarters in order, four companies at a
+time, the model behind one slot; a crash is recorded with its traceback and the run goes on. The §4.2 signals, computed by
+code from each closing ledger (`signals/compute.py`): total debt with its split, net new borrowing, a maturity wall at
+year resolution, average coupon, debt due against cash; capex and the unannounced share are stated as not computed. A
+draft signal contract (`contracts/signals_v1.schema.json`, checked with `jsonschema`). **v1 frozen**
+(`manifests/v1_freeze.json`): 48 files hashed, the model digest and the settings; the run refuses to start on a changed
+tree. The git tag is Om's to make.
+
+**The week 7 check.** v1 ran the whole dev window unattended, from the agent's own choice of opening report, with nothing
+reused from earlier weeks: **95 of 95 episodes, 0 crashes, 70 minutes.** The signal contract refused **1 of 95**
+company-quarter records (12 of 12 sector records pass): TeraWulf's total debt for September 2024 came out at −$111 m,
+because three 8-Ks each reported a loan repayment ($183.5 m in all) against $72.3 m owed (P68). That is the contract
+doing its job, and the contract half of the check is not met. Accuracy (45 L1 episodes): **recall 85.8%, precision
+93.8%** against Week 6's agent start at 90.1% and 95.5% — paired, −4.3 and −1.6 points, with intervals that cross zero;
+total debt within 2% on **32 of 79** (was 26). Investigators: 74 questions, 43 settled; 5 repaid bonds found in older
+filings. Self-catch: 15 of 47 wrong episodes flagged (32%).
+
+**Process.** The P59 narrowing was saved ten minutes after the v1 run started. The run imports no grader code, so its
+results stand, but the frozen hash no longer matches; the freeze manifest records the amendment. Ollama was run limited
+to one model and one slot and stopped after the run.
+
+**Gate (P4):** Om delegated the week in advance and did not review it; `manifests/week7_gate.json` says so (DELEGATED).
+Weeks 3 to 7 are all awaiting review. Git and the v1 tag are Om's.
+
+---
+
 ## 2026-11-20 — Week 6: reading the opening ledger, investigators, and the merge fixes
 
 **Week 5's leftovers.** The merge step no longer adds bonds that are not there: a launch notice with no coupon folds

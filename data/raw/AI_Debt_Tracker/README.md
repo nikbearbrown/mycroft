@@ -11,8 +11,9 @@ runs on local models only (Ollama on an 8 GB laptop GPU) — no paid APIs.
 
 ## Status
 
-**Week 6 complete — 2026-11-20.** The tracker now reads its own opening ledger. The opening-ledger reader finds the debt table in the company's last report; `qwen3:4b` points at the rows and code reads the cells (94 dev reports: L1 recall 89.7%, precision 98.8%). **The week 6 check:** starting from that reading instead of B0's borrowed ledger costs **7.9 points of L1 recall** (90.1% vs 97.9%, paired) and gains 2.2 of precision; the self-checks flag **17 of the 50** agent-start episodes that end wrong (34%). The three merge fixes (P56–P58) cut the bonds added that the report does not hold from 26 to 3, and oracle-start precision rose from 90.2% to **93.3%**, level with B0, while recall stays 7.0 points above it. Investigators for the open questions run in the graph with a second round; they settled 21 of 67 questions and changed no L1 grade. A fresh held-out hand-check agrees on **4 of 5** reports (P59 logged). Om Mali delegated Weeks 3 to 6 in advance and has reviewed none of them (`manifests/week3_gate.json` … `week6_gate.json`); transcriptions and labels are Claude's model judgment. Weeks 1–2 gates: `manifests/week1_gate.json`, `manifests/week2_gate.json`.
+**Week 7 complete — 2026-11-27.** The tracker is frozen as **v1** (`manifests/v1_freeze.json`: 48 files hashed, the model digest, the settings; the git tag is the owner's to make) and ran the whole dev window unattended through the new batch scheduler: **95 of 95 episodes, 0 crashes, 70 minutes**, four companies at a time on one model slot, every decision made fresh. It now computes the §4.2 signals per company-quarter and for the sector, checked against a draft signal contract (`contracts/signals_v1.schema.json`): **94 of 95** company-quarter records and 12 of 12 sector records validate. The one refused record is a real defect: TeraWulf's total debt went below zero because three loan repayments were subtracted past what was owed (P68, open) — so the contract half of the week 7 check is **not met**. v1 accuracy on the 45 L1 episodes: recall **85.8%**, precision 93.8% (Week 6's agent start 90.1%, 95.5%; paired differences not shown either way); total debt within 2% on **32 of 79** (was 26). The opening-ledger reader's fixes (P62–P64) lift its recall on the same 94 reports from 89.7% to 96.8% and its total debt within 2% from 37 to 52 of 76; denominations and deal totals no longer become questions (P65); investigators now search 12 years of older filings and found 5 repaid bonds the opening ledger did not hold. A fresh held-out hand-check agrees on **5 of 5** reports, after P59 was fixed and narrowed. Om Mali delegated Weeks 3 to 7 in advance and has reviewed none of them (`manifests/week3_gate.json` … `week7_gate.json`); transcriptions and labels are Claude's model judgment. Weeks 1–2 gates: `manifests/week1_gate.json`, `manifests/week2_gate.json`.
 
+- [`docs/v1_run.md`](docs/v1_run.md) — v1 unattended over the dev window: the Week 7 check, accuracy against Week 6 and B0, the opening reader, investigators, signals, cost.
 - [`docs/agent_start.md`](docs/agent_start.md) — agent start vs oracle start, the merge fixes, investigators, self-catch; the Week 6 check.
 - [`docs/opening_reader.md`](docs/opening_reader.md) — the opening-ledger reader against the 94 reports it read.
 - [`docs/episodes.md`](docs/episodes.md) — full episodes on dev against B0; the Week 5 check.
@@ -26,7 +27,7 @@ runs on local models only (Ollama on an 8 GB laptop GPU) — no paid APIs.
 - [`docs/handcheck.md`](docs/handcheck.md) — the grader against printed debt tables, with four held-out sets.
 - [`docs/changes_dev.md`](docs/changes_dev.md) — which bond changes were announced in a filing.
 
-- [`DESIGN.md`](DESIGN.md) — data sources, problems and fixes (P1–P61), agents, MCP servers,
+- [`DESIGN.md`](DESIGN.md) — data sources, problems and fixes (P1–P68), agents, MCP servers,
   models, evaluation, ten-week plan.
 - [`docs/feasibility.md`](docs/feasibility.md) — every go/no-go check with its pass line and result,
   including the Week 1 re-runs.
@@ -76,9 +77,10 @@ $env:OLLAMA_MODELS = "<your models directory>"; ollama serve
 ```powershell
 $env:UV_PROJECT_ENVIRONMENT = "<your venv directory>"; $env:UV_CACHE_DIR = "<your uv cache>"
 uv sync                      # Python 3.11+, installs mcp (<2), scipy, langgraph (+ SQLite checkpointer) and pytest
-uv run pytest                # 182 offline tests: parser, matcher, answer key, grader, B0, edgar_pit's cut-off rule,
+uv run pytest                # 190 offline tests: parser, matcher, answer key, grader, B0, edgar_pit's cut-off rule,
                              # document parsing and store, timeline, triage rules, value parsers, event reader, B1,
-                             # ledger engine, self-checks, ledger server, the episode graph on fakes
+                             # ledger engine, self-checks, ledger server, the episode graph on fakes,
+                             # the batch scheduler, signals and the signal contract
 ```
 
 ## Reproducing Week 1
@@ -205,6 +207,18 @@ uv run python scripts/opening_eval.py reapply                   # after P61: re-
 uv run python scripts/opening_eval.py score                     # -> docs/opening_reader.md
 uv run python scripts/run_week6.py run oracle noinv             # then: oracle inv, agent inv (one model job at a time)
 uv run python scripts/run_week6.py score                        # -> docs/agent_start.md (with Week 5 and B0, paired)
+```
+
+## Reproducing Week 7
+
+```powershell
+$env:PYTHONPATH = "src;scripts"
+uv run python scripts/opening_w7.py reread                      # P62-P64 on Week 6's 94 opening reports -> $AI_DEBT_DATA/week7/opening/
+uv run python scripts/handcheck.py extract                      # the fresh held-out reports (HOLDOUT_W7)
+uv run python scripts/handcheck.py grade                        # graded once
+uv run python scripts/run_week7.py freeze                       # -> manifests/v1_freeze.json (hashes, model digest, settings)
+uv run python scripts/run_week7.py run 4                       # v1, unattended: refuses to start if a frozen file changed; resumes
+uv run python scripts/run_week7.py score                        # -> docs/v1_run.md (with Week 6 and B0, paired)
 ```
 
 ## Reproducing the feasibility numbers (Week 0)

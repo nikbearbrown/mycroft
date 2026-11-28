@@ -1,0 +1,36 @@
+{
+ "episode": "1640147-2025-03-31",
+ "company": "Snowflake",
+ "report": "10-Q 20250430",
+ "accession": "0001640147-25-000110",
+ "level": "L1",
+ "status": "reviewed",
+ "holdout": "week 7",
+ "reviewer": "Claude subagent (model judgment, P8), 2026-11-27",
+ "source": "printed debt table / balance sheet / debt note text in the report's HTML",
+ "source_rows": "Balance sheet (in thousands) row 62; Note 9 'Convertible Senior Notes' table rows 386-391 and text",
+ "review": "Instruments (the episode's level). This 10-Q is for the fiscal quarter ended Apr 30 2025; the balance sheet's first column is Apr 30 2025 (second is Jan 31 2025), amounts in thousands. Note 9: in September 2024 Snowflake issued $2.3 bn of 0% convertible senior notes in two series, $1.15 bn due Oct 1 2027 (2027 Notes) and $1.15 bn due Oct 1 2029 (2029 Notes); neither bears regular interest (coupon recorded as 0.0; the 6.3492 in rows 386-387 is the conversion rate per $1,000 principal, not a coupon). The Apr 30 2025 table (rows 390-391) prints principal $1,150,000 k each, unamortized issuance costs $12,596 k and $13,804 k, net carrying value $1,137,404 k and $1,136,196 k. Both notes are recorded as kind 'bond' at principal (face). Total debt on the balance-sheet basis is the single line 'Convertible senior notes, net' $2,273,600 k (row 62; = 1,137,404 + 1,136,196), all non-current. The balance sheet prints no current-debt line, so 'current' is not recorded rather than set to zero. No credit facility, term loan or commercial-paper borrowing is described (the commercial paper in the report is an investment held, not debt). No maturity ladder is printed. Operating leases excluded. Process note: transcribed from the printed report only; the answer key's values for these five reports were not printed or read before this transcription was written.",
+ "instruments": [
+  {
+   "kind": "bond",
+   "currency": "USD",
+   "coupon_pct": 0.0,
+   "maturity_year": 2027,
+   "principal": 1150000000.0,
+   "amount_usd": 1150000000.0,
+   "row": "2027 Notes | 1,150,000 | 12,596 | 1,137,404 | 1,408,141 | Level 2"
+  },
+  {
+   "kind": "bond",
+   "currency": "USD",
+   "coupon_pct": 0.0,
+   "maturity_year": 2029,
+   "principal": 1150000000.0,
+   "amount_usd": 1150000000.0,
+   "row": "2029 Notes | 1,150,000 | 13,804 | 1,136,196 | 1,428,082 | Level 2"
+  }
+ ],
+ "totals": {
+  "total_debt": 2273600000.0
+ }
+}

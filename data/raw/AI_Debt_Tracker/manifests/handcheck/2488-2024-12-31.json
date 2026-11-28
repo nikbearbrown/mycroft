@@ -1,0 +1,21 @@
+{
+ "episode": "2488-2024-12-31",
+ "company": "AMD",
+ "report": "10-K 20241231",
+ "accession": "0000002488-25-000012",
+ "level": "L3",
+ "status": "reviewed",
+ "holdout": "week 7",
+ "reviewer": "Claude subagent (model judgment, P8), 2026-11-27",
+ "source": "printed debt table / balance sheet / debt note text in the report's HTML",
+ "source_rows": "Balance sheet (in millions) rows 157 and 160; Note 8 debt table rows 389-399; future payments table rows 400-404; revolving credit facility and commercial paper text",
+ "review": "Totals only (the episode's level). 10-K for the fiscal year ended Dec 28 2024 (first column; second is Dec 30 2023), in millions. Debt table (rows 391-399): the 2.950% notes due 2024 were repaid (dash in the 2024 column); outstanding are 2.375% notes due 2030 $750 m, 3.924% notes due 2032 $500 m and 4.393% notes due 2052 $500 m, principal $1,750 m less unamortized discount and issuance costs $29 m = total debt (net) $1,721 m. Balance sheet: current portion of long-term debt is a dash (row 157), long-term debt $1,721 m (row 160), so total debt $1,721 m and current 0. No borrowings under the $3 bn revolving credit agreement and no commercial paper outstanding at Dec 28 2024 (text). Ladder (rows 402-404, principal only): '2025 - 2029' is a dash and '2030 and thereafter' $1,750 m; since the combined 2025-2029 bucket is zero, due in the next 12 months and years 2-5 are both recorded as 0, and after 5 years $1,750 m (face). Leases excluded. Process note: transcribed from the printed report only; the answer key's values for these five reports were not printed or read before this transcription was written.",
+ "instruments": [],
+ "totals": {
+  "total_debt": 1721000000.0,
+  "current": 0.0,
+  "due_next_12m": 0.0,
+  "due_2_5": 0.0,
+  "due_after_5": 1750000000.0
+ }
+}

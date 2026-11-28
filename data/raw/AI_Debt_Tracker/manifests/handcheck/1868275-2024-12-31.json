@@ -1,0 +1,21 @@
+{
+ "episode": "1868275-2024-12-31",
+ "company": "Constellation Energy",
+ "report": "10-K 20241231",
+ "accession": "0001868275-25-000023",
+ "level": "L3",
+ "status": "reviewed",
+ "holdout": "week 7",
+ "reviewer": "Claude subagent (model judgment, P8), 2026-11-27",
+ "source": "printed debt table / balance sheet / debt note text in the report's HTML",
+ "source_rows": "Constellation Energy Corp balance sheet (in millions) rows 810-817; long-term debt table rows 1473-1486; maturity table rows 1487-1493; credit facility table rows 1444-1457; fair-value row 1497",
+ "review": "Totals only (the episode's level). 10-K for Dec 31 2024; balance-sheet first column is 2024 (second 2023), in millions. The filing combines Constellation Energy Corp and Constellation Energy Generation; the Corp balance sheet (rows 810-817) is used, and the Generation balance sheet (rows 983-991) prints the same debt lines. Short-term borrowings $0 (dash), long-term debt due within one year $1,028 m, long-term debt $7,384 m: total debt on the balance-sheet basis $8,412 m, current $1,028 m. Cross-check: the debt table (rows 1476-1486) prints total long-term debt face $8,474 m (senior unsecured notes 6,588; tax-exempt notes 435; notes payable and other 51; nonrecourse debt fixed 720 and variable 680) less unamortized discount/premium $4 m and issuance costs $58 m = $8,412 m, and the fair-value table's carrying amount of long-term debt including amounts due within one year is $8,412 m (row 1497). Nonrecourse (project) debt is included because it sits in long-term debt on the balance sheet; the separate VIE table (rows 1653-1656, $64 m + $642 m) is a subset already inside the consolidated lines, not added. No commercial paper or facility draws were outstanding at Dec 31 2024 (rows 1446-1451). Maturity ladder (rows 1487-1493, face, calendar years): 2025 $1,028 m is recorded as due in the next 12 months; 2026-2029 (114 + 691 + 847 + 156) $1,808 m as years 2-5; 2030 and thereafter $5,638 m as after 5 years (sum $8,474 m, the face total). Ladder figures are face; total_debt and current are carrying amounts. Leases excluded. Process note: transcribed from the printed report only; the answer key's values for these five reports were not printed or read before this transcription was written.",
+ "instruments": [],
+ "totals": {
+  "total_debt": 8412000000.0,
+  "current": 1028000000.0,
+  "due_next_12m": 1028000000.0,
+  "due_2_5": 1808000000.0,
+  "due_after_5": 5638000000.0
+ }
+}

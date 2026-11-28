@@ -36,6 +36,7 @@ FACILITY = {"new_facility", "draw"}
 EXIT = {"redemption", "repayment", "tender_offer", "exchange", "conversion"}
 PARTIAL = 0.99
 LOAN_KINDS = {"term_loan", "revolving_facility", "delayed_draw_facility"}
+DENOMINATION = 1_000_000           # P65: no bond in this universe is under $1 m; "$2,000 and multiples of $1,000" is
 
 
 def _key(e: dict):
@@ -164,12 +165,24 @@ def apply_events(opening: list[dict], events: list[dict], quarter_end: str) -> d
     log, questions, rejected = [], [], []
     added_usd = removed_usd = 0.0
     foreign = 0
+    priced = {e.get("accession") for e in events if e.get("action") in NEW and e.get("coupon_pct") is not None
+              and e.get("maturity_year")}
     for n, e in enumerate(events):
         act, src = e.get("action"), _sources(e)
         if not cited(e):
             rejected.append({"event": e, "why": "no citation (DESIGN.md §7.1 rule 3)"})
             continue
         stamp = {"action": act, "accepted": e.get("accepted"), "sources": src}
+        if act in NEW and e.get("coupon_pct") is None and not e.get("maturity_year") and e.get("principal"):
+            # P65 (Week 7): an amount with neither a coupon nor a maturity is not a bond when it is a denomination
+            # ("minimum denominations of $2,000") or the total of a deal whose tranches the same filing prices
+            if e["principal"] < DENOMINATION:
+                log.append({"change": "denomination, not a bond (P65)", "id": None, "amount": e["principal"], **stamp})
+                continue
+            if e.get("accession") in priced:
+                log.append({"change": "offering total, not a bond (P65)", "id": None, "amount": e["principal"],
+                            **stamp})
+                continue
         if act in NEW and e.get("option"):
             # P58: the banks' option to buy more of a bond is part of that bond's deal, not a bond of its own
             log.append({"change": "option, not a bond (P58)", "id": None, **stamp})
@@ -236,6 +249,14 @@ def apply_events(opening: list[dict], events: list[dict], quarter_end: str) -> d
         elif act in EXIT:
             held = next((i for i in insts if i["status"] == "outstanding" and _matches(i, e)), None) \
                 if e.get("maturity_year") else None
+            if held is None and e.get("issued_before_opening") and e.get("principal"):
+                # Week 7: an investigator found the bond's original offering in an older filing. It was owed at the
+                # opening report (so it is in the opening total) but not itemised there: it comes off total debt.
+                removed_usd += _usd(e["principal"], e.get("currency")) or 0.0
+                foreign += _usd(e["principal"], e.get("currency")) is None
+                log.append({"change": "repaid, found in an older filing (total debt)", "id": None,
+                            "amount": e["principal"], **stamp})
+                continue
             if held is None:
                 questions.append({"type": "exit_of_unknown", "event": e,
                                   "question": "Repaid or redeemed, but not in the ledger: was it issued before the "
@@ -310,12 +331,13 @@ def closing_ledger(opening: list[dict], opening_totals: dict, events: list[dict]
     res = apply_events(kept, merged, quarter_end)
     out = [i for i in res["instruments"] if i["status"] == "outstanding"]
     totals = dict(opening_totals)
+    swept_usd = sum(i.get("amount_usd") or 0.0 for i in swept)
     if "total_debt" in totals:
-        swept_usd = sum(i.get("amount_usd") or 0.0 for i in swept)
         totals["total_debt"] = totals["total_debt"] - swept_usd + res["added_usd"] - res["removed_usd"]
     return {"instruments": out, "totals": totals,
             "meta": {"merged_events": merged, "after_quarter": later, "launches_folded": folded, "amendments": used,
-                     "swept": len(swept), "log": res["log"],
+                     "swept": len(swept), "swept_usd": swept_usd, "added_usd": res["added_usd"],
+                     "removed_usd": res["removed_usd"], "log": res["log"],
                      "questions": res["questions"],
                      "rejected": res["rejected"], "repaid": [i for i in res["instruments"] if i["status"] == "repaid"],
                      "foreign_changes_not_in_total": res["foreign_changes_not_in_total"]}}

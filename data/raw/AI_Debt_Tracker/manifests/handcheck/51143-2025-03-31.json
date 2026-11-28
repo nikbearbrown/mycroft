@@ -1,0 +1,18 @@
+{
+ "episode": "51143-2025-03-31",
+ "company": "IBM",
+ "report": "10-Q 20250331",
+ "accession": "0000051143-25-000032",
+ "level": "L3",
+ "status": "reviewed",
+ "holdout": "week 7",
+ "reviewer": "Claude subagent (model judgment, P8), 2026-11-27",
+ "source": "printed debt table / balance sheet / debt note text in the report's HTML",
+ "source_rows": "Balance sheet (in millions) rows 145 and 152; Note 12 Borrowings text (short-term debt) and long-term debt table rows 500-557; maturity table rows 558-565; MD&A total debt row 909",
+ "review": "Totals only (the episode's level). Balance sheet first column is Mar 31 2025 (second Dec 31 2024), in millions. Short-term debt $6,913 m (row 145; Note 12 says it primarily consists of current maturities of long-term debt, $6,912 m) and long-term debt $56,371 m (row 152): total debt $63,284 m, which MD&A prints as 'Total debt' $63,284 m (row 909). Judgment: IBM's long-term debt includes finance lease obligations ($1,031 m face, row 550) inside the debt table (pre-swap borrowings $63,369 m + finance leases $1,031 m = $64,400 m, less discount $829 m, issuance costs $198 m and fair-value adjustment $90 m = $63,283 m). Every printed debt total, and the current figure, combines debt with finance leases, and no ex-lease carrying total or current split is printed, so total_debt is recorded as the printed combined $63,284 m and current as $6,913 m. If finance leases are removed at face, debt alone would be $62,253 m (63,284 - 1,031), a derived figure that assumes no discount or hedge adjustment attaches to the leases. Commercial paper is not separately stated; any outstanding would sit in short-term debt. The maturity table (rows 559-565) runs from 'Remainder of 2025' by calendar year and includes finance leases; it is not a next-12-months ladder, so no ladder fields are recorded. Operating leases excluded. Process note: transcribed from the printed report only; the answer key's values for these five reports were not printed or read before this transcription was written.",
+ "instruments": [],
+ "totals": {
+  "total_debt": 63284000000.0,
+  "current": 6913000000.0
+ }
+}

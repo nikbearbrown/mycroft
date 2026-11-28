@@ -12,6 +12,8 @@ dependencies = [
     "langgraph-checkpoint-sqlite>=2",
     # Week 2: the grader's one-to-one bond assignment (Hungarian algorithm, DESIGN.md §9.1)
     "scipy>=1.13",
+    # Week 7: the draft signal contract is a JSON Schema (contracts/signals_v1.schema.json)
+    "jsonschema>=4",
 ]
 
 [dependency-groups]

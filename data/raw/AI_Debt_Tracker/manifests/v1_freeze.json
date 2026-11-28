@@ -1,0 +1,225 @@
+{
+ "version": "v1",
+ "date": "2026-11-27",
+ "what": "The AI Debt Tracker as frozen for the Week 7 unattended dev run (DESIGN.md §11 week 7). Any change to a listed file after this is v1.x or v2, not v1.",
+ "tree_sha256": "a0bb177c0b34194a4a2b5f20fd33ea860ca244eab2ad2e07ec3106a57522bcf0",
+ "files": [
+  {
+   "path": "contracts/signals_v1.schema.json",
+   "sha256": "d972d463dc4b6e93a5e6c716ba8dfcba9f768500b3767a2a97e72c9ca6002c46"
+  },
+  {
+   "path": "manifests/dev.csv",
+   "sha256": "04b459dbd145279e51f42066c507cb97dfa7f7caafa8a4aa37aa16939b24e972"
+  },
+  {
+   "path": "pyproject.toml",
+   "sha256": "280e47ce3f85016707ab3b383bb4d603f39e4e97b58643e1a9f07acd3219c6fe"
+  },
+  {
+   "path": "scripts/run_episodes.py",
+   "sha256": "98f2192c5ec157f24c9bfdb3e8bebd268e63dd6a8bb015bfa80239b2da40422b"
+  },
+  {
+   "path": "scripts/run_week7.py",
+   "sha256": "47ce054de5e0e7971acd84ab169267748fd15ad348cdd8a0a43873a23764ec7a"
+  },
+  {
+   "path": "scripts/triage_eval.py",
+   "sha256": "685ade60e53d8d8f86ee9de49469f0ae47b72043e8fdda9daba7a3219f16a40c"
+  },
+  {
+   "path": "src/ai_debt_tracker/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "src/ai_debt_tracker/config.py",
+   "sha256": "9244028934e9543e01b0fa3e8b8669ecb6f6cee8e001c90416e5750e687fda1a"
+  },
+  {
+   "path": "src/ai_debt_tracker/documents/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "src/ai_debt_tracker/documents/parse.py",
+   "sha256": "5310e43dedc8bc296a0b8c86ee5c69d81d8dd82a1b494cbd216c466d2e0dc296"
+  },
+  {
+   "path": "src/ai_debt_tracker/documents/store.py",
+   "sha256": "a9699767758eaa46b638afd141387865c1a94e7825a9258cf522514107d78580"
+  },
+  {
+   "path": "src/ai_debt_tracker/edgar.py",
+   "sha256": "d9705505fc2a388e4104d84c661154c55f9dd68b581add37fc7432fbc303597c"
+  },
+  {
+   "path": "src/ai_debt_tracker/eval/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "src/ai_debt_tracker/eval/answer_key.py",
+   "sha256": "e9e1fb5bcb46596354bf3c33ed8ba85967d680c16e74fd56848a060947276ed3"
+  },
+  {
+   "path": "src/ai_debt_tracker/eval/baselines/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "src/ai_debt_tracker/eval/baselines/carry_forward.py",
+   "sha256": "c20944ca3ae5d38af872912e59d7a3a486561147fec5d39c70c40e83a4ab4532"
+  },
+  {
+   "path": "src/ai_debt_tracker/eval/baselines/regex_reader.py",
+   "sha256": "b00950998a471cbef8821276fe244c8b9caa2cc338fad981e605cec064a2b28b"
+  },
+  {
+   "path": "src/ai_debt_tracker/eval/baselines/single_call.py",
+   "sha256": "b63adcbbe5a14a4848380b50f7a1a65d1071ea490e71d67095409babc6b937e9"
+  },
+  {
+   "path": "src/ai_debt_tracker/eval/fsn.py",
+   "sha256": "c8315660ac479e02144bcc9043ee2d9c469fcd98bb1810f794661771c38bcfad"
+  },
+  {
+   "path": "src/ai_debt_tracker/eval/grader.py",
+   "sha256": "98b7fc34d038bfe52cce858d733f82ea5252112681bf78fcde7dc9c12526b4ed"
+  },
+  {
+   "path": "src/ai_debt_tracker/graph/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "src/ai_debt_tracker/graph/nodes/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "src/ai_debt_tracker/graph/nodes/investigator.py",
+   "sha256": "2aa228a09f9c9214eab597c7fa7c774d8e2824f258b9892c398d6313a84a34ca"
+  },
+  {
+   "path": "src/ai_debt_tracker/graph/nodes/opening.py",
+   "sha256": "df149222c61131771759b616da5e6df06953cbad790d91fd5de916d9c169870e"
+  },
+  {
+   "path": "src/ai_debt_tracker/graph/nodes/reader.py",
+   "sha256": "56776df89967f03fe231d66f927ba952908af36582b18efb186076c5dbe56fc8"
+  },
+  {
+   "path": "src/ai_debt_tracker/graph/nodes/timeline.py",
+   "sha256": "92ed3c941abd5fd0c05138f9db9b4e7794891be3684a26f35e8b251c3ea8a984"
+  },
+  {
+   "path": "src/ai_debt_tracker/graph/nodes/triage.py",
+   "sha256": "0a8a6b06b453d5b678c28e4e2d56c92f86d0dc608a97b40bfe70ebf2fb51f0ff"
+  },
+  {
+   "path": "src/ai_debt_tracker/graph/scheduler.py",
+   "sha256": "17e7572a3170a7c37118a21d84d87e0b63f7e9acf7bf4a0622439c6ae59288cf"
+  },
+  {
+   "path": "src/ai_debt_tracker/graph/supervisor.py",
+   "sha256": "94b07942d8a1f6d37e3911f4b8a8e73ba30ec5f30e07f91bdc37d3e9d4f1e760"
+  },
+  {
+   "path": "src/ai_debt_tracker/ledger/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "src/ai_debt_tracker/ledger/checks.py",
+   "sha256": "861c1a535e079d85c645e90dcc571dbd60ea1c7620f7866989c6010e235821cd"
+  },
+  {
+   "path": "src/ai_debt_tracker/ledger/engine.py",
+   "sha256": "e1185f56305f8e6d85e97196ecfaf2ed5479af0b162aa1bfb18be8567d9ebd35"
+  },
+  {
+   "path": "src/ai_debt_tracker/ledger/matcher.py",
+   "sha256": "92dcad2a0cd2e7391cc7113c8831a35aac00eb9b4dfdc4b867233cca44a59014"
+  },
+  {
+   "path": "src/ai_debt_tracker/ledger/parsers.py",
+   "sha256": "684c00d2ac87e0b287f6fcbf6c3260ccb07bd7382faf469937c43ef62b08e73f"
+  },
+  {
+   "path": "src/ai_debt_tracker/ledger/values.py",
+   "sha256": "266712074ef156a8d070bb3adbc4de0d016c0f94227fdc79576cc1547ec77c97"
+  },
+  {
+   "path": "src/ai_debt_tracker/llm/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "src/ai_debt_tracker/mcp_servers/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "src/ai_debt_tracker/mcp_servers/docs.py",
+   "sha256": "40ddde9b02da9ad8915dca8c3cdb48f1186904115fd5b95b9c165310bc87b15d"
+  },
+  {
+   "path": "src/ai_debt_tracker/mcp_servers/edgar_pit.py",
+   "sha256": "2d2837a2c42170901ff6f8c16fd3e3ba66da1149e98bc8ca8182c71d08ee7231"
+  },
+  {
+   "path": "src/ai_debt_tracker/mcp_servers/edgar_pit_core.py",
+   "sha256": "93d36f3c3ef7863e5077007825f26eefa24a41a0120239e0e7a41bae717efa17"
+  },
+  {
+   "path": "src/ai_debt_tracker/mcp_servers/ledger.py",
+   "sha256": "ae70d45c87d88b23cad5b30f6ee3b3c70f2796bbe58d8346d27c94b53b20f94a"
+  },
+  {
+   "path": "src/ai_debt_tracker/mcp_servers/ledger_core.py",
+   "sha256": "612799651434c30fbbe844f83134b3e07a3911ed259e826544e9887e326b13e0"
+  },
+  {
+   "path": "src/ai_debt_tracker/sec.py",
+   "sha256": "221301adc1654101a1180b38528de26280102126300faa4bfd800dfc463d6e79"
+  },
+  {
+   "path": "src/ai_debt_tracker/signals/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "src/ai_debt_tracker/signals/compute.py",
+   "sha256": "04d823719f828f2427a3ba31faee61b5ba4de3334193560893f4b069b865f77a"
+  },
+  {
+   "path": "src/ai_debt_tracker/signals/contract.py",
+   "sha256": "7fc93974e6e93147da778d16e8cac716dd11f849a3a9595885c2e48d07f3f24f"
+  },
+  {
+   "path": "universe_v1.json",
+   "sha256": "b0fd4b4a3aac896b78380805786dcf1f557f2928f3d1450ac9b5ebc42e82c393"
+  },
+  {
+   "path": "uv.lock",
+   "sha256": "a8a975c0e616a0ec42d4178546512005bb8336b55593dca02e4a1b7043a852e9"
+  }
+ ],
+ "model": {
+  "name": "qwen3:4b",
+  "ollama_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+  "use": "triage (doubtful filings), event reader, opening-ledger reader, investigators"
+ },
+ "settings": {
+  "ollama_parallel_slots": 1,
+  "gpu_semaphore": 1,
+  "scheduler_workers": 4,
+  "investigation_rounds_max": 2,
+  "older_filings_years": 12,
+  "older_filings_per_question": 25
+ },
+ "git_tag": "not made by the agent: the repository owner tags v1 when committing (git is theirs)",
+ "amendments": [
+  {
+   "date": "2026-11-27",
+   "path": "src/ai_debt_tracker/eval/grader.py",
+   "sha256_frozen": "98b7fc34d038bfe52cce858d733f82ea5252112681bf78fcde7dc9c12526b4ed",
+   "sha256_now": "ab5f5cf13f8d36f16a95bf8a8fad411d04d2180dfc90cdd23edba7e78cb22ed4",
+   "what": "P59 narrowed to a carrying/face ratio of 0.8-1.6 after the Week 7 hand-check showed the first fix moved Microsoft's EUR offering (calibration 9 of 10 -> 10 of 10).",
+   "effect_on_the_run": "none: grading side only. The v1 run (scripts/run_week7.py run) imports no eval/ module; the edit was saved ten minutes after the run started and the run's files are unchanged.",
+   "status": "logged defect against the freeze (SNICKERDOODLE P6), not a silent change; run_week7.py changed lists this file until the owner refreezes or tags."
+  }
+ ]
+}
