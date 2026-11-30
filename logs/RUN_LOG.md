@@ -1135,3 +1135,39 @@
 - **Open issues:** `contradiction_report` has no fixtures (named in
   `WITHOUT_FIXTURES`); the two disputed fixtures; the Sprint 5 and 7 RUN_LOG
   backfill; the key rotation.
+## 2026-11-30 -- Gateway Sprint 14: the recommendation meets real traffic
+
+- **Recipe:** Adaptive Model Routing & Inference Gateway (Sprint 14 of 15).
+- **Gate:** First comparison of two tiers on work Mycroft actually wrote,
+  watched by a human.
+- **Cleared by:** Simba · 2026-11-30
+- **Inputs:** 11 servable requests from
+  `logs/contradiction-detection-agent/runs/sample-001-clean/llm-handoff/`;
+  policy 0.4.0; tiers 0.4.0; prices 2026-11-17; GROQ_API_KEY.
+- **Commands:** `handoff.py --dir ... --run --tier cheap --out
+  2026-11-30-real-cheap.json`; the same with `--tier mid`.
+- **Outputs:** `handoff.py` gains `--tier` (measurement mode: one forced tier,
+  one attempt, no retry) and `--out`; `bench/results/2026-11-30-real-cheap.json`
+  and `-real-mid.json`; two run logs.
+- **Result:** cheap passed its check on 4 of 10 served (one rate-limited),
+  $0.002686, mean 792 output tokens, p50 1,237 ms. Mid passed 7 of 11,
+  $0.006023, mean 809 output tokens, p50 2,110 ms. On the synthetic benchmark
+  the two tiers were 92% and 98%; on real work the gap is 24 points.
+- **The budget is wrong:** 4 of 21 calls stopped at exactly 1,024 and
+  truncated. The 1,024 override set in Sprint 13 from three observations was
+  exceeded within one sprint, and the recipe's own request for 2,000 tokens
+  now looks better judged than the measurement that overruled it.
+- **Break-even on real numbers is a knife edge:** $0.000597 (cheap-first)
+  against $0.000548 (mid) at observed rates, reversing to $0.000542 against
+  $0.000548 when truncated calls are excluded. Neither figure is quotable
+  until the budget is corrected.
+- **First live rate limit in the project:** FXL, 429 on cheap, correctly not
+  retried in measuring mode.
+- **Findings:** `scripts/gateway/FINDINGS.md` section 18. The Sprint 8
+  recommendation is **suspended for contradiction_report** and unchanged for
+  the six benchmark task types.
+- **Not verified:** correctness. These are free-check pass rates; no answer
+  key exists for real requests and this task type has no fixtures.
+- **Open issues:** raise the budget and re-measure; `contradiction_report`
+  fixtures; the two disputed benchmark fixtures; the Sprint 5 and 7 RUN_LOG
+  backfill; the key rotation.

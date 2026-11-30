@@ -789,3 +789,91 @@ about $0.0035.
 - Adoption is now a one-line call site for that recipe, waiting on its
   approval gate -- and on whoever owns it deciding whether a model it cannot
   price is a blocker worth raising.
+
+  ## 18. What real traffic says about the recommendation
+
+Sprint 14. The Sprint 8 decision -- always use the cheap tier -- was measured
+on 24 synthetic fixtures. This is the first test of it against work Mycroft
+actually wrote: all 11 servable requests from `contradiction-detection-agent`,
+run once on cheap and once on mid, one attempt each, no retries, so the two
+tiers are compared on the same work rather than mixed into one number.
+
+| | cheap | mid |
+|---|---|---|
+| served | 10 (1 rate-limited) | 11 |
+| **check passed** | **4/10 (40%)** | **7/11 (64%)** |
+| total cost | $0.002686 | $0.006023 |
+| mean per request | $0.000269 | $0.000548 |
+| mean output tokens | 792 | 809 |
+| p50 latency | 1,237 ms | 2,110 ms |
+
+On the benchmark the two tiers were close -- 92% against 98%. On real work the
+gap is 24 points, and it runs the same direction but far wider.
+
+**The 1,024 budget is wrong, and it is contaminating the comparison.** Four of
+the 21 calls stopped at exactly 1,024 and were recorded as truncated: FXF and
+FXR on cheap, FXC and FXP on mid. Section 17 noted that 963 of 1,024 left 61
+tokens of headroom and was worth watching; it was exceeded within one sprint.
+
+The recipe asked for 2,000 output tokens. Sprint 11 called that inherited
+rather than needed, and Sprint 13 set 1,024 from three observations. Twenty-one
+observations say the recipe was closer to right than the measurement that
+overruled it. Three samples looked like a settled range and were not.
+
+**The failures are two different things and should not be pooled.**
+
+| failure | cheap | mid |
+|---|---|---|
+| `missing_keys` -- did not follow the output contract | 4 | 2 |
+| `truncated` -- hit our budget | 2 | 2 |
+
+Excluding truncation, which is this project's defect rather than the model's:
+cheap 4/8 (50%), mid 7/9 (78%).
+
+**The break-even rule, run on these numbers, lands on a knife edge.** Starting
+cheap pays only when `c_cheap + (1 - p_cheap) * c_mid < c_mid`:
+
+- at the observed pass rates: $0.000597 against $0.000548 -- **mid wins**
+- excluding truncated calls: $0.000542 against $0.000548 -- **cheap wins, by
+  $0.000006**
+
+A rule that reduced to a hand-written table on synthetic fixtures (section 12)
+produces a genuinely close call on real work. Which side it falls on depends
+entirely on a budget now known to be set too low, so neither answer can be
+quoted yet.
+
+**The first live rate limit in the project's history.** FXL returned a 429 on
+cheap. In serving mode the retry rule would have caught it as a retryable
+provider error; in measuring mode it was correctly left to fail, because a
+retry would have put two tiers in one row.
+
+### The verdict, stated exactly
+
+"Always cheap" was measured on six synthetic task types and holds there.
+On the one real task type that can be tested, cheap passes its free check 40%
+of the time against mid's 64%, and the comparison is corrupted by a token
+budget that truncated calls on both tiers. **The recommendation is suspended
+for `contradiction_report`** pending a re-measurement at a corrected budget.
+It is not withdrawn for the six benchmark task types, where nothing new has
+been measured.
+
+### What this cannot say
+
+- These are **check-pass rates, not correctness**. No answer key exists for
+  real requests, and `contradiction_report` has no fixtures, so nothing here
+  says whether a passing answer was right -- only that it had the required
+  shape.
+- One task type, one recipe, 21 calls, one provider.
+- Both tiers show large latency tails (cheap up to 9.9 s, mid to 11.5 s)
+  consistent with rate-limit pacing on a free plan, so the latency figures
+  describe this account rather than the models.
+
+### Consequences
+
+- Raise `contradiction_report`'s budget override and re-run both tiers. Until
+  then neither the 40/64 split nor the break-even result should be quoted.
+- A budget set from three observations was wrong within a sprint. Budgets
+  should be set from a distribution, not a handful of samples, and should be
+  revisited when the sample grows.
+- `contradiction_report` still has no fixtures, so this task type has a free
+  check and no correctness measure of any kind.

@@ -1,10 +1,10 @@
 """Serve a recipe's own prepared request through the gateway.
 
-Sprint 13. `contradiction-detection-agent` has 16 requests written, reviewed
-and waiting behind an approval gate. They name a model that cannot be priced
-and ask for a budget four times what policy allowed, so they could not be
-served as written (FINDINGS sections 14-16). This is the path they can take
-instead, ready for whenever that gate clears.
+Sprint 13 built this to give `contradiction-detection-agent` a path it can
+take when its approval gate clears. Sprint 14 uses it as a measuring
+instrument too: `--tier` forces a tier so the same real requests can be run
+on cheap and on mid and compared, which is the real-traffic version of the
+Sprint 7 baseline.
 
 What adoption costs the recipe, deliberately: nothing but the call site.
 
@@ -26,13 +26,21 @@ here: a task type that serves a recipe's action declares it with
 `serves_actions`, and the keys its answers must carry with
 `default_required_keys`. One home, so the two cannot drift apart.
 
+Two modes, and they are not the same thing:
+
+  serving     (default) routes by policy, checks, retries once. What a caller
+              would actually get.
+  measuring   (--tier) forces one tier and makes exactly one attempt, with no
+              retry. A retry would mix two tiers into one number and make the
+              comparison meaningless.
+
 Dry run by default. Nothing is called until you ask twice.
 
 Usage:
-    python scripts/gateway/handoff.py --file <handoff.json>
-    python scripts/gateway/handoff.py --dir logs/contradiction-detection-agent/runs/sample-001-clean/llm-handoff
-    python scripts/gateway/handoff.py --file <handoff.json> --run
-    python scripts/gateway/handoff.py --file <handoff.json> --run --max-tokens 2000
+    python scripts/gateway/handoff.py --dir <llm-handoff dir>
+    python scripts/gateway/handoff.py --dir <dir> --run
+    python scripts/gateway/handoff.py --dir <dir> --run --tier cheap --out cheap.json
+    python scripts/gateway/handoff.py --dir <dir> --run --tier mid --out mid.json
 """
 
 from __future__ import annotations
@@ -41,23 +49,25 @@ import argparse
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from gateway.adapters.base import ProviderError
+from gateway import validators
+from gateway.adapters.base import LLMResponse, ProviderError
 from gateway.adapters.groq import GroqAdapter
 from gateway.client import GatewayClient
 from gateway.gateway import Gateway
 from gateway.logbook import Logbook
 from gateway.policy import Policy, UnknownTaskType
 from gateway.prices import PriceTable, UnknownModelPrice
-from gateway.router import route
+from gateway.router import budget_for, route
 from gateway.tiers import TierConfig
 
 LOG_DIR = Path("logs/gateway/runs")
+RESULTS_DIR = Path(__file__).with_name("bench") / "results"
 
 
 class HandoffError(ValueError):
@@ -118,14 +128,20 @@ def prepare(handoff: dict[str, Any], policy: Policy) -> dict[str, Any]:
 
 
 def plan(request: dict[str, Any], *, policy: Policy, tiers: TierConfig,
-         prices: PriceTable, max_tokens: int | None = None) -> dict[str, Any]:
+         prices: PriceTable, max_tokens: int | None = None,
+         tier: str | None = None) -> dict[str, Any]:
     """What would happen, and what it would cost at most. No calls."""
     decision = route(task_type=request["task_type"], text=request["prompt"],
                      policy=policy, tiers=tiers)
-    budget = max_tokens or decision.max_tokens
-    spec = tiers.spec(decision.tier)
+    rule = policy.rule_for(request["task_type"])
+    chosen = tier or decision.tier
+    budget = max_tokens or (budget_for(rule, chosen, policy) if tier
+                            else decision.max_tokens)
+    spec = tiers.spec(chosen)
 
     notes: list[str] = []
+    if tier:
+        notes.append(f"measuring: forced onto {tier}, one attempt, no retry")
     named = request.get("model_named")
     if named:
         try:
@@ -143,8 +159,8 @@ def plan(request: dict[str, Any], *, policy: Policy, tiers: TierConfig,
         notes.append(f"the answer must carry {', '.join(request['required_keys'])}")
 
     return {
-        "tier": decision.tier,
-        "escalate_to": decision.escalate_to,
+        "tier": chosen,
+        "escalate_to": None if tier else decision.escalate_to,
         "max_tokens": budget,
         "prompt_chars": len(request["prompt"]),
         "model_served_by": f"{spec['provider']}:{spec['model']}",
@@ -155,6 +171,32 @@ def plan(request: dict[str, Any], *, policy: Policy, tiers: TierConfig,
     }
 
 
+def measure_one(client: GatewayClient, request: dict[str, Any], *,
+                policy: Policy, tier: str, max_tokens: int | None) -> dict[str, Any]:
+    """One forced-tier attempt, checked but never retried."""
+    rule = policy.rule_for(request["task_type"])
+    budget = max_tokens or budget_for(rule, tier, policy)
+
+    def check(response: LLMResponse) -> dict[str, Any]:
+        return validators.check(
+            rule["validator"], response.text,
+            tokens_out=response.tokens_out, max_tokens=budget,
+            labels=rule.get("labels"), required_keys=request.get("required_keys"),
+            input_text=request["prompt"])
+
+    call = client.call(task_type=request["task_type"], caller="handoff.py",
+                       tier=tier, prompt=request["prompt"], max_tokens=budget,
+                       routing_reason="override", check=check,
+                       notes=f"measuring {request['action']} on {tier}")
+    checked = call.validator_result or {}
+    return {"tier": tier, "passed": call.passed,
+            "reason": checked.get("reason", ""),
+            "tokens_out": int(call.record["tokens_out"]),
+            "cost_usd": float(call.record["cost_usd"]),
+            "latency_ms": int(call.record["latency_ms"]),
+            "text": call.response.text}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Serve a recipe's prepared request through the gateway.")
@@ -162,9 +204,12 @@ def main() -> int:
     parser.add_argument("--dir", help="a directory of them")
     parser.add_argument("--run", action="store_true",
                         help="actually call the model (default: plan only)")
+    parser.add_argument("--tier", help="force a tier and make one attempt, "
+                                       "for measurement rather than serving")
     parser.add_argument("--max-tokens", type=int,
                         help="override the budget, to measure what the work "
                              "really needs")
+    parser.add_argument("--out", help="write a results JSON to bench/results/")
     parser.add_argument("--limit", type=int, default=0)
     args = parser.parse_args()
 
@@ -182,14 +227,18 @@ def main() -> int:
     tiers = TierConfig.load()
     policy = Policy.load(tiers)
     prices = PriceTable.load()
+    if args.tier and args.tier not in policy.tier_order:
+        print(f"Unknown tier {args.tier!r}. Known: {policy.tier_order}")
+        return 1
 
     prepared: list[tuple[Path, dict[str, Any], dict[str, Any]]] = []
     for path in paths:
         try:
             request = prepare(read_handoff(path), policy)
-            prepared.append((path, request, plan(request, policy=policy,
-                                                 tiers=tiers, prices=prices,
-                                                 max_tokens=args.max_tokens)))
+            prepared.append((path, request,
+                             plan(request, policy=policy, tiers=tiers,
+                                  prices=prices, max_tokens=args.max_tokens,
+                                  tier=args.tier)))
         except (HandoffError, UnknownTaskType) as exc:
             print(f"{path.name:<16} skipped -- {exc}")
 
@@ -198,14 +247,14 @@ def main() -> int:
         return 1
 
     ceiling = sum(p["cost_ceiling_usd"] for _, _, p in prepared)
-    print(f"\n{len(prepared)} request(s) ready")
+    print(f"\n{len(prepared)} request(s) ready"
+          + (f", measuring on {args.tier}" if args.tier else ""))
     print(f"policy {policy.version} · tiers {tiers.version} · prices {prices.version}")
     for path, request, p in prepared:
         print(f"\n{path.name}  ({p['prompt_chars']:,} chars) -> {request['task_type']}")
         print(f"  would go to {p['tier']} ({p['model_served_by']}), "
               f"{p['max_tokens']} output tokens, at most "
               f"${p['cost_ceiling_usd']:.6f}")
-        print(f"  why: {p['explanation']}")
         for note in p["notes"]:
             print(f"  note: {note}")
     print(f"\nat most ${ceiling:.6f} in total")
@@ -232,35 +281,66 @@ def main() -> int:
     gateway = Gateway(client=client, policy=policy, tiers=tiers,
                       caller="handoff.py")
 
-    print(f"\n{'file':<16}{'tier':>8}{'out':>6}{'check':>8}{'cost':>11}")
+    rows: list[dict[str, Any]] = []
+    print(f"\n{'file':<16}{'tier':>8}{'out':>6}{'check':>8}{'cost':>11}{'ms':>7}")
     for path, request, p in prepared:
         try:
-            # The budget override has to reach the call, not just the plan.
-            # It did not until 2026-11-29, so a measurement at 2,000 tokens
-            # quietly ran at policy's 512 and truncated twice.
-            result = gateway.handle(task_type=request["task_type"],
-                                    text=request["prompt"],
-                                    prompt=request["prompt"],
-                                    required_keys=request.get("required_keys"),
-                                    max_tokens=args.max_tokens)
+            if args.tier:
+                row = measure_one(client, request, policy=policy,
+                                  tier=args.tier, max_tokens=args.max_tokens)
+            else:
+                # The budget override has to reach the call, not just the plan.
+                # It did not until 2026-11-29, so a measurement at 2,000 tokens
+                # quietly ran at policy's 512 and truncated twice.
+                result = gateway.handle(task_type=request["task_type"],
+                                        text=request["prompt"],
+                                        prompt=request["prompt"],
+                                        required_keys=request.get("required_keys"),
+                                        max_tokens=args.max_tokens)
+                final = result.records[-1] if result.records else {}
+                checked = final.get("validator_result") or {}
+                row = {"tier": result.final_tier, "passed": result.passed,
+                       "reason": checked.get("reason", ""),
+                       "tokens_out": int(final.get("tokens_out", 0)),
+                       "cost_usd": result.total_cost_usd,
+                       "latency_ms": result.total_latency_ms,
+                       "text": result.text, "escalated": result.escalated,
+                       "error": result.error}
         except ProviderError as exc:
             print(f"{path.name:<16}  ERROR {str(exc)[:60]}")
+            rows.append({"file": path.name, "error": str(exc)})
             continue
-        final = result.records[-1] if result.records else {}
-        checked = final.get("validator_result") or {}
-        print(f"{path.name:<16}{str(result.final_tier):>8}"
-              f"{final.get('tokens_out', 0):>6}"
-              f"{'ok' if result.passed else 'FAIL':>8}"
-              f"{result.total_cost_usd:>11.6f}")
-        if result.error:
-            print(f"  error: {result.error}")
-        elif not result.passed:
-            print(f"  check: {checked.get('reason')} {checked.get('missing') or ''}")
-        else:
-            print(f"  answer: {result.text[:200]}")
+
+        row["file"] = path.name
+        rows.append(row)
+        print(f"{path.name:<16}{str(row['tier']):>8}{row['tokens_out']:>6}"
+              f"{'ok' if row['passed'] else 'FAIL':>8}"
+              f"{row['cost_usd']:>11.6f}{row['latency_ms']:>7}")
+        if not row["passed"] and row.get("reason"):
+            print(f"  check: {row['reason']}")
+
+    served = [r for r in rows if not r.get("error")]
+    if served:
+        passed = [r for r in served if r["passed"]]
+        print(f"\n{len(passed)}/{len(served)} passed · "
+              f"${sum(r['cost_usd'] for r in served):.6f} total · "
+              f"{sum(r['tokens_out'] for r in served) / len(served):.0f} "
+              f"mean output tokens")
 
     print(f"\nlogbook {log_path}")
-    print("\nOutput-token counts above are what the work actually emitted.")
+
+    if args.out:
+        RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+        out = RESULTS_DIR / args.out
+        out.write_text(json.dumps({
+            "run_id": run_id, "run_on": date.today().isoformat(),
+            "mode": "measure" if args.tier else "serve",
+            "forced_tier": args.tier,
+            "policy_version": policy.version, "prices_version": prices.version,
+            "max_tokens_override": args.max_tokens,
+            "rows": rows,
+        }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"results {out}")
     return 0
 
 
