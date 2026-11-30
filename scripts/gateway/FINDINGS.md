@@ -702,3 +702,90 @@ published developer-plan limit is 250,000 tokens per minute. In Sprint 4 this
 account was refused at 1,000 output tokens per minute on qwen, which set the
 strong tier's 896-token budget. That cap is a property of this plan, not of the
 model, and a paid plan would lift it.
+
+
+## 16. The model Mycroft's recipes name cannot be bought
+
+Sprint 12. Section 14 found that all 16 prepared requests name
+`llama-3.3-70b-versatile`, and that the price table has no rate for it. The
+assumption was that this was a gap in our table. Rechecking Groq's published
+model list on 2026-11-17 shows it is not.
+
+| model | published price | max completion tokens |
+|---|---|---|
+| llama-3.3-70b-versatile | **Contact Sales** (Enterprise tier) | 32,768 |
+| openai/gpt-oss-20b (cheap) | $0.075 / $0.30 per 1M | 65,536 |
+| openai/gpt-oss-120b (mid) | $0.15 / $0.60 per 1M | 65,536 |
+| qwen/qwen3.8-27b (strong) | $0.80 / $4.00 per 1M | 16,384 |
+
+**There is no rate to record.** The model is sold on an Enterprise tier with
+"Contact Sales" where a number would be. The price table now carries it as an
+entry marked `unpriced`, with the reason, so the refusal explains itself
+instead of telling a caller to add a figure that does not exist. `prices.py`
+now also rejects any entry carrying neither rates nor a reason -- a
+half-finished price entry is how a rate later gets read as zero.
+
+**The recipe may not be able to run as written at all**, with or without the
+gateway: an Enterprise-only model on a developer-plan key is likely to be
+refused outright.
+
+**All three tier prices were unchanged** from the 2026-09-17 reading.
+
+**2,000 output tokens is not a model limit.** `gpt-oss-20b` permits 65,536, so
+the 512 that truncated these requests is policy, not capability.
+
+**A rate limit attributed to the model belongs to the account.** The published
+developer-plan limit is 250,000 tokens per minute; this account was refused at
+1,000 output tokens per minute on qwen in Sprint 4, which set the strong
+tier's 896 budget. That cap is a property of this plan.
+
+## 17. What it took to serve one real request
+
+Sprint 13. The first request Mycroft ever prepared and never sent, served
+through the gateway end to end. It took three live calls and two fixes to get
+there, and both fixes were defects in the gateway rather than the recipe.
+
+**The budget override reached the plan and not the call.** A measurement
+requested at 2,000 output tokens quietly ran at policy's 512, truncated on
+cheap, escalated, truncated again on mid, and returned nothing -- for
+$0.000552. The printed plan said 2,000 the whole time. `gateway.handle` now
+takes `max_tokens`, and it follows the request onto the retry, because
+retrying a truncated answer at the budget that truncated it buys nothing.
+
+**The topic matched and the contract did not.** The request had been mapped
+onto `contradiction_detection`, whose validator demands a verdict and a quote.
+The recipe produces a flag report: `ticker`, `company`, `resolve_id`, `flags`.
+So the gateway served the request correctly and then rejected a good answer
+against a checker never written for it, twice, at 464 and 803 output tokens.
+The mapping was a human judgment recorded as one, and only a live call could
+have shown it was wrong.
+
+Policy 0.4.0 adds `contradiction_report` for the contract the recipe actually
+has. Adoption was promised without a rewrite, so the gateway gained the
+recipe's contract rather than the recipe adopting the gateway's.
+
+**A budget set by measurement instead of judgment.** Observed output: 464
+tokens on cheap, 803 on mid, 963 on the passing run. The task type carries
+`max_tokens_override: 1024` rather than raising every tier's budget, which
+would weaken truncation detection for every other task type -- truncation is
+only detectable against the budget given.
+
+**It then worked.** One real request, routed to cheap, 963 output tokens,
+check passed, **$0.000319**. The recipe's whole 11-request workload would cost
+about $0.0035.
+
+### Consequences
+
+- 963 of 1,024 is 61 tokens of headroom, and the measured range is now
+  464-963 across three runs. That is the same shape as the strong tier in
+  Sprint 2 (245 of 256) shortly before it truncated. Watch it; 1,280 may be
+  the honest number.
+- `contradiction_report` has no benchmark fixtures. `test_fixtures.py` names
+  the gap in a `WITHOUT_FIXTURES` list that fails the moment it closes, so the
+  exemption cannot rot quietly. They are owed before any result quotes this
+  task type.
+- Which recipe action maps to which task type now lives in policy
+  (`serves_actions`), not in a table inside a tool, so the two cannot drift.
+- Adoption is now a one-line call site for that recipe, waiting on its
+  approval gate -- and on whoever owns it deciding whether a model it cannot
+  price is a blocker worth raising.

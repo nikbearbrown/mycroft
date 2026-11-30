@@ -12,7 +12,18 @@ The retry rule, in full:
 What a retry can and cannot fix: the checks are free and only see an answer's
 shape. A model that misreads sarcasm returns an allowed label, passes, and is
 never retried. Retries recover malformed answers and flaky providers -- not
-wrong answers (FINDINGS.md section 6).
+wrong answers (FINDINGS.md section 6), and not a mismatch between what the
+caller produces and what the validator expects (section 17).
+
+A caller may supply its own `prompt`. Mycroft's existing recipes arrived with
+prompts already written and reviewed, and asking them to adopt the gateway's
+templates as the price of entry would make adoption a rewrite. The gateway
+still chooses the tier, caps the budget, checks the answer and records the
+attempt -- which is the part that was missing.
+
+A caller may also override `max_tokens`, and a task type may carry its own
+budget in policy. Either way the budget follows the request onto the retry:
+retrying a truncated answer at the budget that truncated it buys nothing.
 """
 
 from __future__ import annotations
@@ -24,7 +35,7 @@ from gateway import prompts, validators
 from gateway.adapters.base import LLMResponse, ProviderError
 from gateway.client import GatewayClient
 from gateway.policy import Policy
-from gateway.router import RoutingDecision, route
+from gateway.router import RoutingDecision, budget_for, route
 from gateway.tiers import TierConfig
 
 
@@ -71,17 +82,31 @@ class Gateway:
 
     def handle(self, *, task_type: str, text: str,
                context: list[str] | None = None,
-               required_keys: list[str] | None = None) -> GatewayResult:
+               required_keys: list[str] | None = None,
+               prompt: str | None = None,
+               max_tokens: int | None = None) -> GatewayResult:
+        """Serve one request.
+
+        `prompt` uses the caller's own wording. `max_tokens` overrides both
+        the tier budget and any per-task budget in policy. `text` is still
+        required either way: the router measures its length to choose a tier,
+        and the validators compare the answer against it.
+        """
         decision = route(task_type=task_type, text=text,
                          policy=self.policy, tiers=self.tiers)
         rule = self.policy.rule_for(task_type)
-        prompt = prompts.build(rule, text, context=context, required_keys=required_keys)
+        if prompt is None:
+            prompt = prompts.build(rule, text, context=context,
+                                   required_keys=required_keys)
+        if required_keys is None:
+            required_keys = rule.get("default_required_keys")
+        budget = max_tokens or decision.max_tokens
 
-        def checker(max_tokens: int):
+        def checker(limit: int):
             def check(response: LLMResponse) -> dict[str, Any]:
                 return validators.check(
                     rule["validator"], response.text,
-                    tokens_out=response.tokens_out, max_tokens=max_tokens,
+                    tokens_out=response.tokens_out, max_tokens=limit,
                     labels=rule.get("labels"), required_keys=required_keys,
                     input_text=text, context=context)
             return check
@@ -94,9 +119,9 @@ class Gateway:
         try:
             first = self.client.call(
                 task_type=task_type, caller=self.caller, tier=decision.tier,
-                prompt=prompt, max_tokens=decision.max_tokens,
+                prompt=prompt, max_tokens=budget,
                 request_id=request_id, routing_reason="policy",
-                check=checker(decision.max_tokens), notes=decision.explanation)
+                check=checker(budget), notes=decision.explanation)
         except ProviderError as exc:
             records = self._records_for(request_id)
             if not exc.retryable or decision.escalate_to is None:
@@ -104,7 +129,8 @@ class Gateway:
                                      decision=decision, records=records,
                                      error=str(exc))
             return self._retry(request_id, task_type, decision, prompt, checker,
-                               records, why=f"provider error: {exc}")
+                               records, why=f"provider error: {exc}",
+                               max_tokens=max_tokens, rule=rule)
 
         records = self._records_for(request_id)
         if first.passed or decision.escalate_to is None:
@@ -114,20 +140,24 @@ class Gateway:
 
         reason = (first.validator_result or {}).get("reason", "check failed")
         return self._retry(request_id, task_type, decision, prompt, checker,
-                           records, why=f"check failed: {reason}")
+                           records, why=f"check failed: {reason}",
+                           max_tokens=max_tokens, rule=rule)
 
     # -- the one retry ----------------------------------------------------
 
     def _retry(self, request_id: str, task_type: str, decision: RoutingDecision,
                prompt: str, checker, records: list[dict[str, Any]],
-               why: str) -> GatewayResult:
+               why: str, max_tokens: int | None = None,
+               rule: dict[str, Any] | None = None) -> GatewayResult:
         tier = decision.escalate_to
-        max_tokens = self.policy.max_tokens(tier)
+        # The budget follows the request up the ladder: a caller's override
+        # first, then the task's own measured budget, then the tier's.
+        budget = max_tokens or budget_for(rule or {}, tier, self.policy)
         try:
             second = self.client.call(
                 task_type=task_type, caller=self.caller, tier=tier,
-                prompt=prompt, max_tokens=max_tokens, request_id=request_id,
-                routing_reason="escalation", check=checker(max_tokens),
+                prompt=prompt, max_tokens=budget, request_id=request_id,
+                routing_reason="escalation", check=checker(budget),
                 notes=f"retry after {why}")
         except ProviderError as exc:
             return GatewayResult(request_id=request_id, task_type=task_type,

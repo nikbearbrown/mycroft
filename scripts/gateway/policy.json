@@ -1,11 +1,12 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "locked_on": "2026-09-10",
-  "revised_on": "2026-11-09",
+  "revised_on": "2026-11-29",
   "_note": "The locked task-type vocabulary and the routing rule for each type, in one file so the router, the fixtures, and the validators cannot disagree about what task types exist. Changing this after the Sprint 7 baseline makes later results incomparable: any change is a version bump plus a RUN_LOG entry.",
-  "_define_note": "Budgets and promote_above_chars are human [DEFINE] choices, not measurements. Provisional: revisit against Sprint 7 truncation and escalation rates.",
-  "_decision_note": "0.3.0 (2026-11-09) sets every task type to start on cheap, following the Sprint 8 decision (FINDINGS section 12). Replaying six policies against the Sprint 7 baseline, fitted on two repeats and evaluated on a held-out third, 'always cheap' was the only candidate to clear the thresholds fixed in August: 31% cheaper and 31% faster than policy 0.2.0 at unchanged correctness (19/20). The task-type table and the break-even rule both reached only 14% cheaper, because both pay for mid on contradiction detection and extraction, where mid's fitted accuracy advantage did not reproduce on the holdout. Escalation now targets mid everywhere; strong is no longer a default escalation target, since it is dearer than mid and less accurate than mid on the two task types that actually fail. Strong remains in tier_order and keeps its budget, because the context-window walk-up still uses it for an input that fits nothing smaller.",
-  "_reachability_note": "A consequence of starting every type on cheap: length promotion moves a request one tier, so it can now reach mid but not strong. Strong is reached only when an input does not fit mid's context window. That is intended, not an oversight.",
+  "_define_note": "Budgets and promote_above_chars are human [DEFINE] choices, not measurements, unless an entry says otherwise.",
+  "_decision_note": "0.3.0 (2026-11-09) set every task type to start on cheap, following the Sprint 8 decision (FINDINGS section 12): replaying six policies against the Sprint 7 baseline, 'always cheap' was the only candidate to clear the thresholds fixed in August -- 31% cheaper and 31% faster at unchanged correctness. Escalation targets mid everywhere; strong is no longer a default escalation target, since it is dearer than mid and less accurate on the two task types that fail. Strong remains in tier_order because the context-window walk-up still uses it.",
+  "_0_4_0_note": "0.4.0 (2026-11-29) adds contradiction_report, the output contract Mycroft's own contradiction-detection recipe actually produces. Sprint 13 served one of its real requests through the gateway and the answer was rejected -- not because the model failed, but because the request had been mapped onto contradiction_detection, whose validator demands a verdict and a quote. The topic matched; the contract did not. Adoption was promised without a rewrite, so the gateway gains the recipe's contract rather than the recipe adopting the gateway's.",
+  "_reachability_note": "A consequence of starting every type on cheap: length promotion moves a request one tier, so it can reach mid but not strong. Strong is reached only when an input does not fit mid's context window. That is intended.",
 
   "tier_order": ["cheap", "mid", "strong"],
 
@@ -13,7 +14,8 @@
     "cheap": 512,
     "mid": 512,
     "strong": 896,
-    "_reason": "Gate calls used at most 77 (cheap), 47 (mid) and 245 (strong) output tokens on a one-word answer. Strong varied 35% run to run, and 245 of 256 was 11 tokens from truncation. Strong was 1024 until 2026-09-17, when every strong call was rejected: the account's on_demand output-tokens-per-minute cap for qwen/qwen3.8-27b is 1000, and a request asking for 1024 is refused before the model runs. 896 leaves headroom under that cap and is still 3.6x the largest observed strong response."
+    "_reason": "Gate calls used at most 77 (cheap), 47 (mid) and 245 (strong) output tokens on a one-word answer. Strong varied 35% run to run, and 245 of 256 was 11 tokens from truncation. Strong was 1024 until 2026-09-17, when every strong call was rejected: the account's on_demand output-tokens-per-minute cap for qwen/qwen3.8-27b is 1000, and a request asking for 1024 is refused before the model runs. 896 leaves headroom under that cap and is still 3.6x the largest observed strong response.",
+    "_override_note": "A task type may set max_tokens_override when its work has been measured and needs a different budget. Raising these tier-wide numbers instead would weaken truncation detection for every other task type, since a truncated answer is only detectable against the budget it was given."
   },
 
   "task_types": {
@@ -78,8 +80,29 @@
       "escalate_to": "mid",
       "promote_above_chars": 4000,
       "_tier_note": "Started on mid until 0.3.0. Mid graded 100% against cheap's 83% on the fit split; on the holdout both were correct on every fixture except contra-003, which only strong got wrong, and whose answer key is disputed.",
+      "_scope_note": "This is the two-statement verdict task the benchmark fixtures test. Mycroft's contradiction-detection recipe produces a different artifact and belongs to contradiction_report.",
       "evidence": [
         "scripts/tools/contradiction-detection-agent-groq-analyse-contradictions.py",
+        "recipes/contradiction-detection-agent.md"
+      ]
+    },
+
+    "contradiction_report": {
+      "description": "Review a company's flagged contradictions and return a structured report of them.",
+      "output": "json",
+      "validator": "required_keys",
+      "quality_check": "deterministic",
+      "start_tier": "cheap",
+      "escalate_to": "mid",
+      "promote_above_chars": 4000,
+      "max_tokens_override": 1024,
+      "serves_actions": ["llm_review_of_flags"],
+      "default_required_keys": ["ticker", "company", "resolve_id", "flags"],
+      "_measured": "Budget set from measurement, not judgment. On 2026-11-29 one of the recipe's real requests was served through the gateway: cheap emitted 464 output tokens, mid emitted 803. At the tier budget of 512 an earlier run truncated and returned nothing usable. 1024 covers both observed lengths with headroom; the recipe's own request asks for 2000, which nothing observed needs.",
+      "_keys_note": "default_required_keys are the fields observed in the recipe's own output on 2026-11-29. A caller may pass its own; these are what handoff.py uses when it is not told otherwise.",
+      "evidence": [
+        "logs/contradiction-detection-agent/runs/sample-001-clean/llm-handoff/FXA.json",
+        "scripts/tools/contradiction-detection-agent-run-approved-tools.py",
         "recipes/contradiction-detection-agent.md"
       ]
     },

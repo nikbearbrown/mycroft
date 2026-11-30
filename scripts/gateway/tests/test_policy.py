@@ -8,9 +8,10 @@ from gateway.tiers import TierConfig
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
-SIX_TYPES = {
+TASK_TYPES = {
     "sentiment_classification", "topic_classification", "structured_extraction",
-    "contradiction_detection", "summarization", "rag_answer",
+    "contradiction_detection", "contradiction_report", "summarization",
+    "rag_answer",
 }
 
 
@@ -41,8 +42,11 @@ def minimal() -> dict:
     }
 
 
-def test_the_shipped_policy_locks_six_task_types(shipped):
-    assert set(shipped.task_types) == SIX_TYPES
+def test_the_shipped_policy_locks_its_task_types(shipped):
+    """contradiction_report joined in 0.4.0, for the output contract Mycroft's
+    own recipe produces (FINDINGS section 17). Adding a type is a version bump
+    and a RUN_LOG entry, never a quiet edit."""
+    assert set(shipped.task_types) == TASK_TYPES
 
 
 def test_every_evidence_path_exists_in_the_repo(shipped):
@@ -53,6 +57,25 @@ def test_every_evidence_path_exists_in_the_repo(shipped):
             if not (REPO_ROOT / path).exists():
                 missing.append(f"{name}: {path}")
     assert missing == []
+
+
+def test_a_measured_budget_override_beats_the_tier_default(shipped):
+    """contradiction_report's 1024 came from a live run: 464 output tokens on
+    cheap, 803 on mid, and a truncated answer at the tier's 512."""
+    rule = shipped.rule_for("contradiction_report")
+
+    assert rule["max_tokens_override"] == 1024
+    assert rule["max_tokens_override"] > shipped.max_tokens("cheap")
+    assert "_measured" in rule
+
+
+def test_a_task_type_that_serves_a_recipe_action_declares_it(shipped):
+    """The action mapping lives in policy, so handoff.py cannot drift from it."""
+    served = {action
+              for name in shipped.task_types
+              for action in shipped.rule_for(name).get("serves_actions") or []}
+
+    assert "llm_review_of_flags" in served
 
 
 def test_strong_budget_clears_the_observed_truncation_risk(shipped):

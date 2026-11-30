@@ -1084,3 +1084,73 @@
   plan, not of the model.
 - **Open issues:** unchanged -- the two disputed fixtures, the Sprint 5 and 7
   RUN_LOG backfill, the key rotation, and the Sprint 11 PR to main.
+
+  ## 2026-11-12 -- Gateway Sprint 11: replaying the prepared requests
+
+- **Recipe:** Adaptive Model Routing & Inference Gateway (Sprint 11 of 15).
+- **Gate:** None cleared. Offline replay; nothing was called.
+- **By:** Simba · 2026-11-12
+- **Inputs:** `bench/corpus/2026-11-09-corpus.jsonl`; policy 0.3.0; tiers
+  0.4.0; prices 2026-09-17.
+- **Commands:** `python scripts/gateway/bench/replay.py`; `pytest` (233 passed).
+- **Outputs:** `bench/replay.py`, `tests/test_replay.py`,
+  `bench/results/2026-11-12-replay.json`.
+- **Result:** 16 prepared requests, 11 routable, 5 with empty payloads. All 11
+  route to cheap. Batch costs $0.001976 estimated, $0.002835 upper bound.
+  Serving the 2,000 output tokens each asks for would cost $0.006886 -- the
+  budget cut that truncates them saves half a cent.
+- **Findings:** `scripts/gateway/FINDINGS.md` section 15.
+
+## 2026-11-17 -- Gateway Sprint 12: the named model cannot be priced
+
+- **Recipe:** Adaptive Model Routing & Inference Gateway (Sprint 12 of 15).
+- **Gate:** None cleared. Published prices rechecked against the provider's
+  own documentation.
+- **By:** Simba · 2026-11-17
+- **Inputs:** https://console.groq.com/docs/models, read 2026-11-17. No live calls.
+- **Commands:** `pytest` (238 passed).
+- **Outputs:** `prices.json` version 2026-11-17; `prices.py` (`unpriced`
+  entries with a reason; an entry with neither rates nor a reason is now
+  rejected); `tests/test_prices.py`.
+- **Result:** `llama-3.3-70b-versatile` is Enterprise-tier with "Contact Sales"
+  in place of a per-token rate, so there is no number to add. Recorded as
+  unpriced with that reason. All three tier prices unchanged after two months.
+  Published max completion tokens are 65,536 on both gpt-oss models, so the
+  512 budget is policy rather than capability.
+- **Findings:** `scripts/gateway/FINDINGS.md` section 16.
+- **Noted:** the documented developer-plan limit is 250K tokens/minute while
+  this account was refused at 1,000 output tokens/minute in Sprint 4, so the
+  strong tier's 896 budget is an artifact of this plan, not the model.
+
+## 2026-11-29 -- Gateway Sprint 13: serving a real request
+
+- **Recipe:** Adaptive Model Routing & Inference Gateway (Sprint 13 of 15).
+- **Gate:** First request Mycroft actually prepared, served end to end through
+  the gateway, watched by a human.
+- **Cleared by:** Simba · 2026-11-29
+- **Inputs:** `logs/contradiction-detection-agent/runs/sample-001-clean/llm-handoff/FXA.json`;
+  policy 0.3.0 then 0.4.0; tiers 0.4.0; prices 2026-11-17; GROQ_API_KEY.
+- **Commands:** `python scripts/gateway/handoff.py --file ... --run`
+  (three times); `pytest` (257 passed).
+- **Outputs:** `handoff.py`, `tests/test_handoff.py`; `policy.json` 0.4.0
+  (adds `contradiction_report`, `serves_actions`, `default_required_keys`,
+  `max_tokens_override`); `router.py` (`budget_for`); `gateway.py` (caller
+  prompt and budget override, both carried onto the retry); `prompts.py`
+  (falls back to a task type's declared keys); three run logs.
+- **Result:** The request now routes to `contradiction_report`, is served on
+  cheap at a 1,024 budget, emits 963 output tokens, passes its check and costs
+  **$0.000319**. The recipe's whole 11-request workload would cost about
+  $0.0035.
+- **Two defects found, both the gateway's:** the `--max-tokens` override
+  reached the plan and not the call, so a measurement ran at 512 and truncated
+  twice ($0.000552 wasted); and the action had been mapped onto
+  `contradiction_detection`, whose validator demands a verdict and quote while
+  the recipe produces a flag report, so a good answer was rejected twice.
+- **Budget set by measurement:** 464 output tokens on cheap, 803 on mid, 963
+  on the passing run. 1,024 is a per-task override, not a tier-wide raise.
+- **Findings:** `scripts/gateway/FINDINGS.md` section 17.
+- **Not verified:** whether `llama-3.3-70b-versatile` is callable on this key
+  at all; whether 1,024 holds -- 963 leaves 61 tokens of headroom.
+- **Open issues:** `contradiction_report` has no fixtures (named in
+  `WITHOUT_FIXTURES`); the two disputed fixtures; the Sprint 5 and 7 RUN_LOG
+  backfill; the key rotation.
