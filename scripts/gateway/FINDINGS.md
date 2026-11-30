@@ -877,3 +877,63 @@ been measured.
   revisited when the sample grows.
 - `contradiction_report` still has no fixtures, so this task type has a free
   check and no correctness measure of any kind.
+  ## 19. How a recipe actually adopts this
+
+Sprint 15. The question that opened this sprint was how anyone would use the
+gateway. The first answer drafted was a one-line Python helper and a
+`python -m gateway` CLI -- designing for a developer who does not exist in
+this repository. Reading how Mycroft already runs its agents gave a different
+answer.
+
+**Mycroft runs steps, not libraries.** `snickerdoodle run <recipe> --step
+<slug>` parses two tables out of the recipe's own markdown -- Step Commands
+and Script Locations -- and spawns `python <script> --flags`. The recipe file
+is the registry; there is nothing else to configure. Every step takes
+`--input` as a JSON string or path, writes `--output`, and prints a JSON node
+result.
+
+So adoption is **two rows in a recipe's markdown**:
+
+| Serve the LLM call | `snickerdoodle run <recipe> --step serve-llm` | `--input` `--output` `--approved` |
+| Serve the LLM call | `scripts/tools/gateway-serve.py` | tools |
+
+No import, no path manipulation, no new vocabulary, and no change to any other
+step. One generic script serves every recipe rather than one copy per recipe.
+
+**The gate is respected, not bypassed.** Every converted node in this
+repository emits `live_call_performed: false` and waits for Gate 5. So does
+this one: without `--approved` it emits a plan -- tier, budget, cost ceiling,
+routing reason, and any notes about an unpriceable model -- and calls nothing.
+Approval is a flag a human types. A gate that defaults to open is not a gate
+(SNICKERDOODLE P4).
+
+**A failed check is not a failed step.** When an answer comes back and fails
+its validator, the step still exits 0 and reports `served_check_failed` with
+`review_required: true`. The call happened, it is in the logbook, and it cost
+money; whether the answer is usable is a human's judgment, not an exit code.
+A provider error is different and does exit 1.
+
+**The project's oldest finding, applied to itself.** The entry point has to be
+`gateway-serve.py` to match this repo's tool naming -- and a file with a
+hyphen in its name cannot be imported, which is exactly the defect section 3
+recorded about 101 scripts under `scripts/tools|gigo|ingest`. So the logic
+lives in `scripts/gateway/recipe.py`, which is importable and unit tested, and
+the hyphenated file is a 40-line shim. The one test that must run as a
+subprocess says so in its docstring.
+
+**No HTTP service, deliberately.** Sprint 9's plan allowed for one. Section 14
+found that Mycroft makes no live model calls at all -- every recipe is gated
+and in sample mode, and 493 of 509 requests in the repository are the
+gateway's own. Building a service for traffic that does not exist is the
+mistake this project keeps catching in other people's reasoning. The handover
+says what would have to be true first.
+
+### Consequences
+
+- `contradiction-detection-agent` can adopt the gateway with a two-row diff,
+  and the step will refuse to call until its Gate 5 clears -- which is the
+  state it is already in.
+- Any other recipe with an LLM node can do the same without a line of code.
+- The step's output carries cost, tier, tokens, check result, request id and
+  both config versions, so a recipe's own report inherits the provenance
+  rather than having to reconstruct it.

@@ -1171,3 +1171,39 @@
 - **Open issues:** raise the budget and re-measure; `contradiction_report`
   fixtures; the two disputed benchmark fixtures; the Sprint 5 and 7 RUN_LOG
   backfill; the key rotation.
+
+  ## 2026-11-30 -- Gateway Sprint 15: callable the way Mycroft calls things
+
+- **Recipe:** Adaptive Model Routing & Inference Gateway (Sprint 15 of 16).
+- **Gate:** None cleared. The step refuses to make a live call until a
+  recipe's Gate 5 has, which is the behaviour this sprint exists to provide.
+- **By:** Simba · 2026-11-30
+- **Inputs:** `scripts/snickerdoodle.mjs`, `recipes/scenariostresstestingagent.md`
+  and the converted node scripts, read to find how steps are actually invoked.
+  One handoff artifact used for a plan. No live calls.
+- **Commands:** `python scripts/tools/gateway-serve.py --input
+  logs/contradiction-detection-agent/runs/sample-001-clean/llm-handoff/FXA.json
+  --workflow contradiction-detection-agent`; `pytest` (271 passed).
+- **Outputs:** `scripts/tools/gateway-serve.py` (the step), `gateway/recipe.py`
+  (its logic, importable), `tests/test_recipe.py` (18 tests).
+- **Result:** A recipe adopts the gateway by adding two rows to its own
+  markdown -- `snickerdoodle` reads Step Commands and Script Locations and
+  spawns the script. Without `--approved` the step emits a plan with
+  `live_call_performed: false`, matching every other converted node. With it,
+  the call is served, checked, retried once if needed, and reported with cost,
+  tier, tokens, check result, request id and both config versions.
+- **Design decisions recorded:** a failed check reports `served_check_failed`
+  and exits 0, because the call happened and the judgment is a human's; a
+  provider error exits 1. No HTTP service was built -- there is no live
+  traffic to serve, and section 14 says so with numbers.
+- **The oldest finding, applied to us:** the entry point must be hyphenated to
+  match this repo's tool naming, and hyphenated files cannot be imported
+  (section 3, 101 scripts). The logic therefore lives in an importable module
+  with tests, and the shim is 40 lines.
+- **Findings:** `scripts/gateway/FINDINGS.md` section 19.
+- **Not verified:** nothing has adopted it yet. The two rows have not been
+  added to `recipes/contradiction-detection-agent.md`, because that recipe is
+  not mine and the change belongs to whoever owns it.
+- **Open issues:** raise `contradiction_report`'s budget and re-measure
+  (section 18); its fixtures; the two disputed benchmark fixtures; the Sprint
+  5 and 7 RUN_LOG backfill; the key rotation.
