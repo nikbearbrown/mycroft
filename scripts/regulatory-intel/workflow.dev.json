@@ -157,11 +157,11 @@
     {
       "parameters": {
         "conditions": {
-          "number": [
+          "string": [
             {
-              "value1": "={{$json.urgency_score}}",
-              "operation": "larger",
-              "value2": 6
+              "value1": "={{$json.impact_level}}",
+              "operation": "regex",
+              "value2": "^(Critical|High)$"
             }
           ],
           "boolean": [
