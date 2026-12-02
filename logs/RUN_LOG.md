@@ -1190,3 +1190,39 @@
 - **Not done:** no live run, no attestation, no gate decision records under
   `logs/gate-decisions/` (not required for this transition). The scratch copy's outputs were
   not committed; the committed artifacts stand as the evidence, since the run reproduced them.
+
+## 2026-12-01 -- snickerdoodle check: report gate tests that cannot fail or cannot pass
+
+- **Artifact:** `scripts/snickerdoodle.mjs` (this author's file throughout). New function
+  `gateTestDefects()`, called from `checkRecipe()` for every gate. Two new finding kinds,
+  both severity `defect`: `gate-test-cannot-fail` and `gate-test-cannot-pass`.
+- **Why:** reviewing `market-sentiment-analysis-part-1` (October) and
+  `scenariostresstestingagent` (2026-11-27) by hand turned up gate tests that pass or fail
+  regardless of what is on disk. Nothing in the repo reported them.
+- **The four shapes, all copied from the recipe template:**
+  - `... || true` at the end: always exits 0 (gate 1).
+  - `find ... -exec cmd {} \;`: find ignores the command's exit status with `\;`, so an
+    invalid file still exits 0 (gate 3). `{} +` propagates it.
+  - `X || rg "<marker>" <this recipe>` as the last alternative: the marker is in the test's
+    own text, which is in the recipe being searched, so the search always succeeds (gates 4
+    and 5). This holds for any fixed string a test searches its own recipe for.
+  - a literal `[DATE]` in a path: unquoted, the shell reads it as one character from
+    {D, A, T, E}, so the test never finds the dated file and always fails (gate 6).
+- **Result:** `check --all` 15 defects -> 494. The new findings sit in **95 of 97 recipes**,
+  reported as one template-wide defect. `contradiction-detection-agent` is the only recipe
+  with no defects; `gru` has no gate tests to judge.
+- **Two promoted recipes are affected.** `market-sentiment-analysis-part-1` gates 1, 3 and 6
+  (its gates 4 and 5 were rewritten in October and are correctly not flagged);
+  `scenariostresstestingagent` gates 1, 3, 4, 5 and 6, as recorded in its 2026-11-27 sign-off.
+  Neither status changes: both promotions checked each gate's substance by hand.
+- **Tested:** the detector in isolation against 15 cases, 15 as expected. Each broken shape is
+  caught, and these are correctly not flagged: a plain `test -f`, `json.tool` on one file,
+  `find -exec ... {} +`, a fallback that searches a different file, a regex anchored with `^`
+  that cannot match its own line, a search earlier in an `||` chain, a typed `[TODO: DEV]`
+  marker, and `|| true` in the middle of a chain. `npm run verify` passes (1,914 files).
+  `check --all` exits 1 before and after, and nothing in CI, hooks or npm scripts runs it, so
+  no build can break.
+- **Not changed:** no recipe. Detection is by shape from the text; nothing is executed.
+- **Open:** fixing the tests is the authors' work across 95 recipes. A tested replacement
+  for each shape would make that request easy to accept. `snickerdoodle gate` still records
+  an approval when a test that cannot fail passes; it could say so in the record.
