@@ -2,7 +2,7 @@
 
 _Snapshot updated at the end of each working session. See `logs/RUN_LOG.md` for full history._
 
-**Last updated:** 2026-11-20
+**Last updated:** 2026-12-05
 **Fellow:** Gomathy S.
 **Module:** `insider-signals/`, which contributes the `insider-signal-agent` recipe.
 
@@ -12,7 +12,7 @@ _Snapshot updated at the end of each working session. See `logs/RUN_LOG.md` for 
 
 | Recipe | State | Evidence |
 |--------|-------|----------|
-| `insider-signal-agent` | **DRAFT** | 4 open TODOs; INGEST, PARSE, GIGO, ENRICH run on the study period (2023 Q2 – 2026 Q3); last gate G3 (cleared 2026-11-20) |
+| `insider-signal-agent` | **DRAFT** | 1 open TODO (10, LangGraph checkpointer; TODOs 7–9 closed 2026-12-05 by Rule 13); INGEST, PARSE, GIGO, ENRICH run on the study period (2023 Q2 – 2026 Q3); last gate G3 (cleared 2026-11-20) |
 
 **Last gate:** G3 (enrich + price coverage), cleared by Gomathy S. on 2026-11-20: in-scope coverage 81.96% (61,993 / 75,638; all-buys 78.98%); 11 of 11 halting checks pass; `enriched_buys.csv` SHA-256 `bd5fdf25…aaafd` (`logs/RUN_LOG.md#2026-11-20`). Earlier: G2 cleared 2026-11-05 for the study period 2023 Q2 – 2026 Q3 (98 of 98 halting checks; 78,495 buys, `a7ec5529…db75b16`; spot-check 25/25); G2 cleared 2026-11-04 for 2026 Q3; G1 cleared 2026-11-04 for 2023 Q1 – 2026 Q3.
 
@@ -34,7 +34,9 @@ Lifecycle: `DRAFT → SPECIFIED → RUNNABLE-SAMPLE → RUNNABLE-LIVE → VERIFI
 - ~~GIGO `conformance.py`~~ (done 2026-11-04: all halting checks pass on 2026 Q3; 5,115 buys in `data/verified/insider_buys.csv`; spot-check 15 exact / 10 rounding only / 0 other; 83 tests passing).
 - ~~Read the conformance audit and log the G2 decision~~ (G2 cleared 2026-11-04).
 - ~~Decide the rounding and repeated-amendment handling~~ (2026-11-04: Rules 2–5 in `PRE_REGISTRATION.md`; 4,052 buys eligible for clustering in 2026 Q3).
-- Identify fund and trust issuers and decide whether to exclude them (open item; not implemented).
+- ~~Identify fund and trust issuers~~ (2026-12-05: `fund_lookup.py`; all 4,005 issuers looked up on EDGAR, 0 unknown; **508 funds**, 12,600 of 63,046 in-scope eligible buys; `data/verified/fund_lookup.csv` `ee8262ad…ae6a7`). Excluded from clustering, scoring and the backtest by Rule 12.
+- ~~Register Rules 12–14~~ (2026-12-05: fund exclusion; clusters, scores and labels, covering TODOs 7–9; backtest).
+- ~~Confirm the Schedule 12 citation~~ (2026-12-06: `fund_lookup.py --check-schedule12`, all citations found, 1 request).
 - ~~Register the `is_10b5_1 = unknown` treatment~~ (2026-11-04: Rule 6).
 - Rounding: settled for sub-$1 buys by Rule 4; for buys at $1.00 and above the 2-decimal rounding changes price by at most 0.5%, accepted as negligible.
 - ~~Log the G2 decision for the study-period promotion~~ (G2 cleared 2026-11-05).
@@ -44,7 +46,7 @@ Lifecycle: `DRAFT → SPECIFIED → RUNNABLE-SAMPLE → RUNNABLE-LIVE → VERIFI
 - ~~Ticker sanity check~~ (2026-11-09: Rule 9).
 - ~~Read the enrich audit and log the G3 decision~~ (G3 cleared 2026-11-20).
 - ~~Decide Rule 10~~ (2026-11-13: Rules 10 and 11 registered; G3 denominator = in-scope buys; both coverage figures in every report).
-- Next stage after G3: SIGNALS (needs TODOs 7–9 and the cluster definition registered first).
+- Next stage after G3: SIGNALS (Rules 12–14 registered 2026-12-05; `signals.py` not yet written).
 
 ## Open decisions / blockers
 

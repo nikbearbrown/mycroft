@@ -5,6 +5,88 @@ Newest entries at top.
 
 ---
 
+## 2026-12-05 — Decision: Rules 12–14 registered (fund exclusion; clusters, scores, labels; backtest)
+
+**Decided by:** Gomathy S., **before any clusters, scores, labels or returns were computed or viewed**
+(SIGNALS not written; per-buy returns in `enriched_buys.csv` never viewed).
+
+- **Rule 12:** fund issuers by (a) name patterns, (b) N-CSR/N-CSRS/N-CEN/N-PORT on or after 2023-04-01,
+  (c) N-54A election in force at any time in the study (the code's reading; chosen over "no later N-54C",
+  which would have made 6 issuers / 24 eligible buys not funds), (d) Schedule 12. Fund and `unknown`
+  issuers' buys are excluded from clustering, scoring and the backtest and stay in `data/verified/`;
+  the unknown count is reported. SIGNALS joins `is_fund` on issuer CIK, pinned to `fund_lookup.csv`
+  `ee8262ad…ae6a7`.
+- **Rule 13:** role weights, title → role mapping (CEO / CFO by title, with or without the officer flag;
+  `FORMER` titles excluded; highest role wins), size buckets, insiders merged by overlapping owner CIKs,
+  window inclusive at d₀ + 30 with the next filing as anchor when no cluster forms, label fixed at the
+  signal date, T_strong = nearest-rank 90th percentile of all clusters' scores (stated limitation),
+  STRONG / WATCH / SKIP. **Closes recipe TODOs 7, 8 and 9** (`todos_open` 4 → 1), with the owner's
+  reasons written in the recipe; the recipe's SIGNALS section now points to Rule 13 (old proposed values
+  and `[TODO: DEFINE]` markers removed). Recipe edit made without a plan-mode step (owner's instruction).
+- **Rule 14:** groups STRONG / WATCH / all eligible buys; primary mean 21-day abnormal return, secondary
+  63-day; two-sided tests against 0; SEs clustered by entry date, entry month and issuer as
+  sensitivities; Holm families = the 9 primary tests and the 9 secondary tests; combined and Rule 11
+  periods; survivorship caveat with every result; frozen once any return is viewed.
+
+**Original Schedule 12 list (11 names, 10 issuers) checked against (a)–(c) in `lookups.jsonl`:** 9 issuers
+already caught by (c), none by (a) or (b): Prospect Capital (CIK 1287032), FS KKR Capital (1422183),
+Hercules Capital (1280784), Ares Capital (1287750), BCP Investment / Portman Ridge Finance (1372807, one
+issuer renamed), Blue Owl Capital Corp III (1807427), Blue Owl Technology Finance (1747777), Blue Owl
+Technology Finance II (1889668), Redwood Enhanced Income (1870267). None of them is on Schedule 12 now,
+which lists only issuers (a)–(c) cannot catch. Kept: Capital Southwest (17313), caught by no other criterion.
+
+**Schedule 12 citation check:** `fund_lookup.py --check-schedule12`, run by Gomathy S. with the owner's
+User-Agent (value not logged), 2026-12-06 01:07:59 UTC → exit 0, "Schedule 12 1 issuer(s), all citations
+found": Capital Southwest's 10-K of 2025-05-20, `0000017313-25-000042`, is in its EDGAR filing list.
+1 request (HTTP 200); `request_log.jsonl` 4,049 → 4,050 lines, SHA-256 `4f510797…9b30f1`.
+
+**Also:** `tests/test_fund_lookup.py` docstring corrected ((b) starts 2023-04-01, not 2023-01-01; (c) is
+an election in force during the study). Suite 168, all pass.
+
+---
+
+## 2026-12-05 — Fund-issuer lookup (EDGAR submissions API); outputs built
+
+**Requested by:** Gomathy S.
+**Recipe:** insider-signal-agent v0.1.0 (DRAFT)
+
+**Built:** `fund_lookup.py` (stdlib; same fair-access client as INGEST: `SEC_USER_AGENT` required,
+1 req/s default, refusal → back off → halt; checkpoint/resume in `data/raw/fund_lookup/lookups.jsonl`)
+and `tests/test_fund_lookup.py`. Suite: **168 tests, all pass**. Script SHA-256 `eb375c4d…6e09aad`.
+
+**Fetches (as stated by the owner):**
+- A first, exploratory fetch on 2026-12-05 used a generic User-Agent and 4 workers. Its output is
+  not used; no file from it is in `data/raw/fund_lookup/`.
+- The proper re-run, 2026-12-05 23:02 – 2026-12-06 00:10 UTC, used the owner's User-Agent (value not
+  logged) at the default rate (1 req/s, one worker): **4,049 requests, all HTTP 200**; **all 4,005
+  issuers looked up** (every issuer of an in-scope eligible buy under Rules 1–6 and 10), status `ok`
+  for all 4,005, 0 unknown; 36 issuers needed older filing pages (4,046 pages in all).
+- The request log also holds 3 Capital Southwest requests at 00:11 UTC (its submissions record and two
+  10-K documents): **likely an earlier manual verification; source not recorded.**
+- `lookups.jsonl` SHA-256 `1f3b83e5…af845c2` (4,005 lines); `request_log.jsonl` SHA-256
+  `ca31d140…c7fedf` (4,049 lines).
+
+**Run:** `python fund_lookup.py --finalize-only` (no requests; request log 4,049 lines before and after) → exit 0.
+- `data/verified/fund_lookup.csv` SHA-256 `ee8262ad1cd94bf87c2fab0d5a83c91f7e5e777364ced55082ae366d965ae6a7`
+  (4,005 rows).
+- `data/verified/fund_lookup_summary.json` SHA-256 `22fbe51d00f79894a9d7b0ada061f7ddf4da5de77e8633fea78667fad93d2513`
+  (rebuilt with `--finalize-only` on 2026-12-06 after the Schedule 12 check, so that `request_log_lines`
+  reads 4,050; first build `2f4049c5…bb443` read 4,049. CSV unchanged, `ee8262ad…ae6a7`; no requests).
+- Funds: **508 of 4,005 issuers** (not a fund 3,497; unknown 0). By criterion: (a) name 392, (b)
+  registered-fund form 395, (c) BDC election 110, (d) Schedule 12 1; caught by one criterion only:
+  a 2, b 62, c 53, d 1.
+- In-scope eligible buys (Rules 1–6, 10): 63,046, of which **12,600 at fund issuers** (2023 Q2 – 2024 Q2:
+  4,727 of 24,761; 2024 Q3 – 2026 Q3: 7,873 of 38,285). Over all verified buys: 13,713 of 78,495.
+- Schedule 12 now holds 1 issuer (Capital Southwest, CIK 17313; 10-K 2025-05-20, `0000017313-25-000042`);
+  citation confirmed by `--check-schedule12` (entry above).
+
+No clusters, scores, labels or returns were computed or viewed.
+
+**Process note:** `data/verified/` and the recipe changed on the owner's explicit written instruction,
+without a separate plan-mode step.
+
+---
+
 ## 2026-11-20 — Gate G3 (enrich + price coverage): cleared by Gomathy S.
 
 "G3 cleared by Gomathy S.: in-scope coverage 81.96% (all-buys 78.98%); all halting checks pass, including the cache-consistency fix; Rule 9 mismatches (2,352) excluded; no_data 8,808 after one logged retry (4 symbols recovered); survivorship risk and symbol-reuse limitation recorded; Rule 11 periods: 2023 Q2 – 2024 Q2 in-scope 76.20%, 2024 Q3 – 2026 Q3 in-scope 85.66%."

@@ -1,6 +1,6 @@
 ---
 status: DRAFT          # DRAFT | SPECIFIED | RUNNABLE-SAMPLE | RUNNABLE-LIVE | VERIFIED
-todos_open: 4
+todos_open: 1
 last_gate: "G3, 2026-11-20, logs/RUN_LOG.md#2026-11-20"
 attestation: null
 recipe_version: 0.1.0
@@ -293,11 +293,17 @@ quarter of the run.
 
 `signals.py`
 
-- **Cluster:** ≥ 2 **distinct** insiders (`RPTOWNERCIK`) at the same company (`ISSUERCIK`)
-  whose qualifying buys have `FILING_DATE`s within a **30-day** window.
+Clusters, scores and labels are fixed by **`PRE_REGISTRATION.md` Rule 13** (registered by
+Gomathy S., 2026-12-05, before any cluster, score or return was computed); the backtest by
+**Rule 14**. Where this summary and the registered text differ, the registered text governs.
+
+- **Cluster:** ≥ 2 **distinct** insiders at the same company (`ISSUERCIK`) whose eligible buys
+  have `FILING_DATE`s within a **30-day** window anchored on the first member's filing (inclusive
+  at d₀ + 30; if no cluster forms, the next filing becomes the anchor). Filings whose owner-CIK
+  sets overlap count as one insider.
 - **Signal date** = the `FILING_DATE` of the filing that completes the cluster (the day it
   became knowable). Returns for scoring validation start from this date, using ENRICH's
-  entry rule.
+  entry rule. The label is fixed at the signal date; later members are recorded but change nothing.
 - **Joint filings:** all reporting owners on one filing count as **one insider**, so a joint
   filing cannot form a cluster by itself (decided by Gomathy S., 2026-11-04,
   `PRE_REGISTRATION.md` Rule 5). Reason: the owners of a joint filing (e.g. a fund and its
@@ -306,24 +312,33 @@ quarter of the run.
 - **Other cluster inputs** (`PRE_REGISTRATION.md`, 2026-11-04): buys with more than 30 calendar
   days between trade and filing (Rule 3) and buys priced below $1.00 (Rule 4) are excluded from
   clustering and scoring; flagged buys are excluded (Rule 1); repeated 4/A buys count once
-  (Rule 2). All of them stay in `data/verified/`.
-- **Role weight** (from `RPTOWNER_RELATIONSHIP` + `RPTOWNER_TITLE`) — a model of judgment,
-  labeled as such. Proposed: CEO 3 · CFO 3 · other officer 1.5 · director 2 ·
-  10% owner 1 · other 0.5. [TODO: DEFINE] the weights and the title-to-role mapping
-  (titles are free text: "Chief Executive Officer", "CEO & President", "Pres. and CEO"…).
-- **Size factor** (purchase value = `TRANS_SHARES × TRANS_PRICEPERSHARE`, summed per
-  insider per cluster). Proposed: < $25k → 0 · $25k–$100k → 1 · $100k–$1M → 2 ·
-  ≥ $1M → 3. [TODO: DEFINE] the buckets, and whether a size relative to the
-  insider's holdings (from `SHRS_OWND_FOLWNG_TRANS`) is used too.
-- **Score** = Σ over distinct insiders of (role weight × size factor).
-- **Labels:**
-  - **STRONG**: cluster score ≥ T_strong **and** (≥ 3 insiders **or** ≥ 2 including the
-    CEO or CFO) **and** no member's buy flagged 10b5-1.
+  (Rule 2); buys at fund or `unknown` issuers are excluded (Rule 12). All of them stay in
+  `data/verified/`.
+- **Role weight** (Rule 13; a model of judgment, labeled as such): CEO 3 · CFO 3 · director 2 ·
+  other officer 1.5 · 10% owner 1 · other 0.5; highest role wins. CEO and CFO are matched by title
+  words (CEO / CHIEF EXECUTIVE / PRINCIPAL EXECUTIVE OFFICER; CFO / CHIEF FINANCIAL / PRINCIPAL
+  FINANCIAL OFFICER, co- and interim included, even without the officer flag; titles with FORMER
+  excluded); other roles come from `RPTOWNER_RELATIONSHIP`. Reason (TODO 7, Gomathy S.,
+  2026-12-05): CEOs and CFOs see the most company information, directors somewhat less, and 10%
+  owners may buy for investment reasons, so the weights fall in that order; titles are free text,
+  so CEO and CFO are matched by title words.
+- **Size factor** (Rule 13; purchase value = shares × price, summed per insider up to the signal
+  date): under $25K → 0 · $25K to under $100K → 1 · $100K to under $1M → 2 · $1M and over → 3; no
+  size relative to holdings. Reason (TODO 8, Gomathy S., 2026-12-05): small token purchases show
+  little conviction, so buys under $25K score zero and larger buys score higher in steps; size
+  relative to holdings is left out to keep the measure simple and robust.
+- **Score** = Σ over distinct insiders up to the signal date of (role weight × size factor).
+- **T_strong** (Rule 13) = the nearest-rank 90th percentile of the signal-date scores of all
+  clusters in the full study period, computed from scores only. Limitation, stated with every
+  result: the threshold uses scores from the whole period. Reason (TODO 9, Gomathy S.,
+  2026-12-05): the 90th percentile ties STRONG to the data instead of an arbitrary number, and it
+  is computed from scores only, never returns, so it can't be tuned to the outcome.
+- **Labels** (Rule 13):
+  - **STRONG**: score ≥ T_strong **and** score > 0 **and** (≥ 3 insiders **or** ≥ 2 including
+    a CEO or CFO) **and** no member with a 10b5-1 plan or unknown plan status (Rules 1, 6).
   - **WATCH**: a cluster that does not meet STRONG.
-  - **SKIP**: everything else, including every single-insider buy.
-- [TODO: DEFINE] T_strong. All thresholds above are frozen in
-  `PRE_REGISTRATION.md` **before** the backtest is run, and G4 checks that the thresholds
-  in code match the pre-registration file.
+  - **SKIP**: every eligible buy not in a cluster.
+- G4 checks that the values in code match `PRE_REGISTRATION.md`.
 - Outputs the counts at every step: qualifying buys → clusters → STRONG / WATCH / SKIP, and
   the **skip rate** (SKIP ÷ qualifying buys).
 
@@ -479,6 +494,7 @@ python ingest.py --quarters 2023q2:2026q3     # INGEST     (G1: --verify)
 python parse.py                               # PARSE
 python conformance.py                         # GIGO       (G2)
 python enrich.py                              # ENRICH     (G3: --check)
+python fund_lookup.py                         # fund issuers (Rule 12; --finalize-only rebuilds offline)
 python signals.py                             # SIGNALS    (G4: --check-prereg)
 python langgraph_pipeline.py --no-llm         # AGENT      (G5) → review packet
 # human writes logs/attestations/... → resume   (G6) → report
@@ -490,9 +506,6 @@ python langgraph_pipeline.py --no-llm         # AGENT      (G5) → review packe
 
 Open items (counted in `todos_open`):
 
-7. [TODO: DEFINE] Role weights and title → role mapping.
-8. [TODO: DEFINE] Size buckets and whether relative size is used.
-9. [TODO: DEFINE] T_strong.
 10. [TODO: DEV] LangGraph checkpointer for the attestation interrupt.
 
 Closed 2026-11-03 (decisions by Gomathy S., logged in `logs/RUN_LOG.md`):
@@ -522,11 +535,23 @@ Closed 2026-11-09 (decision by Gomathy S., logged in `logs/RUN_LOG.md`):
 - ~~5. [TODO: DEFINE] Minimum price coverage for G3~~ → 80% of verified buys
   (`PRE_REGISTRATION.md` Rule 8).
 
-Also open, not yet a counted TODO: **fund and trust issuers.** Identify issuers that are funds
-or trusts (for example via SEC industry / SIC codes) and decide whether to exclude them from
-clustering. In 2026 Q3 they appear among the buys (e.g. a closed-end investment trust and an
-oil ETF in the spot-check sample). Not implemented; raised by Gomathy S. on 2026-11-04.
+Closed 2026-12-05 (decisions by Gomathy S., logged in `logs/RUN_LOG.md`; values and reasons in
+SIGNALS above):
+
+- ~~7. [TODO: DEFINE] Role weights and title → role mapping~~ → `PRE_REGISTRATION.md` Rule 13.
+- ~~8. [TODO: DEFINE] Size buckets and whether relative size is used~~ → Rule 13; relative size not used.
+- ~~9. [TODO: DEFINE] T_strong~~ → Rule 13: nearest-rank 90th percentile of all clusters' scores.
+
+**Fund issuers** (raised by Gomathy S. on 2026-11-04): **implemented 2026-12-05** in
+`fund_lookup.py`. For every issuer of an in-scope eligible buy it asks EDGAR's submissions API
+which fund-type forms the issuer has filed and marks it a fund if any criterion holds: (a) a
+fund-type name, (b) an N-CSR, N-CSRS, N-CEN or N-PORT filed since the study began, (c) an N-54A
+(BDC election) in force during the study period, (d) Schedule 12 (issuers named with a cited SEC
+filing). A failed lookup is `unknown`, never "not a fund". Output: `data/verified/fund_lookup.csv`
+(one row per issuer; 508 funds of 4,005, 0 unknown, `logs/RUN_LOG.md#2026-12-05`). Fund and
+`unknown` issuers' buys are excluded from clustering, scoring and the backtest by
+`PRE_REGISTRATION.md` Rule 12 (registered 2026-12-05).
 
 Also open, but not counted as recipe TODOs: complete `PRE_REGISTRATION.md` (created
-2026-11-04 with Rules 1–6 and 2a; Rule 2b added 2026-11-05; Rules 7–9 added 2026-11-09) before week 8;
+2026-11-04 with Rules 1–6 and 2a; Rule 2b added 2026-11-05; Rules 7–9 added 2026-11-09; Rules 10–11 2026-11-13; Rules 12–14 2026-12-05) before week 8;
 DEV for each script listed in the CLI reference.
