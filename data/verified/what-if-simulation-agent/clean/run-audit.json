@@ -1,0 +1,754 @@
+{
+  "recipe": "what-if-simulation-agent",
+  "set": "clean",
+  "rows": [
+    {
+      "id": "C1",
+      "stage": "corpus",
+      "compares": "files in the folder against the files its manifest freezes",
+      "left": [
+        "c01-strong-buy-on-the-thresholds.json",
+        "c02-growth-ignored-by-the-market.json",
+        "c03-bubble-risk.json",
+        "c04-hold-on-both-lower-thresholds.json",
+        "c05-both-bearish.json",
+        "c06-empty-body-all-defaults.json",
+        "c07-webhook-body-wrapper.json",
+        "c08-text-numbers-and-mixed-case.json",
+        "c09-unknown-horizon-and-blank-name.json",
+        "c10-rounding-ties-js-vs-python.json",
+        "c11-aggressive-on-its-limits.json",
+        "c12-zero-values-are-values.json",
+        "c13-another-tie-65-and-a-half.json",
+        "c14-low-growth-middling-sentiment.json",
+        "c15-medium-growth-high-sentiment.json"
+      ],
+      "right": [
+        "c01-strong-buy-on-the-thresholds.json",
+        "c02-growth-ignored-by-the-market.json",
+        "c03-bubble-risk.json",
+        "c04-hold-on-both-lower-thresholds.json",
+        "c05-both-bearish.json",
+        "c06-empty-body-all-defaults.json",
+        "c07-webhook-body-wrapper.json",
+        "c08-text-numbers-and-mixed-case.json",
+        "c09-unknown-horizon-and-blank-name.json",
+        "c10-rounding-ties-js-vs-python.json",
+        "c11-aggressive-on-its-limits.json",
+        "c12-zero-values-are-values.json",
+        "c13-another-tie-65-and-a-half.json",
+        "c14-low-growth-middling-sentiment.json",
+        "c15-medium-growth-high-sentiment.json"
+      ],
+      "found": "agrees",
+      "note": "manifest: manifest.json"
+    },
+    {
+      "id": "C2",
+      "stage": "corpus",
+      "compares": "each file's SHA-256 against the frozen one",
+      "left": {
+        "files": 15,
+        "changed": []
+      },
+      "right": {
+        "files": 15,
+        "changed": []
+      },
+      "found": "agrees",
+      "note": "files in the folder and in the manifest only"
+    },
+    {
+      "id": "I1",
+      "stage": "step 2",
+      "compares": "corpus files against ingested + rejected",
+      "left": [
+        "c01-strong-buy-on-the-thresholds.json",
+        "c02-growth-ignored-by-the-market.json",
+        "c03-bubble-risk.json",
+        "c04-hold-on-both-lower-thresholds.json",
+        "c05-both-bearish.json",
+        "c06-empty-body-all-defaults.json",
+        "c07-webhook-body-wrapper.json",
+        "c08-text-numbers-and-mixed-case.json",
+        "c09-unknown-horizon-and-blank-name.json",
+        "c10-rounding-ties-js-vs-python.json",
+        "c11-aggressive-on-its-limits.json",
+        "c12-zero-values-are-values.json",
+        "c13-another-tie-65-and-a-half.json",
+        "c14-low-growth-middling-sentiment.json",
+        "c15-medium-growth-high-sentiment.json"
+      ],
+      "right": [
+        "c01-strong-buy-on-the-thresholds.json",
+        "c02-growth-ignored-by-the-market.json",
+        "c03-bubble-risk.json",
+        "c04-hold-on-both-lower-thresholds.json",
+        "c05-both-bearish.json",
+        "c06-empty-body-all-defaults.json",
+        "c07-webhook-body-wrapper.json",
+        "c08-text-numbers-and-mixed-case.json",
+        "c09-unknown-horizon-and-blank-name.json",
+        "c10-rounding-ties-js-vs-python.json",
+        "c11-aggressive-on-its-limits.json",
+        "c12-zero-values-are-values.json",
+        "c13-another-tie-65-and-a-half.json",
+        "c14-low-growth-middling-sentiment.json",
+        "c15-medium-growth-high-sentiment.json"
+      ],
+      "found": "agrees",
+      "note": "ingested 15, rejected 0, corpus 15"
+    },
+    {
+      "id": "I2",
+      "stage": "step 2",
+      "compares": "ingested hashes against the files now on disk",
+      "left": {
+        "checked": 15,
+        "differ": []
+      },
+      "right": {
+        "checked": 15,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "I3",
+      "stage": "step 2",
+      "compares": "step 2's reference to step 1's record: the file named exists",
+      "left": "logs/what-if-simulation-agent-provenance-2026-10-17.json",
+      "right": "exists",
+      "found": "agrees",
+      "note": "what step 1's own record says, quoted not judged: approval state: none (sample mode; no live action requested); fixtures_ok: True"
+    },
+    {
+      "id": "I4",
+      "stage": "step 2",
+      "compares": "each request step 3 accepted against the body step 2 ingested for that file",
+      "left": {
+        "checked": 15,
+        "differ": []
+      },
+      "right": {
+        "checked": 15,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "V1",
+      "stage": "step 3",
+      "compares": "requests step 3 saw against the files in the corpus",
+      "left": 15,
+      "right": 15,
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "V2",
+      "stage": "step 3",
+      "compares": "accepted + rejected against requests seen",
+      "left": 15,
+      "right": 15,
+      "found": "agrees",
+      "note": "accepted 15, rejected 0"
+    },
+    {
+      "id": "V3",
+      "stage": "step 3",
+      "compares": "step 2's ingested + rejected against step 3's requests seen",
+      "left": 15,
+      "right": 15,
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "V4",
+      "stage": "step 3",
+      "compares": "every file step 2 rejected is also rejected by step 3",
+      "left": [],
+      "right": [],
+      "found": "agrees",
+      "note": "step 3 judges more than step 2 does, so it may reject more"
+    },
+    {
+      "id": "V5",
+      "stage": "step 3",
+      "compares": "the requests rejected, recomputed from step 2's ingested bodies with the workflow's rules (plus the files step 2 could not read), against step 3's rejected",
+      "left": [],
+      "right": [],
+      "found": "agrees",
+      "note": "the five Parse & Validate Input rules, then finite numbers"
+    },
+    {
+      "id": "Q1",
+      "stage": "step 4",
+      "compares": "requests step 4 saw against step 3's accepted",
+      "left": 15,
+      "right": 15,
+      "found": "agrees",
+      "note": "step 3's accepted count"
+    },
+    {
+      "id": "Q2",
+      "stage": "step 4",
+      "compares": "verified + rejected + collapsed duplicates against requests seen",
+      "left": 15,
+      "right": 15,
+      "found": "agrees",
+      "note": "verified 15, rejected 0, collapsed 0, duplicate groups 0"
+    },
+    {
+      "id": "Q3",
+      "stage": "step 4",
+      "compares": "the verified ids against step 3's accepted ids less those step 4 rejected or collapsed",
+      "left": [
+        "c01-strong-buy-on-the-thresholds",
+        "c02-growth-ignored-by-the-market",
+        "c03-bubble-risk",
+        "c04-hold-on-both-lower-thresholds",
+        "c05-both-bearish",
+        "c06-empty-body-all-defaults",
+        "c07-webhook-body-wrapper",
+        "c08-text-numbers-and-mixed-case",
+        "c09-unknown-horizon-and-blank-name",
+        "c10-rounding-ties-js-vs-python",
+        "c11-aggressive-on-its-limits",
+        "c12-zero-values-are-values",
+        "c13-another-tie-65-and-a-half",
+        "c14-low-growth-middling-sentiment",
+        "c15-medium-growth-high-sentiment"
+      ],
+      "right": [
+        "c01-strong-buy-on-the-thresholds",
+        "c02-growth-ignored-by-the-market",
+        "c03-bubble-risk",
+        "c04-hold-on-both-lower-thresholds",
+        "c05-both-bearish",
+        "c06-empty-body-all-defaults",
+        "c07-webhook-body-wrapper",
+        "c08-text-numbers-and-mixed-case",
+        "c09-unknown-horizon-and-blank-name",
+        "c10-rounding-ties-js-vs-python",
+        "c11-aggressive-on-its-limits",
+        "c12-zero-values-are-values",
+        "c13-another-tie-65-and-a-half",
+        "c14-low-growth-middling-sentiment",
+        "c15-medium-growth-high-sentiment"
+      ],
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "Q4",
+      "stage": "step 4",
+      "compares": "each verified record's ten fields against the workflow's normalisation of step 3's request",
+      "left": {
+        "checked": 15,
+        "differ": []
+      },
+      "right": {
+        "checked": 15,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "normalised by the step-5 port's own Parse & Validate Input function"
+    },
+    {
+      "id": "Q5",
+      "stage": "step 4",
+      "compares": "NO_TICKER flags against verified records whose ticker is the workflow's N/A",
+      "left": 2,
+      "right": 2,
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "Q6",
+      "stage": "step 4",
+      "compares": "MANY_DEFAULTS flags against verified records with 5 or more fields supplied by the workflow",
+      "left": 1,
+      "right": 1,
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "S0",
+      "stage": "step 5",
+      "compares": "the port's tables and weights against the workflow's JavaScript",
+      "left": {
+        "signal table": true,
+        "recommendation table": true,
+        "weights written into results": true
+      },
+      "right": {
+        "signal table": true,
+        "recommendation table": true,
+        "weights written into results": true
+      },
+      "found": "agrees",
+      "note": "the workflow's tables are read from its Aggregate & Score node"
+    },
+    {
+      "id": "S1",
+      "stage": "step 5",
+      "compares": "result ids against step 3's accepted",
+      "left": [
+        "c01-strong-buy-on-the-thresholds",
+        "c02-growth-ignored-by-the-market",
+        "c03-bubble-risk",
+        "c04-hold-on-both-lower-thresholds",
+        "c05-both-bearish",
+        "c06-empty-body-all-defaults",
+        "c07-webhook-body-wrapper",
+        "c08-text-numbers-and-mixed-case",
+        "c09-unknown-horizon-and-blank-name",
+        "c10-rounding-ties-js-vs-python",
+        "c11-aggressive-on-its-limits",
+        "c12-zero-values-are-values",
+        "c13-another-tie-65-and-a-half",
+        "c14-low-growth-middling-sentiment",
+        "c15-medium-growth-high-sentiment"
+      ],
+      "right": [
+        "c01-strong-buy-on-the-thresholds",
+        "c02-growth-ignored-by-the-market",
+        "c03-bubble-risk",
+        "c04-hold-on-both-lower-thresholds",
+        "c05-both-bearish",
+        "c06-empty-body-all-defaults",
+        "c07-webhook-body-wrapper",
+        "c08-text-numbers-and-mixed-case",
+        "c09-unknown-horizon-and-blank-name",
+        "c10-rounding-ties-js-vs-python",
+        "c11-aggressive-on-its-limits",
+        "c12-zero-values-are-values",
+        "c13-another-tie-65-and-a-half",
+        "c14-low-growth-middling-sentiment",
+        "c15-medium-growth-high-sentiment"
+      ],
+      "found": "agrees",
+      "note": "step 3's accepted ids, in order"
+    },
+    {
+      "id": "S2",
+      "stage": "step 5",
+      "compares": "each result's ten input fields against the normalised request",
+      "left": {
+        "checked": 15,
+        "differ": []
+      },
+      "right": {
+        "checked": 15,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "stage": "step 5",
+      "compares": "the three component scores recomputed",
+      "left": {
+        "checked": 15,
+        "differ": []
+      },
+      "right": {
+        "checked": 15,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "round(raw x weight x 100) / 100 per simulation, tables and weights from the workflow"
+    },
+    {
+      "id": "S4",
+      "stage": "step 5",
+      "compares": "the score recomputed and clamped",
+      "left": {
+        "checked": 15,
+        "differ": []
+      },
+      "right": {
+        "checked": 15,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "the weighted sum clamped to 1 to 5, then round(x x 100) / 100, with Math.round"
+    },
+    {
+      "id": "S5",
+      "stage": "step 5",
+      "compares": "final recommendation against the workflow's cut points",
+      "left": {
+        "checked": 15,
+        "differ": []
+      },
+      "right": {
+        "checked": 15,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "cuts read from the workflow: 4.2 STRONG_BUY, 3.6 BUY, 2.8 HOLD, 1.8 SELL"
+    },
+    {
+      "id": "S6",
+      "stage": "step 5",
+      "compares": "scenario probabilities recomputed",
+      "left": {
+        "checked": 15,
+        "differ": []
+      },
+      "right": {
+        "checked": 15,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "best and worst from the score by the workflow's formulas; expected is 100 less both"
+    },
+    {
+      "id": "S7",
+      "stage": "step 5",
+      "compares": "risk-flag count recounted from the simulation outputs",
+      "left": {
+        "checked": 15,
+        "differ": []
+      },
+      "right": {
+        "checked": 15,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "the seven conditions of the workflow's Risk Flag Engine, evaluated on the result's own fields"
+    },
+    {
+      "id": "S8",
+      "stage": "step 5",
+      "compares": "confidence recomputed",
+      "left": {
+        "checked": 15,
+        "differ": []
+      },
+      "right": {
+        "checked": 15,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "round(mean of the three confidence inputs x 100)"
+    },
+    {
+      "id": "S9",
+      "stage": "step 5",
+      "compares": "the prompt carries this request's ticker and score",
+      "left": {
+        "checked": 15,
+        "differ": []
+      },
+      "right": {
+        "checked": 15,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "a string search of the prompt; the prompt is never sent"
+    },
+    {
+      "id": "S10",
+      "stage": "step 5",
+      "compares": "step 5's log names this set's files",
+      "left": [
+        "data/verified/what-if-simulation-agent/clean/validated.json",
+        "data/verified/what-if-simulation-agent/clean/simulation-results.json"
+      ],
+      "right": [
+        "data/verified/what-if-simulation-agent/clean/validated.json",
+        "data/verified/what-if-simulation-agent/clean/simulation-results.json"
+      ],
+      "found": "agrees",
+      "note": "logs/what-if-simulation-agent-run-approved-tools-2026-10-17.json"
+    },
+    {
+      "id": "L1",
+      "stage": "step 6",
+      "compares": "the log's records_seen against the records the last step saw",
+      "left": 15,
+      "right": 15,
+      "found": "agrees",
+      "note": "step 4's record_count"
+    },
+    {
+      "id": "L2",
+      "stage": "step 6",
+      "compares": "the log's rejects, duplicates and flags against steps 3 and 4",
+      "left": {
+        "rejects": 0,
+        "duplicates": 0,
+        "flags": 10
+      },
+      "right": {
+        "rejects": 0,
+        "duplicates": 0,
+        "flags": 10
+      },
+      "found": "agrees",
+      "note": "log rejects = step 3's rejected + step 4's rejects"
+    },
+    {
+      "id": "L3",
+      "stage": "step 6",
+      "compares": "steps completed against the outputs that exist",
+      "left": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "right": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "L4",
+      "stage": "step 6",
+      "compares": "every path the log names exists",
+      "left": {
+        "checked": 25,
+        "differ": []
+      },
+      "right": {
+        "checked": 25,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "L5",
+      "stage": "step 6",
+      "compares": "the report's counting sentence against the log and step 4",
+      "left": {
+        "read": 15,
+        "verified": 15,
+        "flags": 10,
+        "rejects": 0
+      },
+      "right": {
+        "read": 15,
+        "verified": 15,
+        "flags": 10,
+        "rejects": 0
+      },
+      "found": "agrees",
+      "note": "read in the report's run summary"
+    },
+    {
+      "id": "L6",
+      "stage": "step 6",
+      "compares": "the report's step 2 sentence against step 2's output",
+      "left": "report does not say so",
+      "right": "step 2 output exists",
+      "found": "agrees",
+      "note": ""
+    }
+  ],
+  "counts": {
+    "compared": 34,
+    "agree": 34,
+    "differ": 0,
+    "not available": 0
+  },
+  "surfaced": {
+    "recipe against scripts": [
+      {
+        "step": 1,
+        "name": "Verify provenance",
+        "script": "scripts/tools/what-if-simulation-agent-verify-provenance.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": false
+      },
+      {
+        "step": 2,
+        "name": "Ingest declared inputs",
+        "script": "scripts/ingest/what-if-simulation-agent-ingest-inputs.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": true
+      },
+      {
+        "step": 3,
+        "name": "Validate data shape",
+        "script": "scripts/gigo/what-if-simulation-agent-validate-data-shape.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": false
+      },
+      {
+        "step": 4,
+        "name": "Transform and quality check",
+        "script": "scripts/gigo/what-if-simulation-agent-transform-quality-check.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": true
+      },
+      {
+        "step": 5,
+        "name": "Run approved tools",
+        "script": "scripts/tools/what-if-simulation-agent-run-approved-tools.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": false
+      },
+      {
+        "step": 6,
+        "name": "Produce human report",
+        "script": "scripts/tools/what-if-simulation-agent-produce-human-report.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": true
+      }
+    ],
+    "step 2 file ledger": {
+      "note": "File names, extensions and the top-level JSON type only. What a request means is judged by step 3 and the set by step 4; this ledger never looks inside.",
+      "files_in_folder": 15,
+      "files_by_extension": {
+        ".json": 15
+      },
+      "top_level_types": {
+        "object": 15
+      },
+      "files_not_ingested": []
+    },
+    "step 2 rejects": [],
+    "step 3 rejects": [],
+    "step 4 flags": {
+      "by code": {
+        "THRESHOLD_EDGE": 2,
+        "NO_TICKER": 2,
+        "NO_COMPANY": 2,
+        "MANY_DEFAULTS": 1,
+        "TEXT_NUMBER": 1,
+        "HORIZON_COERCED": 1,
+        "ZERO_VALUE": 1
+      },
+      "all": [
+        {
+          "id": "c01-strong-buy-on-the-thresholds",
+          "code": "THRESHOLD_EDGE",
+          "severity": "low",
+          "detail": "on a Sim 1 threshold: revenue_growth=0.25, sentiment_score=0.65; one rounding difference changes the signal"
+        },
+        {
+          "id": "c04-hold-on-both-lower-thresholds",
+          "code": "THRESHOLD_EDGE",
+          "severity": "low",
+          "detail": "on a Sim 1 threshold: revenue_growth=0.1, sentiment_score=0.4; one rounding difference changes the signal"
+        },
+        {
+          "id": "c06-empty-body-all-defaults",
+          "code": "NO_TICKER",
+          "severity": "medium",
+          "detail": "the request names no ticker; the workflow supplied \"N/A\""
+        },
+        {
+          "id": "c06-empty-body-all-defaults",
+          "code": "NO_COMPANY",
+          "severity": "medium",
+          "detail": "the request names no company; the workflow supplied \"Unknown Company\""
+        },
+        {
+          "id": "c06-empty-body-all-defaults",
+          "code": "MANY_DEFAULTS",
+          "severity": "high",
+          "detail": "10 of 10 fields were supplied by the workflow (company, ticker, revenue_growth, sentiment_score, risk_appetite, time_horizon, current_price, pe_ratio, debt_equity, market_cap_billions); line: 5 or more"
+        },
+        {
+          "id": "c08-text-numbers-and-mixed-case",
+          "code": "TEXT_NUMBER",
+          "severity": "low",
+          "detail": "sent as text: revenue_growth='0.18', sentiment_score='0.55', current_price='52.10', pe_ratio='30', debt_equity='0.9', market_cap_billions='9'"
+        },
+        {
+          "id": "c09-unknown-horizon-and-blank-name",
+          "code": "NO_TICKER",
+          "severity": "medium",
+          "detail": "the request names no ticker; the workflow supplied \"N/A\""
+        },
+        {
+          "id": "c09-unknown-horizon-and-blank-name",
+          "code": "NO_COMPANY",
+          "severity": "medium",
+          "detail": "the request names no company; the workflow supplied \"Unknown Company\""
+        },
+        {
+          "id": "c09-unknown-horizon-and-blank-name",
+          "code": "HORIZON_COERCED",
+          "severity": "medium",
+          "detail": "time_horizon 'weekly' is not one of 3month, 1year, 5year; the workflow used 1year"
+        },
+        {
+          "id": "c12-zero-values-are-values",
+          "code": "ZERO_VALUE",
+          "severity": "medium",
+          "detail": "current_price, pe_ratio, market_cap_billions is exactly 0; the workflow keeps a zero as a value"
+        }
+      ]
+    },
+    "step 4 duplicates": [],
+    "step 4 rejects": [],
+    "step 5 recommendations": {
+      "results": 15,
+      "final recommendations": {
+        "BUY": 1,
+        "HOLD": 2,
+        "SELL": 7,
+        "STRONG_BUY": 2,
+        "STRONG_SELL": 3
+      },
+      "risk flags raised in all": 23
+    },
+    "step 6": {
+      "agent log": "logs/what-if-simulation-agent-2026-12-06.json",
+      "report": "reports/generated/what-if-simulation-agent-2026-12-06.md",
+      "gate_decisions recorded in the log": 0,
+      "todo_items in the log": 3,
+      "stop_conditions listed": 4
+    },
+    "gate decisions on file for this recipe": []
+  },
+  "inputs_read": {
+    "data/mycroft-main/n8n-workflows/originals/n8n_Workflows/What-If_Simulation_Agent/What-If Simulation Agent.json": "c3aed9498eecca85d0d92fc439d092771250cb4fc505271a5aefeb57572a50ba",
+    "data/raw/what-if-simulation-agent/ingest/clean/ingested.json": "0abd4afa2210b7115e300ec11780edb7700169b74701f25916883e9a1e7964e6",
+    "data/raw/what-if-simulation-agent/run-envelope.json": "42f4fd0456f1d8bec271d8694a0d1ae4f82cd9db60f6b19daf215f487fc77271",
+    "data/raw/what-if-simulation-agent/sample/clean/c01-strong-buy-on-the-thresholds.json": "52fedba781e4663ce4357e9fb52ad2a9dc0e2d1b44611829964a71a234227a20",
+    "data/raw/what-if-simulation-agent/sample/clean/c02-growth-ignored-by-the-market.json": "3e5207375554d76572fc1713bdc2d9ff66867ac62ab25029a31fcde3cd5c8970",
+    "data/raw/what-if-simulation-agent/sample/clean/c03-bubble-risk.json": "e75dd3a9732237a5f3939eeb32a8f9642fa0f1bd682f2016fe11e0196177cca3",
+    "data/raw/what-if-simulation-agent/sample/clean/c04-hold-on-both-lower-thresholds.json": "ea012b6686f253085a1c3d1933da8e21a8ca84304c2a45c9e22f685eef064695",
+    "data/raw/what-if-simulation-agent/sample/clean/c05-both-bearish.json": "ea429fb6c32bfb5e1b4022f9bca7527b9c07684d4d1e645969e3be5220df1b96",
+    "data/raw/what-if-simulation-agent/sample/clean/c06-empty-body-all-defaults.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "data/raw/what-if-simulation-agent/sample/clean/c07-webhook-body-wrapper.json": "cff0363eaf17077f1f76692f47fa78bf384cfa708214e47268e9bda12f04a219",
+    "data/raw/what-if-simulation-agent/sample/clean/c08-text-numbers-and-mixed-case.json": "38da03a832abacaacf8e479a9a6e48c1c83c48d56d0cf3c9e98e65f07b1e3b09",
+    "data/raw/what-if-simulation-agent/sample/clean/c09-unknown-horizon-and-blank-name.json": "a17b8f9096b934c29725d03dcdfb9c444aea8bdbcc3c42e00d31686d5a113dc0",
+    "data/raw/what-if-simulation-agent/sample/clean/c10-rounding-ties-js-vs-python.json": "130c84c2a661eb9e5f033ce442764d44eb9b235c8bec137486d63c9e14e82f1c",
+    "data/raw/what-if-simulation-agent/sample/clean/c11-aggressive-on-its-limits.json": "72a401990174ab693a4baed66a0b8b7f7943ae6d9b8df1c4a27becffd47d6aa1",
+    "data/raw/what-if-simulation-agent/sample/clean/c12-zero-values-are-values.json": "48929e490fdff18b8f1b1d75af72c1dc296f767f08e73fb839012608736fb31a",
+    "data/raw/what-if-simulation-agent/sample/clean/c13-another-tie-65-and-a-half.json": "b7baed9fe99d495a76b2425d2c0f87ef38981fda4c4306f71c08659c8cca9d17",
+    "data/raw/what-if-simulation-agent/sample/clean/c14-low-growth-middling-sentiment.json": "80becae945f1758185a828d6d03571ae275f8642fdb17da4793caae244fb2fad",
+    "data/raw/what-if-simulation-agent/sample/clean/c15-medium-growth-high-sentiment.json": "31d850b16b5f5e2f6e313148bc6e76eb6c5956d37c019fcfc3515bec543cf5bf",
+    "data/raw/what-if-simulation-agent/sample/manifest.json": "e67b5f9d311544cdcc1018f6b63fe54ad6d8111251b742e62c5864c01ca97e77",
+    "data/raw/what-if-simulation-agent/sample/quality-manifest.json": "aafa898b85527098854885284b14b172a17f1021e5534ceda172226e8e5e37e8",
+    "data/verified/what-if-simulation-agent/clean/quality-checked.json": "61598c17bda7173e3e265a6758d7c95068e9255917cef8fcb95a8a92199e6391",
+    "data/verified/what-if-simulation-agent/clean/simulation-results.json": "0e3c18cb69161e62bd26413caa7b6b459edb111ef36658162f7c6ea1c5872035",
+    "data/verified/what-if-simulation-agent/clean/validated.json": "dbf5ea17078adc28174ecd41318f40d4ff048222120431c75a3d9709c5234284",
+    "logs/what-if-simulation-agent-2026-12-06.json": "577134651146d711a26b0d210480387ed9077d0044a42e9e25ec03c4e6dcc1d2",
+    "logs/what-if-simulation-agent-run-approved-tools-2026-10-17.json": "979a49a685c54fd442db529d351c0d1a2b272fce3d142edb318ece7dcfca67ac",
+    "logs/what-if-simulation-agent-run-approved-tools-2026-12-06.json": "53e9471589e2d302b4c2a9eaf54051a6f6ef918f53d5fc49164faec9e271eac4",
+    "recipes/what-if-simulation-agent.md": "489b66c87b7a1772fadce4be79c67119b5544a1645da4e9687d51a7e2e4c347c",
+    "reports/generated/what-if-simulation-agent-2026-12-06.md": "94be27f8aad951c01fc4bc9578d4f871c70a76fdd486782218dd3b025b666403",
+    "scripts/tools/what-if-simulation-agent-run-approved-tools.py": "9a56576aea333363d18d6940c0356a78c12177ddcafbcd9f61139f1c442665dd"
+  }
+}

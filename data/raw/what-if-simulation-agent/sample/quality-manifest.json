@@ -1,0 +1,49 @@
+{
+  "slug": "what-if-simulation-agent",
+  "frozen": "2026-12-06",
+  "invented": true,
+  "note": "Every company, ticker and number is invented. Nothing was fetched. The quality sets are frozen here, in their own file; manifest.json is untouched.",
+  "counts": {
+    "quality-duplicate": 5,
+    "quality-defaulted": 3,
+    "quality-extreme": 4
+  },
+  "files": {
+    "quality-duplicate/q01-alder-first.json": {
+      "sha256": "a69032d65b3899a32b0ad1ad086e3edabd06df31efc1bb92ae7b9cf7ae8b74a7"
+    },
+    "quality-duplicate/q02-alder-restated.json": {
+      "sha256": "1745b20135e4080258fb2989b75346cce371e68b258a90ec994353cf6d30d7b5"
+    },
+    "quality-duplicate/q03-birch-first.json": {
+      "sha256": "6f8a6c3bce48de464a09857492f762279755e99c015a915f6a37d05424dfc452"
+    },
+    "quality-duplicate/q04-birch-resubmitted.json": {
+      "sha256": "2103ef3dc6fae58b4988648e0881791d1c469c94db188827a07401acb047e0f9"
+    },
+    "quality-duplicate/q05-cobalt-single.json": {
+      "sha256": "41b9bb1c82a021317effeb58ff2c89c47470c53deb22a020ff95c2fec0d51297"
+    },
+    "quality-defaulted/q06-nothing-but-an-empty-object.json": {
+      "sha256": "3b039bdc9dc404bd289c0083fb54d33fe40b63cead0193c223d1b88c347c72ee"
+    },
+    "quality-defaulted/q07-name-and-ticker-only.json": {
+      "sha256": "e5ff5efc14dff5cf09d3084ebf14454da86f9a6e4e8ea81d9c31c08dfb9946d4"
+    },
+    "quality-defaulted/q08-risk-and-unknown-horizon-only.json": {
+      "sha256": "72d2c3f19bb3d1f43daca2afc69ca098bd696b88c605926f416e9aa44c20ab52"
+    },
+    "quality-extreme/q09-pe-four-hundred.json": {
+      "sha256": "5ab7a96fd8d32c00814f4a7926ffac6ddc6366cde781d4a22ce1539249d5efbb"
+    },
+    "quality-extreme/q10-growth-nineteen-and-debt-eight.json": {
+      "sha256": "765cebc90519ceb77577bb068255e41bdc263156c5618b6a79b28728e882e644"
+    },
+    "quality-extreme/q11-zeros-and-text.json": {
+      "sha256": "f6acfa2e9cabc15906d78e54a6d4c2e174b1ed188bcb027d5470ca4cbb2f5955"
+    },
+    "quality-extreme/q12-sitting-on-thresholds.json": {
+      "sha256": "e3deeb6f3bd6e61adfe8f5486f5007ba6fea68dabf27d1ab129d1c9714418570"
+    }
+  }
+}

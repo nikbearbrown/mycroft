@@ -1,0 +1,117 @@
+{
+  "step": "validate-data-shape",
+  "mode": "sample",
+  "schema_version": "1",
+  "record_count": 5,
+  "required_fields_present": true,
+  "missing_fields": [],
+  "parse_errors": 0,
+  "contract": {
+    "source": "the workflow's Parse & Validate Input node",
+    "required_fields": [],
+    "defaults": "every field has one",
+    "rules": [
+      "revenue_growth must be between -1.0 and 20.0",
+      "sentiment_score must be 0–1",
+      "risk_appetite must be low | medium | high",
+      "pe_ratio must be positive",
+      "debt_equity must be positive"
+    ],
+    "addition": "numeric fields must be finite"
+  },
+  "accepted": [
+    {
+      "id": "q01-alder-first",
+      "source": "data/raw/what-if-simulation-agent/sample/quality-duplicate/q01-alder-first.json",
+      "request": {
+        "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+        "company": "Alder Instruments",
+        "ticker": "ALD",
+        "revenue_growth": 0.22,
+        "sentiment_score": 0.62,
+        "risk_appetite": "low",
+        "time_horizon": "1year",
+        "current_price": 48.2,
+        "pe_ratio": 22,
+        "debt_equity": 0.4,
+        "market_cap_billions": 6.5
+      },
+      "defaulted_fields": []
+    },
+    {
+      "id": "q02-alder-restated",
+      "source": "data/raw/what-if-simulation-agent/sample/quality-duplicate/q02-alder-restated.json",
+      "request": {
+        "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+        "company": "Alder Instruments",
+        "ticker": "ald",
+        "revenue_growth": 0.27,
+        "sentiment_score": 0.62,
+        "risk_appetite": "low",
+        "time_horizon": "1year",
+        "current_price": 48.2,
+        "pe_ratio": 22,
+        "debt_equity": 0.4,
+        "market_cap_billions": 6.5
+      },
+      "defaulted_fields": []
+    },
+    {
+      "id": "q03-birch-first",
+      "source": "data/raw/what-if-simulation-agent/sample/quality-duplicate/q03-birch-first.json",
+      "request": {
+        "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+        "company": "Birchfield Systems",
+        "ticker": "BFS",
+        "revenue_growth": 0.3,
+        "sentiment_score": 0.3,
+        "risk_appetite": "high",
+        "time_horizon": "5year",
+        "current_price": 123.456,
+        "pe_ratio": 62,
+        "debt_equity": 1.2,
+        "market_cap_billions": 42
+      },
+      "defaulted_fields": []
+    },
+    {
+      "id": "q04-birch-resubmitted",
+      "source": "data/raw/what-if-simulation-agent/sample/quality-duplicate/q04-birch-resubmitted.json",
+      "request": {
+        "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+        "body": {
+          "company": "Birchfield Systems",
+          "ticker": "bfs",
+          "revenue_growth": "0.3",
+          "sentiment_score": 0.3,
+          "risk_appetite": "high",
+          "time_horizon": "5year",
+          "current_price": 123.456,
+          "pe_ratio": 62,
+          "debt_equity": 1.2,
+          "market_cap_billions": 42
+        }
+      },
+      "defaulted_fields": []
+    },
+    {
+      "id": "q05-cobalt-single",
+      "source": "data/raw/what-if-simulation-agent/sample/quality-duplicate/q05-cobalt-single.json",
+      "request": {
+        "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+        "company": "Cobalt Vale",
+        "ticker": "CVL",
+        "revenue_growth": 0.05,
+        "sentiment_score": 0.8,
+        "risk_appetite": "medium",
+        "time_horizon": "3month",
+        "current_price": 310,
+        "pe_ratio": 85,
+        "debt_equity": 1.4,
+        "market_cap_billions": 180
+      },
+      "defaulted_fields": []
+    }
+  ],
+  "rejected": []
+}

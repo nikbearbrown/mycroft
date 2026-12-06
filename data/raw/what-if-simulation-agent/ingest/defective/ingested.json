@@ -1,0 +1,143 @@
+{
+ "recipe": "what-if-simulation-agent",
+ "set": "defective",
+ "source_name": "Simulation request webhook (stood in for by invented sample requests)",
+ "source_type": "sample fixtures (invented simulation requests, shaped as the workflow's webhook receives them)",
+ "fetched_at": "2026-10-17",
+ "sample_mode": true,
+ "record_count": 9,
+ "records": [
+  {
+   "file": "defective/d01-growth-above-20.json",
+   "sha256": "ea895909886c7f7dbae8dfc7b7ad5763476131d4385af931f5a84055f3c300aa",
+   "manifest": "manifest.json",
+   "kind": "defective",
+   "top_level_type": "object",
+   "body": {
+    "company": "Lark Hill",
+    "revenue_growth": 25
+   }
+  },
+  {
+   "file": "defective/d02-sentiment-above-1.json",
+   "sha256": "50673927b071e087a8cf64298566b4cd6fe4b6c9c10cfd6cdd9ea60a1a5b874b",
+   "manifest": "manifest.json",
+   "kind": "defective",
+   "top_level_type": "object",
+   "body": {
+    "company": "Moss Lane",
+    "sentiment_score": 1.4
+   }
+  },
+  {
+   "file": "defective/d03-unknown-risk-appetite.json",
+   "sha256": "8c4dcc9126665eb86f1267870dde225edc9ac3e15eafd7101367bc6a17e12759",
+   "manifest": "manifest.json",
+   "kind": "defective",
+   "top_level_type": "object",
+   "body": {
+    "company": "Nettle Cross",
+    "risk_appetite": "extreme"
+   }
+  },
+  {
+   "file": "defective/d04-negative-pe.json",
+   "sha256": "7e8fe1009a406bdbe970599861b117a4c7be9170579a25dad4f8d18d957d8397",
+   "manifest": "manifest.json",
+   "kind": "defective",
+   "top_level_type": "object",
+   "body": {
+    "company": "Oakham Yard",
+    "pe_ratio": -5
+   }
+  },
+  {
+   "file": "defective/d05-negative-debt-equity.json",
+   "sha256": "d40f6252dfba35a150ca27e4ff1b2cc6ff08389e24225548bca74da876d41197",
+   "manifest": "manifest.json",
+   "kind": "defective",
+   "top_level_type": "object",
+   "body": {
+    "company": "Pine Wharf",
+    "debt_equity": -0.1
+   }
+  },
+  {
+   "file": "defective/d06-two-rules-broken-at-once.json",
+   "sha256": "1ffdb09e77c0605008681a98dbfc74bad4e029ab76de53793cd3ae6f84faafdb",
+   "manifest": "manifest.json",
+   "kind": "defective",
+   "top_level_type": "object",
+   "body": {
+    "company": "Quill Moor",
+    "revenue_growth": -2,
+    "pe_ratio": -1
+   }
+  },
+  {
+   "file": "defective/d07-growth-is-not-a-number.json",
+   "sha256": "ac16c04965d7c92a0c0784f1481fceb6e457eec218c1323c3a0b72deb7a53a56",
+   "manifest": "manifest.json",
+   "kind": "defective",
+   "top_level_type": "object",
+   "body": {
+    "company": "Rowan Green",
+    "revenue_growth": "abc"
+   }
+  },
+  {
+   "file": "defective/d08-sentiment-is-empty-text.json",
+   "sha256": "d153ef0b2000ece4235cdb2666acc618597cbc9933d65207dc91227a9f3a1904",
+   "manifest": "manifest.json",
+   "kind": "defective",
+   "top_level_type": "object",
+   "body": {
+    "company": "Sedge Field",
+    "sentiment_score": ""
+   }
+  },
+  {
+   "file": "defective/d09-payload-is-a-list.json",
+   "sha256": "fbcd098215e9b438f44797ee2cb978928d36e2faef39256d05dca291857dca0a",
+   "manifest": "manifest.json",
+   "kind": "defective",
+   "top_level_type": "array",
+   "body": [
+    1,
+    2,
+    3
+   ]
+  }
+ ],
+ "rejects": [
+  {
+   "file": "defective/d10-truncated-json.txt",
+   "reason": "not valid JSON (Expecting ',' delimiter)"
+  }
+ ],
+ "file_ledger": {
+  "note": "File names, extensions and the top-level JSON type only. What a request means is judged by step 3 and the set by step 4; this ledger never looks inside.",
+  "files_in_folder": 10,
+  "files_by_extension": {
+   ".json": 9,
+   ".txt": 1
+  },
+  "top_level_types": {
+   "array": 1,
+   "object": 8
+  },
+  "files_not_ingested": [
+   "defective/d10-truncated-json.txt"
+  ]
+ },
+ "follows_step_1": {
+  "found": true,
+  "file": "logs/what-if-simulation-agent-provenance-2026-10-17.json",
+  "readable": true,
+  "node_table_match": true,
+  "chain_match": true,
+  "fixtures_ok": true,
+  "checked_at": "2026-10-17T12:00:00+00:00",
+  "approval_state": "none (sample mode; no live action requested)"
+ }
+}
