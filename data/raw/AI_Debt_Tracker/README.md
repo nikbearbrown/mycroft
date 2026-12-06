@@ -11,8 +11,11 @@ runs on local models only (Ollama on an 8 GB laptop GPU) — no paid APIs.
 
 ## Status
 
-**Week 7 complete — 2026-11-27.** The tracker is frozen as **v1** (`manifests/v1_freeze.json`: 48 files hashed, the model digest, the settings; the git tag is the owner's to make) and ran the whole dev window unattended through the new batch scheduler: **95 of 95 episodes, 0 crashes, 70 minutes**, four companies at a time on one model slot, every decision made fresh. It now computes the §4.2 signals per company-quarter and for the sector, checked against a draft signal contract (`contracts/signals_v1.schema.json`): **94 of 95** company-quarter records and 12 of 12 sector records validate. The one refused record is a real defect: TeraWulf's total debt went below zero because three loan repayments were subtracted past what was owed (P68, open) — so the contract half of the week 7 check is **not met**. v1 accuracy on the 45 L1 episodes: recall **85.8%**, precision 93.8% (Week 6's agent start 90.1%, 95.5%; paired differences not shown either way); total debt within 2% on **32 of 79** (was 26). The opening-ledger reader's fixes (P62–P64) lift its recall on the same 94 reports from 89.7% to 96.8% and its total debt within 2% from 37 to 52 of 76; denominations and deal totals no longer become questions (P65); investigators now search 12 years of older filings and found 5 repaid bonds the opening ledger did not hold. A fresh held-out hand-check agrees on **5 of 5** reports, after P59 was fixed and narrowed. Om Mali delegated Weeks 3 to 7 in advance and has reviewed none of them (`manifests/week3_gate.json` … `week7_gate.json`); transcriptions and labels are Claude's model judgment. Weeks 1–2 gates: `manifests/week1_gate.json`, `manifests/week2_gate.json`.
+**Week 8 complete — 2026-12-04.** The test split was opened for the first time and v1 ran on it **once**, exactly as frozen: **400 of 400 episodes, 0 crashes**, 276 minutes over three sessions (two stopped by the system for low memory and resumed from checkpoints). The complete results table — B0, B1, B2, v1 and ablations A1–A4, with paired bootstrap intervals and the cost table — is in [`docs/test_results.md`](docs/test_results.md). **v1 does not beat the floor on test:** L1 recall **73.8%** against carry-forward (B0) **91.6%** and regex (B1) **95.7%**, paired −17.8 and −21.9 points; precision 91.0% (B0 92.6%). Started from B0's opening ledger (A4), the same run reaches 95.7%: the loss is the opening ledger, and 483 of the 801 bonds it costs are opening bonds read without a due year (P69). On the AI-25 v1 is level with B0 (82.9% vs 89.2%, interval crosses zero); on the 75-company generalisation set it is far behind (71.6% vs 92.2%). The investigators (A1) and the exhibits (A2) change no grade the interval can show; parallelism on one GPU buys 1.11× (A3). The signal contract held for 398 of 400 records; the two refused are wrong opening totals (P70) taken below zero (P68). Om Mali delegated Weeks 3 to 8 in advance, then reviewed them and cleared each gate on 2026-12-05 (`logs/RUN_LOG.md`; `manifests/week3_gate.json` … `week8_gate.json` keep the status of the time); the v1 git tag is not made.
 
+**Week 7 — 2026-11-27.** The tracker is frozen as **v1** (`manifests/v1_freeze.json`: 48 files hashed, the model digest, the settings; the git tag is the owner's to make) and ran the whole dev window unattended through the new batch scheduler: **95 of 95 episodes, 0 crashes, 70 minutes**, four companies at a time on one model slot, every decision made fresh. It now computes the §4.2 signals per company-quarter and for the sector, checked against a draft signal contract (`contracts/signals_v1.schema.json`): **94 of 95** company-quarter records and 12 of 12 sector records validate. The one refused record is a real defect: TeraWulf's total debt went below zero because three loan repayments were subtracted past what was owed (P68, open) — so the contract half of the week 7 check is **not met**. v1 accuracy on the 45 L1 episodes: recall **85.8%**, precision 93.8% (Week 6's agent start 90.1%, 95.5%; paired differences not shown either way); total debt within 2% on **32 of 79** (was 26). The opening-ledger reader's fixes (P62–P64) lift its recall on the same 94 reports from 89.7% to 96.8% and its total debt within 2% from 37 to 52 of 76; denominations and deal totals no longer become questions (P65); investigators now search 12 years of older filings and found 5 repaid bonds the opening ledger did not hold. A fresh held-out hand-check agrees on **5 of 5** reports, after P59 was fixed and narrowed. Om Mali delegated Weeks 3 to 7 in advance, then reviewed them and cleared each gate on 2026-12-05 (`logs/RUN_LOG.md`); transcriptions and labels are Claude's model judgment. Weeks 1–2 gates: `manifests/week1_gate.json`, `manifests/week2_gate.json`.
+
+- [`docs/test_results.md`](docs/test_results.md) — the test split, run once: v1 against B0, B1, B2 and the ablations; where v1 loses recall; cost; the Week 8 check.
 - [`docs/v1_run.md`](docs/v1_run.md) — v1 unattended over the dev window: the Week 7 check, accuracy against Week 6 and B0, the opening reader, investigators, signals, cost.
 - [`docs/agent_start.md`](docs/agent_start.md) — agent start vs oracle start, the merge fixes, investigators, self-catch; the Week 6 check.
 - [`docs/opening_reader.md`](docs/opening_reader.md) — the opening-ledger reader against the 94 reports it read.
@@ -27,7 +30,7 @@ runs on local models only (Ollama on an 8 GB laptop GPU) — no paid APIs.
 - [`docs/handcheck.md`](docs/handcheck.md) — the grader against printed debt tables, with four held-out sets.
 - [`docs/changes_dev.md`](docs/changes_dev.md) — which bond changes were announced in a filing.
 
-- [`DESIGN.md`](DESIGN.md) — data sources, problems and fixes (P1–P68), agents, MCP servers,
+- [`DESIGN.md`](DESIGN.md) — data sources, problems and fixes (P1–P71), agents, MCP servers,
   models, evaluation, ten-week plan.
 - [`docs/feasibility.md`](docs/feasibility.md) — every go/no-go check with its pass line and result,
   including the Week 1 re-runs.
@@ -219,6 +222,22 @@ uv run python scripts/handcheck.py grade                        # graded once
 uv run python scripts/run_week7.py freeze                       # -> manifests/v1_freeze.json (hashes, model digest, settings)
 uv run python scripts/run_week7.py run 4                       # v1, unattended: refuses to start if a frozen file changed; resumes
 uv run python scripts/run_week7.py score                        # -> docs/v1_run.md (with Week 6 and B0, paired)
+```
+
+## Reproducing Week 8
+
+```powershell
+$env:PYTHONPATH = "src;scripts"
+uv run python scripts/run_week8.py check                        # the tree, the grader amendment and the model digest against v1_freeze.json
+uv run python scripts/run_week8.py baselines b0                 # B0 on all 400 test episodes -> $AI_DEBT_DATA/week8/b0/
+uv run python scripts/run_week8.py run v1 3                     # v1, once; refuses on a changed tree; resumes from checkpoints
+uv run python scripts/run_week8.py baselines b1 b2              # B1 (all 400) and B2 (AI-25) over the filings v1's triage kept
+uv run python scripts/run_week8.py run a1 3                     # no investigators (reuses v1's saved model answers)
+uv run python scripts/run_week8.py run a4 3                     # oracle start
+uv run python scripts/run_week8.py run a2 3                     # main documents only, AI-25
+uv run python scripts/run_week8.py run a3seq 1                  # A3 timing: 4 companies, one at a time ...
+uv run python scripts/run_week8.py run a3par 4                  # ... and four at a time
+uv run python scripts/run_week8.py score                        # -> docs/test_results.md
 ```
 
 ## Reproducing the feasibility numbers (Week 0)

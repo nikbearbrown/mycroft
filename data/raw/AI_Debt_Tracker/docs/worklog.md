@@ -4,6 +4,39 @@ Newest first.
 
 ---
 
+## 2026-12-04 — Week 8: the test split, run once
+
+**What ran.** `scripts/run_week8.py` checks the frozen tree before every run (48 files, 0 changed; the grader amendment
+logged; the model digest the same; HEAD `ad075d3`, no tag) and refuses on any change. **v1 ran once on the 400 test
+episodes** (the AI-25's 100 and the generalisation set's 300, quarters to June 2026): **400 of 400, 0 crashes**, 276
+minutes. It took three sessions: the system stopped Ollama and the run twice for low memory (after 34 and 81 episodes).
+Each time Om allowed a restart (and closed other programs for the third); the resume skipped finished episodes and
+continued the rest from their checkpoints, so each episode ran once to completion — one test pass. B0 carries the last
+itemised report forward. B1 and B2, document-level in weeks 4–5, became episode ledgers: B0's opening ledger, then the
+filings v1's triage kept, read by regex or by one `qwen3:4b` call per document, applied naively. A1 (no investigators)
+and A4 (oracle start) reuse v1's saved model answers; A2 (main documents only) re-reads every kept filing without
+exhibits; A3 times 4 companies one at a time and four at a time. B2 and A2 ran on the AI-25 only, and A5 is not run
+because v1 is `qwen3:4b` throughout (§11's buffer rule). A2 lost 40 episodes in one 7-second window when SEC's
+submissions index answered with an empty body (P71); all 40 completed on resume.
+
+**The result.** `docs/test_results.md`. On the 329 L1 episodes **v1's recall is 73.8%** against **B0's 91.6%** and
+**B1's 95.7%** (paired −17.8 and −21.9 points); precision 91.0% (B0 92.6%). v1 is below the floor. Started from B0's
+opening ledger (A4) the same readings reach 95.7%, so the loss is the opening ledger. A code diagnosis puts each
+episode's misses beyond A4 (801 bonds) in one class: **483 are in 81 episodes whose opening bonds were read without a due
+year** (P69). Mastercard's 24 bonds and Gilead's 19 were all found, with coupon and amount, but none with its year;
+the grader pairs on the year, so each is a miss, not an extra, and precision does not move. The rest: no debt table found
+(78), no bonds read (43), a different opening report (38), bonds read with years but missed (159). The AI-25 holds up
+better (v1 82.9% vs B0 89.2%, interval crosses zero) than the generalisation set (71.6% vs 92.2%). Claude's reading: the opening reader
+was tuned on the AI-25's dev reports and does not carry to other companies' tables. B2 reaches 93.3% on the AI-25. The
+investigators (+0.1 points) and the exhibits (+0.4) change nothing the interval can show; parallelism buys 1.11× on one
+GPU. The signal contract held for 398 of 400 records; Goodyear's and Occidental's opening totals were summed from the
+wrong balance-sheet lines (P70) and repayments took them below zero (P68).
+
+**Delegated and reviewed.** Om delegated the week before it began, then reviewed and cleared by Om Mali on 2026-12-05 (`logs/RUN_LOG.md`);
+`manifests/week8_gate.json` keeps the DELEGATED status of the time. P69, P70, P68 are week 9's fixes, made on dev only, with the test split run once more as v2.
+
+---
+
 ## 2026-11-27 — Week 7: v1 frozen and run unattended over the dev window
 
 **Week 6's leftovers.** The opening-ledger reader's misses had three causes, each fixed on dev. A debt table continued on
@@ -45,8 +78,8 @@ filings. Self-catch: 15 of 47 wrong episodes flagged (32%).
 results stand, but the frozen hash no longer matches; the freeze manifest records the amendment. Ollama was run limited
 to one model and one slot and stopped after the run.
 
-**Gate (P4):** Om delegated the week in advance and did not review it; `manifests/week7_gate.json` says so (DELEGATED).
-Weeks 3 to 7 are all awaiting review. Git and the v1 tag are Om's.
+**Gate (P4):** Om delegated the week in advance, then reviewed and cleared by Om Mali on 2026-12-05 (`logs/RUN_LOG.md`), with P68 open;
+`manifests/week7_gate.json` keeps the DELEGATED status of the time. Git and the v1 tag are Om's.
 
 ---
 
@@ -93,8 +126,8 @@ where the report holds about 40, in two quarters), Snowflake and Super Micro (co
 "resume it", and the jobs were restarted one at a time with Ollama limited to one model and one slot. The 73 readings
 saved before the stop were reused. The model server was stopped once the runs finished.
 
-**Gate (P4):** Om delegated the week in advance and did not review it; `manifests/week6_gate.json` says so (DELEGATED).
-Weeks 3 to 6 are all awaiting review. Git is Om's.
+**Gate (P4):** Om delegated the week in advance, then reviewed and cleared by Om Mali on 2026-12-05 (`logs/RUN_LOG.md`);
+`manifests/week6_gate.json` keeps the DELEGATED status of the time. Git is Om's.
 
 ---
 
@@ -137,8 +170,8 @@ existing notes read from a prospectus (P56), launch announcements with no coupon
 install first went to a mistyped directory outside the repo (the shell dropped the backslashes in the path); it was
 reinstalled correctly and the two stray folders are left for Om to delete.
 
-**Gate (P4):** Om delegated the week in advance and did not review it; `manifests/week5_gate.json` says so
-(DELEGATED). Weeks 3, 4 and 5 are all awaiting review. Git is Om's.
+**Gate (P4):** Om delegated the week in advance, then reviewed and cleared by Om Mali on 2026-12-05 (`logs/RUN_LOG.md`);
+`manifests/week5_gate.json` keeps the DELEGATED status of the time. Git is Om's.
 
 ---
 
@@ -175,8 +208,8 @@ with the same coupon and year). **Reader 157 of 167 fields (94%), B1 84% — the
 The reader is not more accurate than asking the model; it is traceable. Of 24 copies the grounding check refused,
 8 were currency signs the model rewrote (€ → $), the rest the word "null" written as text (bookkeeping, fixed).
 
-**Gate (P4):** Om delegated the week in advance and did not review it; `manifests/week4_gate.json` says so
-(DELEGATED), records the failed fresh triage check, and leaves the decision whether it blocks Week 5 to a reviewer.
+**Gate (P4):** Om delegated the week in advance, then reviewed and cleared by Om Mali on 2026-12-05 (`logs/RUN_LOG.md`);
+`manifests/week4_gate.json` keeps the DELEGATED status of the time and records the failed fresh triage check.
 Git is Om's.
 
 ---
@@ -220,8 +253,8 @@ inside "escalates 20%" — now P40, fixed. 8 of the model's 21 keeps quoted text
 so the Week 4 reader must re-ground every fact. Two rule weaknesses seen while labelling (`Item1.01`
 without a space; a prospectus cover with blanks) were deliberately not fixed against the labelled set.
 
-**Gate (P4):** Om delegated the whole week in advance and did not review it; `manifests/week3_gate.json`
-says exactly that (status DELEGATED, not CLEARED). Git is Om's.
+**Gate (P4):** Om delegated the week in advance, then reviewed and cleared by Om Mali on 2026-12-05 (`logs/RUN_LOG.md`);
+`manifests/week3_gate.json` keeps the DELEGATED status of the time. Git is Om's.
 
 ---
 

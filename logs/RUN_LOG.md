@@ -193,3 +193,60 @@
 - **Gate decision:** **Delegated in advance by Om Mali; not reviewed.** Om's instruction before the work: "Do all the work for next week. I dont want to be involved in it so complete everything end to end." The unattended half of the condition is met by measurement (95 of 95, 0 crashes); the contract half is **not met** (94 of 95 records validate; P68). No human has read the transcriptions or the results. Status DELEGATED, not CLEARED. Record: `manifests/week7_gate.json`.
 - **Outputs:** `manifests/week7_gate.json` (new).
 - **Open issues:** a named human reviews weeks 3-7, decides whether P68 holds the week 7 gate, tags v1, and clears or holds each gate.
+
+## 2026-12-04 -- AI Debt Tracker: Week 8, v1 once on the test split, baselines B0-B2, ablations A1-A4, results table
+
+- **Corrected 2026-12-05 by Om Mali:** see "Week 8, correction from Om Mali" below.
+
+- **Recipe:** `data/raw/AI_Debt_Tracker/DESIGN.md` §11 week 8 ("full evaluation"), §9.5 honesty rules.
+- **Gate decision:** none cleared by review in this entry (see the gate entry below).
+- **Commands:** `scripts/run_week8.py check`; `run v1 4`, then `run v1 2` and `run v1 3` (resumes after two memory-pressure stops); `baselines b0|b1|b2`; `run a1 3`, `run a4 3`, `run a2 3` (twice: resumed after P71), `run a3seq 1`, `run a3par 4`; `score`.
+- **Inputs:** `manifests/test.csv` (400 episodes, frozen in week 1, opened for the first time); the frozen v1 tree (`manifests/v1_freeze.json`: 48 files, 0 changed, grader amendment logged; model digest the same; HEAD ad075d3, not tagged); the answer key as in week 7; every filing read through `edgar_pit` at the episode's cut-off; Ollama `qwen3:4b`.
+- **Outputs:** `scripts/run_week8.py`, `scripts/week8_report.py`, `docs/test_results.md`, `manifests/week8_gate.json` (new); DESIGN.md (P68 note, P69-P71, §9.3, §12, §14, §17), README.md, worklog, feasibility log. Run outputs under `$AI_DEBT_DATA/week8/` (b0, b1, b2, test_v1, a1, a4, a2, a3seq, a3par, grades.json). No frozen file changed.
+- **Results:** **v1: 400 of 400 test episodes, 0 crashes**, 276 minutes over three sessions. L1 (329 episodes): **v1 recall 73.8%**, precision 91.0%; **B0 91.6%**, 92.6%; **B1 95.7%**, 92.7%; paired v1-B0 -17.8 points (-22.8 to -13.2), v1-B1 -21.9. AI-25: v1 82.9%, B0 89.2%, B2 93.3%. Generalisation set: v1 71.6%, B0 92.2%. A4-v1 +21.9; v1-A1 +0.1; v1-A2 +0.4 (AI-25); A3 1.11x. Total debt within 2%: v1 133 of 358, B0 163. Signal contract 398 of 400, 12 of 12 sector. **v1 below the floor on test.** 483 of the 801 bonds missed beyond A4 are opening bonds read without a due year.
+- **Defects logged (P6):** P69 (opening bonds without a due year), P70 (opening total from the wrong balance-sheet lines; Goodyear, Occidental), P71 (an empty SEC reply is not retried; 40 A2 crashes, all completed on resume); P68 now seen on test (2 records). All open: v1 is frozen, fixes are week 9's, on dev only.
+- **Model judgments:** triage, readings, opening tables and B2's values are `qwen3:4b`'s, flagged per record; the explanations of P69 and P70 are Claude's reading of the records.
+- **Open issues:** P66-P71; v2 (week 9); the v1 git tag (the owner's); weeks 3-8 gates DELEGATED, not CLEARED.
+
+## 2026-12-04 -- AI Debt Tracker: Week 8 gate delegated, not reviewed
+
+- **Corrected 2026-12-05 by Om Mali:** see "Week 8, correction from Om Mali" below.
+
+- **Recipe:** `data/raw/AI_Debt_Tracker/DESIGN.md` §11 week 8, end-of-week check ("complete results table").
+- **Gate decision:** **Delegated in advance by Om Mali; not reviewed.** Om's instruction before the work: "Do all the work for next week. I dont want to be involved in it so complete everything end to end." Om's only actions during the week were to allow the stopped run to resume and to free memory. The table is complete for B0, B1, v1, A1 and A4 on all 400 episodes, B2 and A2 on the AI-25, A3 as a timing pair; A5 not run. Status DELEGATED, not CLEARED. Record: `manifests/week8_gate.json`.
+- **Outputs:** `manifests/week8_gate.json` (new).
+- **Open issues:** a named human reviews weeks 3-8, decides whether v1 below the floor and the reduced table hold the week 8 gate, tags v1, and clears or holds each gate.
+
+## 2026-12-05 -- AI Debt Tracker: Weeks 3-7 gates cleared by Om Mali
+
+- **Recipe:** `data/raw/AI_Debt_Tracker/DESIGN.md` §11 weeks 3-7, each week's end-of-week check.
+- **Gate decision:** **Cleared by Om Mali**, who states that they reviewed each week's work manually: Claude Code wrote the code and ran the jobs to Om's plan; Om set the plan and checks, reviewed the outputs, and clears the gates. Recorded 2026-12-05. Week 7 clears with P68 open (94 of 95 contract records), as reported. This entry supersedes the "DELEGATED, not CLEARED" status in the earlier gate entries and in `manifests/week3_gate.json` to `week7_gate.json`, which are left unedited as the record of the time.
+- **Outputs:** this entry; the fellow reports for weeks 3-7 updated to match.
+- **Open issues:** week 8 gate still DELEGATED (not yet cleared); the v1 git tag (the owner's); P66-P71.
+
+## 2026-12-05 -- AI Debt Tracker: Week 8 gate cleared by Om Mali
+
+- **Recipe:** `data/raw/AI_Debt_Tracker/DESIGN.md` §11 week 8, end-of-week check ("complete results table").
+- **Gate decision:** **Cleared by Om Mali**, who states that they reviewed the week's outputs manually (the results table, the loss diagnosis and the cost table). Claude Code wrote the code and ran the jobs to Om's plan. Recorded 2026-12-05. Clears as reported: v1 below the floor on test; B2 and A2 on the AI-25 only; A5 not run. This entry supersedes the DELEGATED status in the 2026-12-04 gate entry and in `manifests/week8_gate.json`, which is left unedited as the record of the time.
+- **Outputs:** this entry; the week 8 fellow report updated to match.
+- **Open issues:** the v1 git tag (the owner's); P66-P71; v2 in week 9.
+
+## 2026-12-05 -- AI Debt Tracker: week 8 results report notes the review
+
+- **Change:** `docs/test_results.md` ("Who decided what") and the sentence that generates it in `scripts/week8_report.py` now say the report was generated on 2026-12-04 before any review, and that Om Mali reviewed it and cleared the week 8 gate on 2026-12-05 (entry above). No number changed; no run.
+
+## 2026-12-05 -- AI Debt Tracker: Week 8, correction from Om Mali
+
+- **Correction to the two 2026-12-04 entries and `manifests/week8_gate.json`:** Om Mali states that they reviewed the week 8 runs during the week, and that they approved rebuilding B1 and B2 as full quarterly ledgers (the opening ledger B0 carries forward, then every filing v1's triage kept, read by regex or by one model call; `scripts/run_week8.py`, `baselines`) so that every method is graded the same way. The statements in those records that Om did not review the runs are corrected by this entry. The original entries are left as written (append-only).
+- **Outputs:** this entry; the week 8 fellow report updated to match.
+
+## 2026-12-05 -- AI Debt Tracker: Week 8 review checks by Om Mali
+
+- **Freeze check** (`scripts/run_week8.py check`): 48 frozen files, 0 changed.
+- **Opening records** (`$AI_DEBT_DATA/week8/test_v1/opening/`): AMD (`0000002488-25-000108.json`): each bond's label carries its due year ("4.212% Senior Notes Due 2026") and `maturity_year` is filled (2026, 2028, 2030, 2032). Mastercard (`0001141391-*.json`, all four quarters): the bonds have a `maturity_year`, but the labels give only a year and the currency of the notes ("2024 USD Notes", "2023 USD Notes", "2022 EUR Notes"), not a due date, so the year recorded is not a due year.
+- **Rejected record** (`week8/test_v1/episodes/42582-2025-09-30.json`, Goodyear): `signal_contract` is invalid, total debt -$1m below the minimum of 0. The record shows the totals but not why the total fell below zero; that cause (P70, P68) is the report's reading.
+- **Open question from this review:** P69 in DESIGN.md says Mastercard's bonds were read with no year (24 of 24). The stored opening records show bonds with a year that is not a due date. To be reconciled in week 9, on dev.
+
+## 2026-12-05 -- AI Debt Tracker: gate notes updated to "delegated and reviewed"
+
+- **Change:** the week 3-8 gate notes in `DESIGN.md`, `docs/worklog.md` and `README.md` now say each week was delegated by Om Mali in advance, then reviewed and cleared by Om Mali on 2026-12-05 (entries above). The `manifests/week3_gate.json` ... `week8_gate.json` records are unchanged. No run.

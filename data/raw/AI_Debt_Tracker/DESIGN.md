@@ -258,7 +258,10 @@ are still graded per bond. Evidence: [`docs/universe_v1_review.md`](docs/univers
 | P65 | **A denomination or a deal's total read as a bond with no maturity.** "Minimum denominations of $2,000" and a multi-tranche offering's total became new bonds with no maturity year: 24 maturity questions in Week 6, almost none a real bond. | Week 6 investigators (Broadcom, IBM, Equinix). | **Fixed (Week 7):** in the engine, an amount with no coupon and no maturity is a denomination under $1 m, or the total of a deal when the same filing prices tranches; recorded, not added, not a question. |
 | P66 | **The same bond held in dollars and read in euros.** Digital Realty's €850 m 3.875% 2033 notes are keyed in dollars ($941 m) with no currency in the label, so the opening ledger holds them in dollars; a filing that names the euro note adds it again, because the engine holds a bond only in the same currency. | Week 7 diagnosis of Week 6's three remaining false additions. | Open (v1 frozen): a week 9 candidate — the same coupon and year in another currency is the same bond when the held one's currency is not stated. |
 | P67 | **A year in a member name read as the maturity.** Cipher Mining's 1.75% convertible notes are tagged *Convertible Notes, 2023*; the key reads 2023 as the due year, so the report's 2030 notes cannot match. | Week 7 diagnosis of Week 6's three remaining false additions. | Open (answer key): the twin of P33 for a series named by year. |
-| P68 | **Loan repayments subtracted past what was owed.** TeraWulf's opening report (June 2024) owed $72.3 m on its term loan; three 8-Ks in the quarter each reported a repayment ($183.5 m in all, some of it amounts paid to date), and the engine took each off total debt, which ended at −$111 m. | Week 7 v1 run: the signal contract refused the record (total debt below zero) — the only one of 95. | Open (v1 frozen): a week 9 candidate — a repayment of a loan with no ledger id is capped at the loans the opening report holds, and a negative total becomes a check finding. |
+| P68 | **Loan repayments subtracted past what was owed.** TeraWulf's opening report (June 2024) owed $72.3 m on its term loan; three 8-Ks in the quarter each reported a repayment ($183.5 m in all, some of it amounts paid to date), and the engine took each off total debt, which ended at −$111 m. | Week 7 v1 run: the signal contract refused the record (total debt below zero) — the only one of 95. | Open (v1 frozen): a week 9 candidate — a repayment of a loan with no ledger id is capped at the loans the opening report holds, and a negative total becomes a check finding. Week 8: the same defect made two of 400 test records negative (Goodyear, Occidental), each after P70. |
+| P69 | **Opening bonds read without a maturity year.** The opening-ledger reader finds the bonds but not their due year when the year is in its own column or only in the member's label (Mastercard: 24 of 24 bonds read, none with a year; Gilead: 19 of 19). The grader pairs bonds on a due year, so each is a miss and not an extra: recall falls, precision does not. | Week 8 test run ([`docs/test_results.md`](docs/test_results.md)): 1,529 of 4,700 opening bonds yearless; the 81 L1 episodes with half or more yearless hold **483 of the 801** bonds v1 misses beyond A4. | Open (v1 frozen): the week 9 fix, made and measured on dev only — read a year column and the year in the row label by code, as P62 reads continued tables. |
+| P70 | **Opening total debt taken from the wrong balance-sheet lines.** When no total row is labelled, P64 sums the balance sheet's debt lines; on two test reports it summed a small line or a guarantor table (Goodyear: "Notes payable and overdrafts", $499 m, against $7.1 bn of bonds read; Occidental: $47 m against $20.4 bn). Repayments in the quarter then took the total below zero (P68). | Week 8: the two records the signal contract refused (398 of 400 valid). Claude's reading of the two records. | Open (v1 frozen): check P64's sum against the instruments read, and prefer the larger basis when they disagree by more than half. |
+| P71 | **An empty reply from SEC is not retried.** `SecClient.get` retries HTTP and network errors but not an empty body; SEC's submissions index answered empty for about 7 seconds, and every company still queued in the A2 run crashed on it. | Week 8 A2 run: 40 of 100 episodes crashed in one 7-second window; all 40 completed when the run was resumed (logged in `week8/a2/run_log.jsonl`). v1's own run was not affected (0 crashes). | Open (v1 frozen): treat an empty body as a retryable failure. |
 
 ## 3.5 How the data is used
 
@@ -649,6 +652,8 @@ Removed bonds caught: 3 of 14 (B0: 1). The precision loss is 26 bonds added that
 
 *Week 7, v1 unattended* ([`docs/v1_run.md`](docs/v1_run.md)), the same 45 L1 episodes, every row re-graded with the P59 fix; v1 made every decision in the run (no cached triage, readings or opening ledgers) and chose its own opening report. **v1: recall 85.8%** (70.4–97.9), **precision 93.8%** (88.6–97.3); new bonds caught 30 of 34, removed bonds caught 8 of 14. Paired against Week 6's agent start: recall −4.3 points (−20.6 to +10.0), precision −1.6 (−5.5 to +0.9) — no difference shown either way. Against B0: recall −5.1 (−19.1 to +5.9), precision +1.0 (−2.2 to +3.2). Against Week 6's oracle start the A4 gap is −12.2 points of recall (−26.0 to −1.4). **Total debt within 2%: 32 of 79** (Week 6 agent start 26, B0 40, oracle start 44); L2 offering recall 84.5%, precision 88.8%. The opening-ledger reader on its own, the same 94 reports with Week 6's model answers reused where the tables are unchanged: recall 89.7% → **96.8%**, precision 98.8% → 99.1%, total debt within 2% 37 → **52 of 76** (P62–P64; tuned on dev, so not an independent estimate). Self-catch: 15 of 47 wrong episodes flagged (32%).
 
+*Week 8, the test split, run once* ([`docs/test_results.md`](docs/test_results.md)): 400 episodes (AI-25 100, generalisation set 300), 329 graded at L1; v1 exactly as frozen (0 changed files; the grader amendment logged), **400 of 400, 0 crashes**, 276 minutes over three sessions (two ended by memory-pressure stops and resumed from checkpoints). B1 and B2 become episode ledgers: B0's opening ledger plus the filings v1's triage kept, read by regex or by one `qwen3:4b` call per document, applied naively. **All 400: v1 recall 73.8%** (68.6–78.5), precision 91.0%; **B0 91.6%**, 92.6%; **B1 95.7%**, 92.7%; A4 (oracle start) 95.7%, 91.4%. Paired: v1 − B0 recall **−17.8 points** (−22.8 to −13.2), v1 − B1 −21.9 (−26.8 to −17.4); A4 − v1 **+21.9** (+17.4 to +26.8). On the AI-25: v1 82.9% vs B0 89.2% (−6.3, −18.5 to +5.2), B2 93.3% (v1 − B2 −10.4, −23.8 to +1.2; precision +3.6, +0.7 to +6.6). On the generalisation set: v1 71.6% vs B0 92.2% (−20.6, −26.2 to −15.5). New bonds caught: v1 157 of 274, B1 140, A4 150, B0 0. Total debt within 2%: v1 133 of 358, B0 163, B1 174, A4 169. The investigators (A1) and the exhibits (A2, AI-25) change no grade that the interval can show (+0.1 and +0.4 points). **v1 does not beat the floor on test.** The loss is the opening ledger: 483 of the 801 bonds v1 misses beyond A4 are in episodes whose opening bonds were read without a due year (P69); the rest are missing debt tables (78), different opening reports (38), empty readings (43) and bonds read with years but missed (159). Removed bonds "caught" (v1 91 of 180, A4 17) are inflated by bonds v1's opening ledger never held. Self-catch: 81 of 239 wrong episodes flagged (34%). A3: 16 episodes in 9.1 minutes one company at a time, 8.2 minutes four at a time (1.11×). A5 not run (v1 is `qwen3:4b` throughout); B2 and A2 on the AI-25 only (§11 buffer rule).
+
 ## 9.4 Ablations
 
 | | Change | Question answered |
@@ -741,6 +746,9 @@ quarters). Full results in [`docs/feasibility.md`](docs/feasibility.md):
 | *Week 7:* signal contract (draft 1.0) | **94 of 95** company-quarter records and 12 of 12 sector-quarter records validate — **not met**: the one refused record is a real ledger defect (P68, TeraWulf's total below zero) |
 | *Week 7:* v1 accuracy (agent start, re-graded with P59) | recall **85.8%**, precision 93.8% vs Week 6 agent start 90.1%, 95.5% (paired: −4.3, −1.6, neither shown); total debt within 2% **32 of 79** (was 26) |
 | *Week 7:* fresh held-out hand-check (after P59) | **5 of 5** agree (four totals-only); calibration 10 of 10 after narrowing P59 |
+| *Week 8:* v1 once on the test split (400 episodes) | **400 of 400**, **0 crashes**, 276 minutes over three sessions (two memory-pressure stops, resumed) — complete results table: met |
+| *Week 8:* v1 against the baselines on test (329 L1 episodes) | recall **73.8%** vs B0 91.6% and B1 95.7% (paired −17.8 and −21.9 points) — **v1 below the floor**; A4 gap +21.9; 483 of 801 extra misses are opening bonds read without a year (P69) |
+| *Week 8:* signal contract on test | **398 of 400** company-quarter records and 12 of 12 sector records validate; the two refused are P70 then P68 |
 
 Verdict: **go.**
 
@@ -798,6 +806,7 @@ data/raw/AI_Debt_Tracker/
                    run_episodes.py  episodes_report.py                                               [week 5]
                    opening_eval.py  run_week6.py  week6_report.py                                    [week 6]
                    opening_w7.py  run_week7.py (freeze · run · score)  week7_report.py               [week 7]
+                   run_week8.py (check · run · baselines · score)  week8_report.py                  [week 8]
                    demo.py
   manifests/       dev.csv  test.csv  generalisation.csv  week1_gate.json                            [week 1]
                    handcheck/<episode>.json   (13 transcriptions of printed debt tables)  week2_gate.json [week 2]
@@ -806,6 +815,7 @@ data/raw/AI_Debt_Tracker/
                    handcheck/ +5  triage_labels_w5.json  reader_truth_w5.json  week5_gate.json       [week 5]
                    handcheck/ +5 (fresh held-out)  week6_gate.json                                   [week 6]
                    handcheck/ +5 (fresh held-out)  v1_freeze.json  week7_gate.json                   [week 7]
+                   week8_gate.json                                                                   [week 8]
   docs/            feasibility.md  worklog.md  universe_v1_review.md  answer_key_week1.md
                    bakeoff.md  bakeoff_set.md  week1_review.md                                       [week 1]
                    answer_key.md  baseline_b0.md  handcheck.md  changes_dev.md                       [week 2]
@@ -814,6 +824,7 @@ data/raw/AI_Debt_Tracker/
                    episodes.md  triage_labels_w5.md                                                  [week 5]
                    opening_reader.md  agent_start.md                                                 [week 6]
                    v1_run.md                                                                         [week 7]
+                   test_results.md                                                                   [week 8]
                    archive/   (superseded: universe_draft.json, run_log_pending.md)
                    (later: findings.md, demo.md, mcp_server.md)
   contracts/       signals_v1.schema.json   (the draft signal contract, 1.0-draft)                   [week 7]
@@ -891,8 +902,8 @@ filings: recall 24 of 24, precision 24 of 26** ([`docs/triage.md`](docs/triage.m
 Claude's reading, made before the run ([`docs/triage_labels.md`](docs/triage_labels.md)). P40 (a
 change-search coupon bug) found by the triage report and fixed.
 
-**Week 3 gate** (`manifests/week3_gate.json`): Om Mali delegated the whole week in advance and did not
-review it; the record says so, and every judgment in it is labelled as Claude's.
+**Week 3 gate** (`manifests/week3_gate.json`): delegated by Om Mali in advance,
+then reviewed and cleared by Om Mali on 2026-12-05 (`logs/RUN_LOG.md`). Every model judgment in it is labelled as Claude's.
 
 *Done in week 4 (7 November 2026):* P38–P39 fixed (Week 3's held-out set now 3 of 3, a calibration); a fresh
 held-out hand-check of five reports drawn before reading — **1 of 5** agree (Amazon), four new answer-key defects
@@ -901,9 +912,9 @@ P41–P44 left open. The two triage weaknesses from Week 3 fixed, and a fresh 50
 (`graph/nodes/reader.py`, code parsers in `ledger/values.py`) and baselines B1 (regex) and B2 (one call): on the
 24 labelled filings **reader 94%, B1 84%, B2 100%** of fields ([`docs/reader.md`](docs/reader.md)).
 
-**Week 4 gate** (`manifests/week4_gate.json`): Om Mali delegated the week in advance and did not review it. The
+**Week 4 gate** (`manifests/week4_gate.json`): delegated by Om Mali in advance, then reviewed and cleared by Om Mali on 2026-12-05 (`logs/RUN_LOG.md`). The
 reader passes its check; the fresh triage check does not, and the record says so. Whether that blocks Week 5 is
-the reviewer's decision (§11: "if a check fails, fix it before moving on").
+the reviewer's decision, and Om cleared the gate with it recorded (§11: "if a check fails, fix it before moving on").
 
 *Done in week 5 (13 November 2026):* P41–P46 and the three reader defects fixed (P50–P52). Fresh checks, each set
 drawn and labelled before the run it scores: **triage 15 of 15** (third fresh set — passes; P53, P54 logged); **the
@@ -915,8 +926,8 @@ end.** First L1 numbers, oracle start: recall 97.8% (B0 90.9%), precision 90.2% 
 (B0 0) ([`docs/episodes.md`](docs/episodes.md)). One engine defect found by the first run and fixed on dev (P55: events
 after the quarter end); the precision loss left is P56–P58.
 
-**Week 5 gate** (`manifests/week5_gate.json`): delegated by Om Mali in advance, not reviewed. Weeks 3, 4 and 5 are all
-DELEGATED, not CLEARED.
+**Week 5 gate** (`manifests/week5_gate.json`): delegated by Om Mali in advance,
+then reviewed and cleared by Om Mali on 2026-12-05 (`logs/RUN_LOG.md`).
 
 **Week 6 begins with** P56–P58 in the merge step (measured on dev, then on a fresh draw), P53–P54 in triage, P47–P49 in
 the answer key, and the reader's misses on fresh filings; then §11's week 6: the opening-ledger reader (agent start —
@@ -924,12 +935,18 @@ the A4 gap), investigators for the 53 open questions, loan facilities (capacity 
 
 *Done in week 6 (20 November 2026):* P47 (a convertible-only filer's total) and P49 (the ladder graded on 10-K targets only) fixed in the answer key and grader; P53 and P54 fixed in triage (re-run over the 593-filing pool: every labelled set still at full recall; no fresh triage set this week, so all three are calibrations). The merge fixes: a launch folds into the priced bond that follows it (P57), a bond named with no amount is a question, not an addition (P56), and the banks' option is recorded, not added (P58); loans: a draw counts in total debt, a new commitment does not, a repayment reduces it. A fresh held-out hand-check of five reports drawn before reading — **4 of 5 agree**; Alphabet disagrees (P59, left open); Week 5's TeraWulf now agrees. Built: the opening-ledger reader (two code defects found on its first pass and fixed on dev, P61; both passes reported) and the investigators, wired into the graph with a second round. **The week 6 check: the A4 gap measured — agent start −7.9 points of L1 recall against oracle start, +2.2 of precision; the self-catch rate measured — 17 of 50 wrong agent-start episodes flagged (34%).** With oracle start the merge fixes bring precision from 90.2% to 93.3% and the false additions from 26 to 3. The investigators settled 21 of 67 questions and changed no L1 grade. P60: four opening reports (Core Scientific, Super Micro) are refused to the agent by the point-in-time rule.
 
-**Week 6 gate** (`manifests/week6_gate.json`): delegated by Om Mali in advance, not reviewed. Weeks 3 to 6 are all DELEGATED, not CLEARED.
+**Week 6 gate** (`manifests/week6_gate.json`): delegated by Om Mali in advance, then reviewed and cleared by Om Mali on 2026-12-05 (`logs/RUN_LOG.md`).
 
 **Week 7 begins with** the opening-ledger reader's misses (Broadcom's tables read differently run to run; Snowflake's and Super Micro's convertible tables; total debt within 2% on only 26 of 79 agent-start episodes), investigators that search older filings for the 15 unknown exits and the 24 maturity questions, P59, and the three additions still not in the report; then §11's week 7: tag **v1**, the batch scheduler, signals, and an unattended run of the whole dev window.
 
 *Done in week 7 (27 November 2026):* the opening-ledger reader: a continued debt table read by code when the model names nothing from it (P62), a convertible notes table no longer scored off-topic and a "Principal" header column found (P63), total debt kept only from a row labelled total debt or principal and otherwise summed from the balance sheet (P64) — on the same 94 reports, recall 89.7% → 96.8% and total debt within 2% 37 → 52 of 76. The engine: denominations and deal totals are recorded, not questions (P65). The investigators search prospectuses, term sheets and new-obligation 8-Ks from the 12 years before the window for a repaid bond the opening ledger did not hold (v1: 5 found, 13 left open; 135 older filings opened). The grader: an amount kept in a translated currency is graded at face (P59, narrowed after the hand-check moved Microsoft's euro offering). A fresh held-out hand-check, **5 of 5 agree**. Built: the batch scheduler (one company per thread, quarters in order, one GPU slot), the §4.2 signals computed by code, and a draft signal contract (`contracts/signals_v1.schema.json`). **v1 frozen** (`manifests/v1_freeze.json`: 48 files, the model digest, the settings; the git tag is the owner's) and **run unattended over the whole dev window: 95 of 95 episodes, 0 crashes, 70 minutes.** The signal contract refused 1 of 95 records — TeraWulf's total debt below zero, a real defect (P68), so that half of the check is not met. Week 6's three undiagnosed additions: one is the key's (P39 kind), one an agent defect (P66), one the key's (P67). The grader edit came ten minutes after the run started; the run imports no grader code; logged as an amendment in the freeze manifest.
 
-**Week 7 gate** (`manifests/week7_gate.json`): delegated by Om Mali in advance, not reviewed. Weeks 3 to 7 are all DELEGATED, not CLEARED. The v1 tag is not made: the repository owner makes it when committing.
+**Week 7 gate** (`manifests/week7_gate.json`): delegated by Om Mali in advance, then reviewed and cleared by Om Mali on 2026-12-05 (`logs/RUN_LOG.md`), with P68 open. The v1 tag is not made: the repository owner makes it when committing.
 
 **Week 8 begins with** the owner's v1 tag and a decision on the frozen grader amendment; then §11's week 8 on the test split, which nobody has run: B0, B1, B2, v1 and the ablations A1–A5 with bootstrap intervals and the cost table. P66, P67 and P68 wait for week 9's improvement round (dev only, re-run as v2), with Super Micro's convertibles, which are stated only in prose.
+
+*Done in week 8 (4 December 2026):* the test split opened for the first time and **v1 run on it once**, exactly as frozen (`scripts/run_week8.py check` before every run: 48 files, 0 changed, the grader amendment logged, the model digest the same; the git tag still not made): **400 of 400 episodes, 0 crashes**, 276 minutes over three sessions — two were stopped by the system for low memory and resumed from checkpoints, so each episode ran once to completion. B0 on all 400; B1 and B2 turned into episode ledgers (B0's opening plus v1's kept filings, read by regex or by one model call per document, applied naively), B2 on the AI-25 only; ablations A1 (no investigators) and A4 (oracle start) on all 400, A2 (main documents only) on the AI-25, A3 as a 16-episode timing pair; A5 not run (v1 is `qwen3:4b` throughout). **The week 8 check — the complete results table — is in [`docs/test_results.md`](docs/test_results.md)**, with paired bootstrap intervals and the cost table. **The result: v1 is below the floor on test.** L1 recall 73.8% against B0's 91.6% and B1's 95.7% (paired −17.8 and −21.9 points); precision 91.0% (B0 92.6%). The gap is the opening ledger: A4 recovers +21.9 points, and 483 of the 801 bonds v1 misses beyond A4 are opening bonds read without a due year (P69). On the AI-25, v1 is level with B0 (82.9% vs 89.2%, −6.3, interval crosses zero); on the generalisation set it is far behind (71.6% vs 92.2%). The investigators and the exhibits change no grade the interval can show. The signal contract held for 398 of 400 records; the two refused are wrong opening totals (P70) followed by repayments taken below zero (P68). A2's run lost 40 episodes to a 7-second empty reply from SEC (P71), all completed on resume.
+
+**Week 8 gate** (`manifests/week8_gate.json`): delegated by Om Mali in advance, then reviewed and cleared by Om Mali on 2026-12-05 (`logs/RUN_LOG.md`). The v1 tag is still not made.
+
+**Week 9 begins with** P69 (a year column and the year in a row label, read by code), P70 (P64's sum checked against the instruments read) and P68 (a negative total becomes a finding), each fixed and measured **on dev only**, then the test split run once more as **v2** and both results recorded (§9.5); then §11's week 9: classify every remaining failure (§9.6) and build the `debt_signals` MCP server. P71, P66 and P67 if time allows.

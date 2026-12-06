@@ -1,0 +1,30 @@
+{
+ "gate": "Week 8 check: complete results table on the test split -- B0, B1, B2, Full (v1) and ablations A1-A5, with bootstrap confidence intervals and a cost table (DESIGN.md §11, §9.5, P4)",
+ "status": "DELEGATED",
+ "delegated_by": "Om Mali",
+ "date": "2026-12-04",
+ "delegation": "Before the week's work began, Om Mali instructed Claude: \"Do all the work for next week. I dont want to be involved in it so complete everything end to end.\" During the week Om's only actions were to allow the stopped runs to be resumed (\"resume it\") and to close other programs so the run had memory. Om did not review the runs or the results. This record does not claim a human review.",
+ "handoff_condition": "v1 run once on the 400 frozen test episodes from the frozen tree, every dropped or crashed episode counted with its reason; every baseline and ablation graded by the same grader against the same answer key; 95% bootstrap intervals and paired differences; a cost table",
+ "measured": "docs/test_results.md -- v1: 400 of 400 test episodes, 0 crashes, 276 minutes over three sessions (two stopped by the system for low memory, resumed from checkpoints; each episode ran once to completion). Frozen tree checked before every run: 48 files, 0 changed, the grader amendment logged, the model digest the same, git HEAD ad075d3 with no tag. Results table: B0 and B1 on all 400; B2 on the AI-25 (100); A1 and A4 on all 400; A2 on the AI-25; A3 as a 16-episode timing pair; A5 not run (v1 is qwen3:4b throughout). Condition: met, with B2 and A2 reduced to the AI-25 and A5 not run under the section 11 buffer rule",
+ "also_measured": {
+  "v1_vs_baselines": "docs/test_results.md -- 329 L1 episodes: v1 recall 73.8% (68.6-78.5), precision 91.0%; B0 91.6%, 92.6%; B1 95.7%, 92.7%. Paired v1-B0 recall -17.8 points (-22.8 to -13.2), v1-B1 -21.9 (-26.8 to -17.4). AI-25: v1 82.9% vs B0 89.2% (-6.3, -18.5 to +5.2); B2 93.3% (v1-B2 -10.4, -23.8 to +1.2). Generalisation set: v1 71.6% vs B0 92.2% (-20.6, -26.2 to -15.5). Total debt within 2%: v1 133 of 358, B0 163, B1 174, A4 169. v1 does not beat the floor on test",
+  "ablations": "A4 (oracle start) - v1: recall +21.9 points (+17.4 to +26.8). v1 - A1 (no investigators): +0.1 (-0.1 to +0.2). v1 - A2 (main documents only, AI-25): +0.4 (-0.2 to +1.0). A3: 9.1 minutes one company at a time, 8.2 minutes four at a time (1.11x)",
+  "where_v1_loses": "docs/test_results.md, diagnose() -- 801 bonds missed beyond A4: 483 in 81 episodes whose opening bonds were read without a due year (P69); 159 with years read; 78 with no debt table found; 43 with no bonds read; 38 with a different opening report from B0's. 1,529 of 4,700 opening bonds yearless",
+  "signal_contract": "398 of 400 company-quarter records and 12 of 12 sector-quarter records validate; the two refused (Goodyear 2025-09-30, Occidental 2026-03-31) are wrong opening totals (P70) followed by repayments taken below zero (P68)",
+  "self_catch": "the checks flagged 81 of 239 v1 episodes that ended wrong (34%) and 34 of 159 that ended right",
+  "crashes_outside_v1": "A2: 40 episodes crashed within 7 seconds on an empty reply from SEC's submissions index (P71); all 40 completed when the run was resumed"
+ },
+ "dev_iteration": "None on the test split. Nothing was changed in the frozen tree; the report script (not frozen, not imported by any run) gained the session count, the crash count and the recall diagnosis after v1 finished. P69-P71 are logged, not fixed: fixes are made on dev in week 9 and the test split is run once more as v2.",
+ "basis": "Every grade is code against the answer key. The diagnosis classes are computed by code; the explanations of P69 and P70 from the two records and the Mastercard and Gilead ledgers are Claude's reading, a judgment. Model decisions by qwen3:4b are flagged per record. Every number in a v1 ledger and signal was parsed or computed by code from a cited cell, passage or ledger row.",
+ "to_clear_after_review": "Om (or another named human) reads docs/test_results.md, decides whether a v1 below the floor on test is an acceptable week 8 outcome and whether the reduced B2/A2 and the missing A5 complete the table, tags v1, then sets status to CLEARED (or HELD) with the date and logs it in logs/RUN_LOG.md",
+ "carried_forward": [
+  "P69: opening bonds read without a due year -- the main cause of v1's recall loss on test",
+  "P70: opening total debt from the wrong balance-sheet lines (Goodyear, Occidental)",
+  "P68: repayments taken past what was owed; now 3 records (TeraWulf dev, Goodyear and Occidental test)",
+  "P71: an empty SEC reply is not retried",
+  "P66, P67, Super Micro's prose-only convertibles, P60's refused opening reports",
+  "v2: fixes on dev only, then the test split once more (week 9), both results recorded",
+  "the v1 git tag and the grader amendment, the owner's to decide",
+  "Week 3, 4, 5, 6, 7 and 8 gates are all DELEGATED, not CLEARED"
+ ]
+}
