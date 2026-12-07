@@ -1,0 +1,164 @@
+{
+  "packet": "review_packet_isa-20261206T070023Z.md",
+  "packet_sha256": "a9b1a1cdc88e595dd528a1e7a1d01f3e28ae800890aa3573f578abe768618afc",
+  "run_id": "isa-20261206T070023Z",
+  "links_in_packet": 18080,
+  "seed": 12227732368492747101,
+  "seed_rule": "int(packet_sha256[:16], 16); random.Random(seed).sample(sorted unique links, k)",
+  "sample_size": 25,
+  "requests": 25,
+  "resolved": 25,
+  "results": [
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/1412665/000141266525000039/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/1837014/000119312526259728/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/876167/000087616725000128/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/1071236/000121465924009505/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/2058758/000143774926008260/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/714562/000141588923016045/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/919864/000143774923012129/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/2012706/000120046125000007/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/721994/000112760223014788/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/1418121/000095017025068043/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/1047862/000106299323010220/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/2096997/000119312526164407/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/101984/000010198425000153/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/717806/000119312525305351/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/14846/000121465923005044/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/109177/000095014223002320/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/1163389/000190359625000100/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/750574/000095017025058771/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/1493225/000149322524000106/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/1060391/000106039124000224/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/1210708/000154831226000031/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/1275101/000143774925036525/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/1748790/000141588925004860/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/844059/000171913925000004/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    },
+    {
+      "url": "https://www.sec.gov/Archives/edgar/data/1841968/000095017024038257/",
+      "status": 200,
+      "resolves": true,
+      "reason": "HTTP 200, accession named"
+    }
+  ],
+  "checked_at": "2026-12-07T01:26:43Z"
+}

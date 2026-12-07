@@ -5,6 +5,35 @@ Newest entries at top.
 
 ---
 
+## 2026-12-06 — Gate G5 (agent + review packet): cleared by Gomathy S.
+
+"G5 cleared by Gomathy S.: --no-llm run isa-20261206T070023Z completed to the attestation gate; every cluster has ≥ 2 filing links; 25 of 25 sampled links resolve on sec.gov."
+
+- Evidence: run `isa-20261206T070023Z` (gate 10 of 10 PASS; 518 STRONG, 3,823 WATCH; 18,080 filing links,
+  every cluster ≥ 2; packet `a9b1a1cd…618afc`) and the link check below
+  (`data/raw/link_check/results_isa-20261206T070023Z.json`, request log 25 lines, all HTTP 200).
+- Recipe `last_gate` G4 → G5 and status.md updated on the owner's explicit instruction, without a separate
+  plan-mode step. Status stays DRAFT. Next: G6 attestation for this run.
+
+---
+
+## 2026-12-06 — G5 link check: 25 of 25 filing links resolve on sec.gov
+
+**Requested by:** Gomathy S.
+**Recipe:** insider-signal-agent v0.1.0 (DRAFT)
+
+**Run:** `python link_check.py reports/review_packet_isa-20261206T070023Z.md` with `SEC_USER_AGENT` set to the
+owner's name and contact email (value not recorded), rate 1 request/s → exit 0.
+- Packet SHA-256 `a9b1a1cdc88e595dd528a1e7a1d01f3e28ae800890aa3573f578abe768618afc`; 18,080 unique filing links;
+  seed `12227732368492747101` (first 16 hex digits of the packet hash); sample of 25.
+- **25 requests, all HTTP 200; 25 of 25 resolve** (each page names the filing's accession number). 0 × 404,
+  0 × 403/429. Requests 2026-12-07 01:26:18.720 – 01:26:42.803 UTC, minimum gap 1.0 s.
+- Request log `data/raw/link_check/request_log.jsonl` (25 lines); results
+  `data/raw/link_check/results_isa-20261206T070023Z.json`. Neither contains the User-Agent value (checked).
+- G5 not cleared here: clearing it is the owner's logged decision.
+
+---
+
 ## 2026-12-05 — AGENT decisions by Gomathy S.; recipe updated; AGENT re-run once (`isa-20261206T070023Z`)
 
 **Decided by:** Gomathy S. (2026-12-05)
