@@ -22,3 +22,8 @@ data/verified/enriched_buys.csv
 data/raw/enrich/stage-*/
 # Clusters file (~10 MB); SHA-256 in status.md and logs/RUN_LOG.md; rebuild with signals.py
 data/verified/clusters.json
+# AGENT checkpoints (LangGraph SQLite; rebuildable state of paused runs)
+logs/checkpoints/
+# Superseded run artifacts (archived, never deleted); hashes in logs/RUN_LOG.md
+reports/archive/
+logs/archive/

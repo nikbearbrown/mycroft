@@ -12,7 +12,7 @@ _Snapshot updated at the end of each working session. See `logs/RUN_LOG.md` for 
 
 | Recipe | State | Evidence |
 |--------|-------|----------|
-| `insider-signal-agent` | **DRAFT** | 1 open TODO (10, LangGraph checkpointer; TODOs 7–9 closed 2026-12-05 by Rule 13); INGEST, PARSE, GIGO, ENRICH, SIGNALS run on the study period (2023 Q2 – 2026 Q3); last gate G4 (cleared 2026-12-05) |
+| `insider-signal-agent` | **DRAFT** | 0 open TODOs (TODOs 7–9 closed 2026-12-05 by Rule 13; TODO 10 closed 2026-12-05, reason confirmed by Gomathy S.); INGEST, PARSE, GIGO, ENRICH, SIGNALS, AGENT (to the attestation gate) run on the study period (2023 Q2 – 2026 Q3); last gate G4 (cleared 2026-12-05) |
 
 **Last gate:** G4 (signals + pre-registration check), cleared by Gomathy S. on 2026-12-05: `--check-prereg` 28/28 pass; 50,446 eligible buys → 4,341 clusters (STRONG 518, WATCH 3,823); SKIP 23,303 buys (46.19% of eligible; 29.69% of all verified); T_strong 12; no returns read; `clusters.json` SHA-256 `77aaf3c8…e1d316` (`logs/RUN_LOG.md#2026-12-05`). Earlier: G3 (enrich + price coverage), cleared by Gomathy S. on 2026-11-20: in-scope coverage 81.96% (61,993 / 75,638; all-buys 78.98%); 11 of 11 halting checks pass; `enriched_buys.csv` SHA-256 `bd5fdf25…aaafd` (`logs/RUN_LOG.md#2026-11-20`). Earlier: G2 cleared 2026-11-05 for the study period 2023 Q2 – 2026 Q3 (98 of 98 halting checks; 78,495 buys, `a7ec5529…db75b16`; spot-check 25/25); G2 cleared 2026-11-04 for 2026 Q3; G1 cleared 2026-11-04 for 2023 Q1 – 2026 Q3.
 
@@ -49,7 +49,9 @@ Lifecycle: `DRAFT → SPECIFIED → RUNNABLE-SAMPLE → RUNNABLE-LIVE → VERIFI
 - ~~Decide Rule 10~~ (2026-11-13: Rules 10 and 11 registered; G3 denominator = in-scope buys; both coverage figures in every report).
 - ~~Build SIGNALS~~ (2026-12-05: `signals.py`; 50,446 eligible buys → 4,341 clusters: STRONG 518, WATCH 3,823; SKIP 23,303 buys (46.19% of eligible; 29.69% of all verified); T_strong 12; `--check-prereg` 28/28 PASS; no returns read).
 - ~~Read the SIGNALS counts and log the G4 decision~~ (G4 cleared 2026-12-05).
-- Next: Rule 14 backtest.
+- ~~Build the AGENT stage~~ (2026-12-05: `langgraph_pipeline.py`; re-run `isa-20261206T070023Z` with `--no-llm` paused at the attestation gate; review packet `reports/review_packet_isa-20261206T070023Z.md` (`a9b1a1cd…618afc`), NOT ATTESTED; supersedes `isa-20261206T023943Z` (archived, gitignored); TODO 10 closed, reason confirmed by Gomathy S.).
+- ~~AGENT decisions~~ (2026-12-05: no notes without a model; AI notes out of scope for v1; G5 = `--no-llm` run + seeded 25-link sample on sec.gov via `link_check.py`; attestation named `logs/attestations/insider-signal-agent-<run_id>.md`; status stays DRAFT).
+- Next: G5 (link sample on sec.gov), G6 attestation for run `isa-20261206T070023Z`, Rule 14 backtest.
 
 ## Open decisions / blockers
 

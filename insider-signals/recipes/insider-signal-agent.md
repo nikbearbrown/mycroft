@@ -1,6 +1,6 @@
 ---
 status: DRAFT          # DRAFT | SPECIFIED | RUNNABLE-SAMPLE | RUNNABLE-LIVE | VERIFIED
-todos_open: 1
+todos_open: 0
 last_gate: "G4, 2026-12-05, logs/RUN_LOG.md#2026-12-05"
 attestation: null
 recipe_version: 0.1.0
@@ -104,7 +104,7 @@ From SEC's "Accessing EDGAR Data" page (checked 2026-11-03):
 | `data/raw/form345/<YYYY>q<N>_form345.zip` | yes | G1 |
 | `data/verified/insider_buys.csv` | yes | G2 |
 | `data/verified/enriched_buys.csv` | yes | G3 |
-| `ANTHROPIC_API_KEY` | optional | enables the LLM research note; falls back to rule-based notes |
+| `ANTHROPIC_API_KEY` | optional | enables the LLM research note; without it no notes are written (logged). AI notes are out of scope for v1 (decided 2026-12-05) |
 
 ---
 
@@ -370,13 +370,33 @@ cluster_node ──→ score_node ──(0 STRONG and 0 WATCH)──→ review_p
   introduce a number.
 - `attestation_gate` pauses the graph with a LangGraph interrupt and waits for a named
   human. Resuming requires an attestation record at
-  `logs/attestations/insider-signal-agent-<date>.md` in the SNICKERDOODLE format (Tested
+  `logs/attestations/insider-signal-agent-<run_id>.md` in the SNICKERDOODLE format (Tested
   table, Did not test, Broke during testing). The gate checks that the file exists and
   names the run id. It does not judge the content; the human does.
 - **No signal is reported before attestation.** Until then the only human-facing output is
   the review packet, marked `NOT ATTESTED — NOT A REPORT`.
-- [TODO: DEV] choose the LangGraph checkpointer for the interrupt (in-memory for tests,
-  SQLite for real runs).
+- **Checkpointer** (TODO 10, closed 2026-12-05): in-memory (`InMemorySaver`) for tests, SQLite
+  (`langgraph-checkpoint-sqlite`, `logs/checkpoints/agent.sqlite`, gitignored) for real runs. Reason
+  (confirmed by Gomathy S., 2026-12-05): an in-memory checkpointer keeps tests fast and
+  leaves nothing on disk, while SQLite keeps a paused run's exact state in a local file, so the
+  attestation gate can be resumed later from a new process.
+
+**Implemented (2026-12-05, `langgraph_pipeline.py`, LangGraph 1.2.8):**
+- `conformance_gate` re-checks, without reading any return: G2 (`insider_buys.csv` hash = the
+  G2-cleared hash = `conformance_summary.json`; promoted, no failed check), G3 (`enriched_buys.csv`
+  likewise; `enrich.py --check` is not re-run because it recomputes returns), Rule 12
+  (`fund_lookup.csv` hash), G4 (`signals.check_prereg`; `clusters.json` hash = the G4-cleared hash;
+  its recorded inputs and `signals.py` hash match; no return-like key). Any failure ends the run.
+- `cluster_node` and `score_node` are one node, `cluster_score`: clusters and labels come from
+  `clusters.json` (SIGNALS, Rule 13); the node copies listed fields only.
+- `research_node` drops any note with a digit and prefixes "Model judgment:". With no model
+  available it writes no notes (logged). The earlier mismatch with Stop Conditions (rule-based
+  notes) was resolved 2026-12-05 by the owner: no notes without a model; AI notes are out of
+  scope for v1.
+- The review packet and the report list clusters, labels, members and filing links; no returns.
+- `attestation_gate` also checks the record's form: run id named, self-attestation stated,
+  Recipe and By lines, a Ran / Saw / Expected table with rows, a non-empty Did not test.
+  `report_node` re-checks the record before writing.
 
 ### 7. REPORT — sourced report → `reports/signal_report_<run_id>.md`
 
@@ -438,8 +458,8 @@ Lifecycle: `DRAFT → SPECIFIED → RUNNABLE-SAMPLE → RUNNABLE-LIVE → VERIFI
 | **G2 Parse + conformance** | all halting checks in GIGO pass; `conformance-audit.md` written, including exclusion counts and the filing spot-check; only then raw → verified | `python parse.py && python conformance.py` (exit 0) | Gomathy S. — [TO]; reads the audit before promotion |
 | **G3 Enrich** | price coverage over in-scope buys (Rule 10) ≥ the defined minimum, with coverage over all buys reported; every unpriced buy has a `price_status` reason; windows use the look-ahead rule | `python enrich.py --check` | Gomathy S. — [PF] proof of fitness |
 | **G4 Signals** | cluster and label counts plus the skip rate logged; thresholds in code match `PRE_REGISTRATION.md` | `python signals.py --check-prereg` | Gomathy S. with reviewer — [IJ] interpretive judgment |
-| **G5 Agent / review packet** | graph completes; every signal has ≥ 2 filing links and a sample resolves on sec.gov; every LLM note labeled model judgment | `python langgraph_pipeline.py --no-llm`, then without `--no-llm` | Gomathy S. — [EI] external interface |
-| **G6 Attestation** | attestation record exists in SNICKERDOODLE format for this run and recipe version; only then is the report written | human review of the review packet → `logs/attestations/insider-signal-agent-<date>.md` | named reviewer (see Release approver above) — [PA] policy/approval |
+| **G5 Agent / review packet** | graph completes to the attestation gate; every signal has ≥ 2 filing links; a seeded random sample of 25 filing links resolves on sec.gov (AI notes out of scope for v1, decided 2026-12-05) | `python langgraph_pipeline.py --no-llm`, then `python link_check.py` on the review packet | Gomathy S. — [EI] external interface |
+| **G6 Attestation** | attestation record exists in SNICKERDOODLE format for this run and recipe version; only then is the report written | human review of the review packet → `logs/attestations/insider-signal-agent-<run_id>.md` | named reviewer (see Release approver above) — [PA] policy/approval |
 
 Capacity labels (as in `congressional-signals`): [TO] technical owner · [PF] proof of
 fitness · [PA] policy/approval · [IJ] interpretive judgment · [EI] external interface.
@@ -467,7 +487,7 @@ Every gate decision is logged in `logs/RUN_LOG.md` with who, what and when (P4).
 - Price coverage below the G3 minimum → HALT at G3, flag a data-quality issue.
 - Thresholds in code ≠ `PRE_REGISTRATION.md` → HALT at G4.
 - No attestation at G6 → no report; the review packet stays a draft.
-- `ANTHROPIC_API_KEY` missing → research notes degrade to rule-based (not a halt).
+- No model available (`--no-llm` or `ANTHROPIC_API_KEY` missing) → no research notes, logged (not a halt).
 - Any signal reported without a logged attestation → contract violation (P4/P8).
 
 ---
@@ -504,9 +524,13 @@ python langgraph_pipeline.py --no-llm         # AGENT      (G5) → review packe
 
 ## [TODO]
 
-Open items (counted in `todos_open`):
+Open items (counted in `todos_open`): none.
 
-10. [TODO: DEV] LangGraph checkpointer for the attestation interrupt.
+Closed 2026-12-05 (`langgraph_pipeline.py`, logged in `logs/RUN_LOG.md`; reason confirmed by
+Gomathy S., 2026-12-05):
+
+- ~~10. [TODO: DEV] LangGraph checkpointer for the attestation interrupt~~ → in-memory for tests,
+  SQLite for real runs (AGENT stage above).
 
 Closed 2026-11-03 (decisions by Gomathy S., logged in `logs/RUN_LOG.md`):
 

@@ -5,6 +5,82 @@ Newest entries at top.
 
 ---
 
+## 2026-12-05 — AGENT decisions by Gomathy S.; recipe updated; AGENT re-run once (`isa-20261206T070023Z`)
+
+**Decided by:** Gomathy S. (2026-12-05)
+**Recipe:** insider-signal-agent v0.1.0, status stays **DRAFT** (owner's decision), `todos_open` 0
+
+- **TODO 10 reason confirmed** as written: an in-memory checkpointer keeps tests fast and leaves nothing on
+  disk, while SQLite keeps a paused run's exact state in a local file, so the attestation gate can be
+  resumed later from a new process.
+- **No notes without a model** kept. The P6 mismatch logged in the entry below is resolved by changing the
+  recipe, not the script: Stop Conditions now read "No model available (`--no-llm` or
+  `ANTHROPIC_API_KEY` missing) → no research notes, logged (not a halt)"; the Inputs row matches.
+- **G5 condition changed.** Reason: AI notes are out of scope for v1. G5 is now: the `--no-llm` graph
+  completes to the attestation gate; every signal has ≥ 2 filing links; a seeded random sample of 25
+  filing links resolves on sec.gov. The run without `--no-llm` is no longer part of G5.
+- **Attestation file named by run id:** `logs/attestations/insider-signal-agent-<run_id>.md` (was
+  `<date>`), so two runs on one day cannot share a record. `langgraph_pipeline.py` and its tests changed
+  (14 tests pass; new assertions on the path in the packet and in the interrupt).
+- Added `link_check.py` (G5 link sample: seed = first 16 hex digits of the packet's SHA-256; requests
+  through `ingest.SecClient` at 1 request/s, logged to `data/raw/link_check/request_log.jsonl`, never
+  the User-Agent value) and `tests/test_link_check.py` (6 tests). No request made yet. Suite **222, all
+  pass**.
+- Process note: the recipe edits were made on the owner's explicit instruction, without a separate
+  plan-mode step.
+
+**Re-run:** `python langgraph_pipeline.py --no-llm` → exit 0, run **`isa-20261206T070023Z`**, paused at the
+attestation gate. Gate 10 of 10 PASS; 518 STRONG, 3,823 WATCH, 18,080 filing links, 0 notes, no return
+field (all identical to the first run). Packet `reports/review_packet_isa-20261206T070023Z.md`
+(SHA-256 `a9b1a1cdc88e595dd528a1e7a1d01f3e28ae800890aa3573f578abe768618afc`), naming
+`logs/attestations/insider-signal-agent-isa-20261206T070023Z.md`. Run log
+`logs/run_isa-20261206T070023Z.json` (`1744917a…30f26`).
+- **Superseded:** run `isa-20261206T023943Z` (its packet names the attestation by date). Archived on the
+  owner's decision (2026-12-06), never committed, hashes unchanged by the move:
+  `reports/archive/review_packet_isa-20261206T023943Z.md`
+  (`ab7da73b4f97efe62cb3da43aaeeb59ca2fba8c2b23522680e642257bd3d818b`) and
+  `logs/archive/run_isa-20261206T023943Z.json`
+  (`0387b4d3eba0e53917e84bcd614c4649d8ffc71b470cb73b5d719d03b7fb23b4`). `reports/archive/` and
+  `logs/archive/` are gitignored.
+
+---
+
+## 2026-12-05 — AGENT stage built (`langgraph_pipeline.py`); run once with --no-llm; TODO 10 closed
+
+**Requested by:** Gomathy S.
+**Recipe:** insider-signal-agent v0.1.0 (DRAFT), `todos_open` 1 → 0
+
+**Built:** `langgraph_pipeline.py` on LangGraph 1.2.8 (pinned) with `langgraph-checkpoint-sqlite` 3.1.3
+(added to `requirements.txt`), installed in the venv `~/.venvs/insider-signals` (outside the repo).
+Nodes: `conformance_gate` → `cluster_score` → `research` (optional) → `review_packet` → `attestation_gate`
+(LangGraph interrupt) → `report`. Append-only run log in the state (`operator.add`), also written to
+`logs/run_<run_id>.json`.
+- Gate re-checks G2, G3, Rule 12 and G4 by hashes and summaries plus `signals.check_prereg`; it does not
+  re-run `enrich.py --check`, which recomputes returns. No return is read or shown in this stage.
+- **TODO 10 closed:** in-memory checkpointer for tests, SQLite (`logs/checkpoints/agent.sqlite`,
+  gitignored) for real runs. Reason (AI-drafted, awaiting the owner's confirmation): an in-memory
+  checkpointer keeps tests fast and leaves nothing on disk, while SQLite keeps a paused run's exact state
+  in a local file, so the attestation gate can be resumed later from a new process.
+- **Recipe/script mismatch (P6), open:** with no model available the research node writes no notes;
+  the recipe's Stop Conditions say notes "degrade to rule-based".
+- `tests/test_langgraph_pipeline.py`: 14 tests (each gate failure stops the run with nothing written; no
+  report without a complete attestation, and the gate itself refuses; report re-check; no return values
+  in packet or report; `--no-llm` never runs the research node; notes labeled, one per cluster, digits
+  dropped; run log append-only across the resume; SQLite resume from a new connection). Six deliberate bugs
+  (gate always passes, attestation not checked, `--no-llm` ignored, digits allowed, run id not required,
+  return keys not scanned) each failed them. Suite **216, all pass** (run with the venv's Python; the
+  LangGraph tests skip, with a message, where LangGraph is not installed).
+
+**Run:** `python langgraph_pipeline.py --no-llm` → exit 0, run **`isa-20261206T023943Z`**, paused at the
+attestation gate. Gate: 10 of 10 checks PASS. Packet `reports/review_packet_isa-20261206T023943Z.md`
+(SHA-256 `ab7da73b…3d818b`, 2.7 MB), marked "NOT ATTESTED — NOT A REPORT": 518 STRONG and 3,823 WATCH
+clusters with members and 18,080 filing links (every cluster has ≥ 2); 0 model notes; no return field.
+Run log `logs/run_isa-20261206T023943Z.json` (`0387b4d3…b23b4`). No report written; it needs
+`logs/attestations/insider-signal-agent-2026-12-05.md` naming the run id.
+- G5 not cleared: it also needs a sample of links resolved on sec.gov and a run without `--no-llm`.
+
+---
+
 ## 2026-12-05 — Gate G4 (signals + pre-registration check): cleared by Gomathy S.
 
 "G4 cleared by Gomathy S.: --check-prereg 28/28 pass; 50,446 eligible buys → 4,341 clusters (STRONG 518, WATCH 3,823); SKIP 23,303 buys (46.19% of eligible; 29.69% of all verified); T_strong 12; no returns read."

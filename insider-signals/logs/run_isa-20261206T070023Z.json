@@ -1,0 +1,134 @@
+{
+ "counts": {
+  "2023q2-2024q2": {
+   "SKIP_buys": 8783,
+   "STRONG": 160,
+   "WATCH": 1577,
+   "buys_in_clusters": 11251,
+   "clusters": 1737,
+   "eligible_buys": 20034,
+   "skip_rate_of_eligible": 0.438405,
+   "skip_rate_of_verified": 0.286586,
+   "verified_buys": 30647
+  },
+  "2024q3-2026q3": {
+   "SKIP_buys": 14520,
+   "STRONG": 358,
+   "WATCH": 2246,
+   "buys_in_clusters": 15892,
+   "clusters": 2604,
+   "eligible_buys": 30412,
+   "skip_rate_of_eligible": 0.477443,
+   "skip_rate_of_verified": 0.303461,
+   "verified_buys": 47848
+  },
+  "combined": {
+   "SKIP_buys": 23303,
+   "STRONG": 518,
+   "WATCH": 3823,
+   "buys_in_clusters": 27143,
+   "clusters": 4341,
+   "eligible_buys": 50446,
+   "skip_rate_of_eligible": 0.461939,
+   "skip_rate_of_verified": 0.296872,
+   "verified_buys": 78495
+  },
+  "funnel": {
+   "eligible": 50446,
+   "rule10_out_of_scope": 2060,
+   "rule12_fund": 12600,
+   "rule1_flagged": 3032,
+   "rule2_repeat_collapsed": 699,
+   "rule3_stale": 4028,
+   "rule4_below_1": 5630,
+   "verified_buys": 78495
+  },
+  "rule12_unknown_issuers": 0
+ },
+ "gate_checks": [
+  {
+   "check": "G2: insider_buys.csv hash",
+   "detail": "insider_buys.csv = G2-cleared hash = conformance_summary.json",
+   "passed": true
+  },
+  {
+   "check": "G2: conformance promoted, no failed check",
+   "detail": "conformance_summary.json",
+   "passed": true
+  },
+  {
+   "check": "G3: enriched_buys.csv hash",
+   "detail": "enriched_buys.csv = G3-cleared hash = enrich_summary.json",
+   "passed": true
+  },
+  {
+   "check": "G3: enrich promoted, no failed check",
+   "detail": "enrich_summary.json (enrich.py --check not re-run: it recomputes returns)",
+   "passed": true
+  },
+  {
+   "check": "Rule 12: fund_lookup.csv hash",
+   "detail": "fund_lookup.csv = Rule 12 hash = fund_lookup_summary.json",
+   "passed": true
+  },
+  {
+   "check": "G4: signals.py --check-prereg",
+   "detail": "28 of 28 registered values match",
+   "passed": true
+  },
+  {
+   "check": "G4: clusters.json hash",
+   "detail": "clusters.json = G4-cleared hash",
+   "passed": true
+  },
+  {
+   "check": "G4: clusters.json built from the cleared inputs",
+   "detail": "inputs recorded in clusters.json",
+   "passed": true
+  },
+  {
+   "check": "G4: clusters.json built by the current signals.py",
+   "detail": "script_sha256",
+   "passed": true
+  },
+  {
+   "check": "G4: clusters.json holds no return",
+   "detail": "returns_read false; no return-like key",
+   "passed": true
+  }
+ ],
+ "gate_passed": true,
+ "inputs": {
+  "PRE_REGISTRATION.md": "65c3179590cd2f50769f62e4d8ab33af981c4c5e072862fa034b2e1e27b2557c",
+  "enriched_buys.csv": "bd5fdf25b9df9bd584be2d6f5b1778e03d7656297dc4337dd3cc798b071aaafd",
+  "fund_lookup.csv": "ee8262ad1cd94bf87c2fab0d5a83c91f7e5e777364ced55082ae366d965ae6a7"
+ },
+ "n_clusters_in_state": 4341,
+ "no_llm": true,
+ "packet_path": "/Users/gomathyselvamuthiah/Brutalist/mycroft-work/insider-signals/reports/review_packet_isa-20261206T070023Z.md",
+ "run_date": "2026-12-05",
+ "run_id": "isa-20261206T070023Z",
+ "run_log": [
+  {
+   "failed": [],
+   "node": "conformance_gate",
+   "passed": true,
+   "ts": "2026-12-06T07:00:24Z"
+  },
+  {
+   "node": "cluster_score",
+   "strong": 518,
+   "ts": "2026-12-06T07:00:24Z",
+   "watch": 3823
+  },
+  {
+   "node": "review_packet",
+   "path": "review_packet_isa-20261206T070023Z.md",
+   "strong": 518,
+   "ts": "2026-12-06T07:00:24Z",
+   "watch": 3823
+  }
+ ],
+ "t_strong": "12",
+ "t_strong_limitation": "the threshold uses scores from the whole study period, including clusters after a given signal date"
+}
