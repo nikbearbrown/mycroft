@@ -1,7 +1,7 @@
 ---
 status: DRAFT          # DRAFT | SPECIFIED | RUNNABLE-SAMPLE | RUNNABLE-LIVE | VERIFIED
 todos_open: 1
-last_gate: "G3, 2026-11-20, logs/RUN_LOG.md#2026-11-20"
+last_gate: "G4, 2026-12-05, logs/RUN_LOG.md#2026-12-05"
 attestation: null
 recipe_version: 0.1.0
 ---

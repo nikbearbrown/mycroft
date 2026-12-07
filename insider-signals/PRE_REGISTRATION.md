@@ -338,6 +338,20 @@ uses scores from the whole period, including clusters after a given signal date.
 - **WATCH**: any other cluster.
 - **SKIP**: every eligible buy not in a cluster.
 
+**Clarifications of Rule 13 (2026-12-05).** Confirmed by Gomathy S. on 2026-12-05, after the first
+SIGNALS run and **before any returns were viewed** (no return was read, computed or viewed; only
+eligibility, cluster and label counts and T_strong had been seen). They state how Rule 13 was
+already implemented; no rule value changes.
+
+- **Merging is judged on each date with the filings known then.** A filing that later links two
+  insiders' owner sets does not undo a signal already reached; it is recorded as a member after the
+  signal date (look-ahead rule).
+- **Completing filing.** When several filings share the signal date, the completing filing is the
+  first of them, in accession-number order, after which the window holds 2 distinct insiders. Every
+  filing on the signal date is listed with the cluster. Rule 14's cluster return uses the completing
+  filing.
+- **Rule 11 period of a cluster** is the `source_quarter` of its completing filing.
+
 ### Rule 14 — backtest
 
 | Item | Registered value |

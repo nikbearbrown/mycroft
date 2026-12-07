@@ -12,9 +12,9 @@ _Snapshot updated at the end of each working session. See `logs/RUN_LOG.md` for 
 
 | Recipe | State | Evidence |
 |--------|-------|----------|
-| `insider-signal-agent` | **DRAFT** | 1 open TODO (10, LangGraph checkpointer; TODOs 7–9 closed 2026-12-05 by Rule 13); INGEST, PARSE, GIGO, ENRICH run on the study period (2023 Q2 – 2026 Q3); last gate G3 (cleared 2026-11-20) |
+| `insider-signal-agent` | **DRAFT** | 1 open TODO (10, LangGraph checkpointer; TODOs 7–9 closed 2026-12-05 by Rule 13); INGEST, PARSE, GIGO, ENRICH, SIGNALS run on the study period (2023 Q2 – 2026 Q3); last gate G4 (cleared 2026-12-05) |
 
-**Last gate:** G3 (enrich + price coverage), cleared by Gomathy S. on 2026-11-20: in-scope coverage 81.96% (61,993 / 75,638; all-buys 78.98%); 11 of 11 halting checks pass; `enriched_buys.csv` SHA-256 `bd5fdf25…aaafd` (`logs/RUN_LOG.md#2026-11-20`). Earlier: G2 cleared 2026-11-05 for the study period 2023 Q2 – 2026 Q3 (98 of 98 halting checks; 78,495 buys, `a7ec5529…db75b16`; spot-check 25/25); G2 cleared 2026-11-04 for 2026 Q3; G1 cleared 2026-11-04 for 2023 Q1 – 2026 Q3.
+**Last gate:** G4 (signals + pre-registration check), cleared by Gomathy S. on 2026-12-05: `--check-prereg` 28/28 pass; 50,446 eligible buys → 4,341 clusters (STRONG 518, WATCH 3,823); SKIP 23,303 buys (46.19% of eligible; 29.69% of all verified); T_strong 12; no returns read; `clusters.json` SHA-256 `77aaf3c8…e1d316` (`logs/RUN_LOG.md#2026-12-05`). Earlier: G3 (enrich + price coverage), cleared by Gomathy S. on 2026-11-20: in-scope coverage 81.96% (61,993 / 75,638; all-buys 78.98%); 11 of 11 halting checks pass; `enriched_buys.csv` SHA-256 `bd5fdf25…aaafd` (`logs/RUN_LOG.md#2026-11-20`). Earlier: G2 cleared 2026-11-05 for the study period 2023 Q2 – 2026 Q3 (98 of 98 halting checks; 78,495 buys, `a7ec5529…db75b16`; spot-check 25/25); G2 cleared 2026-11-04 for 2026 Q3; G1 cleared 2026-11-04 for 2023 Q1 – 2026 Q3.
 
 Lifecycle: `DRAFT → SPECIFIED → RUNNABLE-SAMPLE → RUNNABLE-LIVE → VERIFIED`
 
@@ -24,6 +24,7 @@ Lifecycle: `DRAFT → SPECIFIED → RUNNABLE-SAMPLE → RUNNABLE-LIVE → VERIFI
 - Downloaded: **2023 Q1 – 2026 Q3** (15 quarters, G1 cleared 2026-11-04). Raw files are gitignored; `manifest.json` and `request_log.jsonl` are committed.
 - Verified (2026-11-04, 14 study quarters): `data/verified/insider_buys.csv`, **78,495 buys**, SHA-256 `a7ec55298bf886c0090f7c5fc4e93bfb18faeabc5d4c407db8d77abefdb75b16` (gitignored; rebuild with `parse.py` + `conformance.py --quarters 2023q2:2026q3`). Eligible for clustering under Rules 1–6, 2a and 2b: **65,106**.
 - Enriched (re-run 2026-11-20 after a one-time targeted retry of the 808 `no_data` symbols: 4 recovered, 24 buys; **G3 cleared 2026-11-20**): `data/verified/enriched_buys.csv`, 78,495 rows, SHA-256 `bd5fdf25b9df9bd584be2d6f5b1778e03d7656297dc4337dd3cc798b071aaafd` (gitignored). In scope (Rule 10) 75,638. Coverage **81.96% over in-scope buys** (G3 measure, minimum 80%) · **78.98% over all buys**. `no_data` buys now 8,808. 2,352 buys `price_mismatch_vs_filing`. Prices through 2026-11-06.
+- Clusters (SIGNALS, **G4 cleared 2026-12-05**): `data/verified/clusters.json`, 4,341 clusters, SHA-256 `77aaf3c8dc05b3d9f1759ee9d549228cebf142602c7d2be36f10d0bd09d1e316` (gitignored; rebuild with `signals.py`). No returns.
 
 ## Next actions (week 1–2)
 
@@ -46,7 +47,9 @@ Lifecycle: `DRAFT → SPECIFIED → RUNNABLE-SAMPLE → RUNNABLE-LIVE → VERIFI
 - ~~Ticker sanity check~~ (2026-11-09: Rule 9).
 - ~~Read the enrich audit and log the G3 decision~~ (G3 cleared 2026-11-20).
 - ~~Decide Rule 10~~ (2026-11-13: Rules 10 and 11 registered; G3 denominator = in-scope buys; both coverage figures in every report).
-- Next stage after G3: SIGNALS (Rules 12–14 registered 2026-12-05; `signals.py` not yet written).
+- ~~Build SIGNALS~~ (2026-12-05: `signals.py`; 50,446 eligible buys → 4,341 clusters: STRONG 518, WATCH 3,823; SKIP 23,303 buys (46.19% of eligible; 29.69% of all verified); T_strong 12; `--check-prereg` 28/28 PASS; no returns read).
+- ~~Read the SIGNALS counts and log the G4 decision~~ (G4 cleared 2026-12-05).
+- Next: Rule 14 backtest.
 
 ## Open decisions / blockers
 

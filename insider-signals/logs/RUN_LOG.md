@@ -5,6 +5,96 @@ Newest entries at top.
 
 ---
 
+## 2026-12-05 — Gate G4 (signals + pre-registration check): cleared by Gomathy S.
+
+"G4 cleared by Gomathy S.: --check-prereg 28/28 pass; 50,446 eligible buys → 4,341 clusters (STRONG 518, WATCH 3,823); SKIP 23,303 buys (46.19% of eligible; 29.69% of all verified); T_strong 12; no returns read."
+
+- **Who / when:** Gomathy S., 2026-12-05, after reading the SIGNALS counts (both runs below).
+- **What was cleared:** `data/verified/clusters.json`, SHA-256
+  `77aaf3c8dc05b3d9f1759ee9d549228cebf142602c7d2be36f10d0bd09d1e316` (gitignored; rebuild with
+  `signals.py`), from `signals.py` `9c047d45…87ba9`, `PRE_REGISTRATION.md` `65c31795…2557c`.
+- **Handoff condition:** `signals.py --check-prereg` 28 of 28 PASS immediately before logging; counts
+  logged; no return read.
+- Recipe frontmatter `last_gate` set to "G4, 2026-12-05, logs/RUN_LOG.md#2026-12-05" (owner's
+  instruction; edit made without a plan-mode step). Lifecycle status unchanged (DRAFT; 1 open TODO).
+
+## 2026-12-05 — SIGNALS: Rule 13 clarifications registered; formatting fix; re-run (counts identical)
+
+**Decided by:** Gomathy S., **before any returns were viewed**.
+
+- **Rule 13 clarifications** (`PRE_REGISTRATION.md`, dated 2026-12-05; the three interpretations of the
+  first run, confirmed; no rule value changes): merging judged with the filings known on each date (a
+  later bridging filing does not undo a signal); completing filing = first in accession order on the
+  signal date that brings the window to 2 insiders; a cluster's Rule 11 period = its completing
+  filing's `source_quarter`.
+- **Skip rate** now reported both ways: over eligible buys (main) and over all verified buys.
+- **Fixes:** decimals written without trailing zeros (a score was `35.0` in one cluster and `35` in
+  another); `clusters.json` created with mode 644 (was 600 from `mkstemp`). 2 tests added; suite
+  **202, all pass**. `clusters.json` added to `.gitignore` (SHA-256 kept here and in status.md).
+- **Re-run (once):** `python signals.py` → exit 0; `--check-prereg` 28 of 28 PASS. `clusters.json`
+  SHA-256 `77aaf3c8dc05b3d9f1759ee9d549228cebf142602c7d2be36f10d0bd09d1e316` (replaces `0dec88f8…f4eb6`).
+  **Every count identical to the first run:** summary (all three periods), funnel, T_strong 12, and
+  all 4,341 clusters field by field with numbers compared as values. Changed: number formatting, the
+  new skip-rate fields, script and PRE_REGISTRATION hashes, timestamp.
+
+| | Combined | 2023 Q2 – 2024 Q2 | 2024 Q3 – 2026 Q3 |
+|---|---|---|---|
+| Skip rate over eligible buys (main) | 46.19% | 43.84% | 47.74% |
+| Skip rate over all verified buys | 29.69% (23,303 / 78,495) | 28.66% (8,783 / 30,647) | 30.35% (14,520 / 47,848) |
+
+- No return read, computed or viewed.
+
+---
+
+## 2026-12-05 — SIGNALS built (`signals.py`, gate G4 check); run once on the study period
+
+**Requested by:** Gomathy S.
+**Recipe:** insider-signal-agent v0.1.0 (DRAFT)
+
+**Built:** `signals.py` (stdlib only), per `PRE_REGISTRATION.md` Rules 1–6, 10, 12 and 13.
+- Reads `enriched_buys.csv` through a fixed list of 18 identity, date, role, size and flag columns;
+  every price, return, window and price-status column is skipped at the reader and a read list naming
+  one is refused. `clusters.json` holds no return. **No return was read, computed or viewed.**
+- Halts, writing nothing, if `enriched_buys.csv` ≠ the SHA-256 in `enrich_summary.json`, if
+  `fund_lookup.csv` ≠ Rule 12's SHA-256 (and its summary's), or if an eligible buy's issuer is missing
+  from the fund file.
+- `--check-prereg` (G4): 28 registered values parsed from `PRE_REGISTRATION.md` and compared with the
+  code (Rules 3, 4, 6, 10, 12, 13); a normal run performs it first and halts on a mismatch. **28 of 28 PASS.**
+- Interpretations made in code (to confirm): a later filing that bridges two insiders' owner sets
+  does not undo an earlier signal (merging is judged with the filings known on each date); the
+  completing filing is the first, in accession order on the signal date, after which there are 2
+  insiders (all filings on that date are listed too); a cluster's Rule 11 period is the
+  `source_quarter` of its completing filing.
+- `tests/test_signals.py`: 32 tests (role mapping incl. FORMER, co-/interim and titles without the
+  officer flag; insider merging; window edges; next anchor; label fixed at the signal date; each STRONG
+  condition; eligibility; hash and missing-issuer halts; no return column read; G4 tamper tests). Six
+  deliberate bugs (exclusive window, FORMER ignored, wrong next anchor, later members scored, 10b5-1
+  ignored, unknown fund kept) each failed them. Suite **200, all pass**.
+
+**Run:** `python signals.py` → exit 0. Inputs: `enriched_buys.csv` `bd5fdf25…aaafd`, `fund_lookup.csv`
+`ee8262ad…ae6a7`, `PRE_REGISTRATION.md` `f45d04ab…679939`. Output `data/verified/clusters.json`, SHA-256
+`0dec88f8db93bb4759bf233fa1e651c45c4ce10511a1e1160f73aeb90b8f4eb6` (9.8 MB).
+
+| | Combined | 2023 Q2 – 2024 Q2 | 2024 Q3 – 2026 Q3 |
+|---|---|---|---|
+| Eligible buys | 50,446 | 20,034 | 30,412 |
+| Clusters | 4,341 | 1,737 | 2,604 |
+| STRONG | 518 | 160 | 358 |
+| WATCH | 3,823 | 1,577 | 2,246 |
+| SKIP buys | 23,303 | 8,783 | 14,520 |
+| Skip rate (SKIP ÷ eligible buys) | 46.19% | 43.84% | 47.74% |
+
+- **T_strong = 12** (nearest-rank 90th percentile of 4,341 cluster scores; computed once over the full period).
+- Funnel (first rule that excludes): 78,495 verified → Rule 2 repeats 699 → Rule 1 3,032 → Rule 3 4,028 →
+  Rule 4 5,630 → Rule 10 2,060 → Rule 12 fund 12,600 → **50,446 eligible**. Rule 12 unknown issuers
+  excluded: **0** (0 buys).
+- G4 not cleared (the owner's logged decision). Rule 14 not run.
+
+**Process note:** `data/verified/` changed on the owner's explicit written instruction, without a
+separate plan-mode step.
+
+---
+
 ## 2026-12-05 — Decision: Rules 12–14 registered (fund exclusion; clusters, scores, labels; backtest)
 
 **Decided by:** Gomathy S., **before any clusters, scores, labels or returns were computed or viewed**

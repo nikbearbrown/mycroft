@@ -20,3 +20,5 @@ data/raw/parsed/2023q1_*
 # Enriched buys file (~same size as insider_buys.csv); SHA-256 in data/verified/enrich_summary.json
 data/verified/enriched_buys.csv
 data/raw/enrich/stage-*/
+# Clusters file (~10 MB); SHA-256 in status.md and logs/RUN_LOG.md; rebuild with signals.py
+data/verified/clusters.json
