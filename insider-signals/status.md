@@ -58,7 +58,7 @@ Lifecycle: `DRAFT → SPECIFIED → RUNNABLE-SAMPLE → RUNNABLE-LIVE → VERIFI
 ## Open decisions / blockers
 
 - G6 is a **self-attestation** (Gomathy S.) during development; external review pending. Cleared 2026-12-07 for run `isa-20261206T070023Z` only.
-- Recipe `attestation` frontmatter field: not set. SNICKERDOODLE reserves it for VERIFIED; the owner's decision is pending.
+- Recipe `attestation` frontmatter field stays `null` until VERIFIED (owner's decision, 2026-12-07). The G6 per-run record is linked from `last_gate` → RUN_LOG and from this file.
 - Survivorship risk: 8,808 buys have no price data (8,832 before the 2026-11-20 retry), concentrated in older quarters. They likely include delisted companies, plus some listed securities Yahoo did not return. Missing delisted stocks can bias results upward. Must be reported with the backtest.
 - Known limitation: 32 symbols are used by more than one issuer (729 buys); Rule 9 catches large price gaps but not all reuse.
 - See the `[TODO]` list in `recipes/insider-signal-agent.md`.

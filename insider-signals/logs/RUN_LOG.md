@@ -5,6 +5,10 @@ Newest entries at top.
 
 ---
 
+## 2026-12-07 — Decision (Gomathy S.): the recipe's `attestation` field stays `null` until VERIFIED; the G6 per-run record is linked from `last_gate` → RUN_LOG and status.md.
+
+---
+
 ## 2026-12-07 — Gate G6 (attestation): cleared by Gomathy S.; signal report written
 
 "G6 cleared by Gomathy S.: self-attestation for run isa-20261206T070023Z (external review pending); Xerox C02794 checked in full by hand (4 filings, score 14 recomputed); break attempt refused as expected; price-exposure deviation disclosed."
