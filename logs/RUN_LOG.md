@@ -1226,3 +1226,61 @@
 - **Open:** fixing the tests is the authors' work across 95 recipes. A tested replacement
   for each shape would make that request easy to accept. `snickerdoodle gate` still records
   an approval when a test that cannot fail passes; it could say so in the record.
+
+## 2026-12-08 -- retail-investor-anxiety-index: frozen sample corpus and step 1 (verify provenance), sample mode
+
+- **Why this recipe:** one of 82 recipes with no sign of ownership -- no step script, no
+  commit beyond repo-wide sweeps, no data, no RUN_LOG entry, no branch on origin or upstream.
+  The original n8n workflow was opened with the maintainer's explicit permission (it sits in
+  quarantined `data/mycroft-main/`).
+- **What the original does:** fetches r/wallstreetbets, r/investing and r/stocks; cleans
+  (1A) and filters (1B) the titles; scores each with a keyword list (Keyword Pre-Scorer); asks
+  a model five questions (anxiety per post, narrative velocity, herd detection, conviction vs
+  uncertainty, crowd-cycle stage); combines them in a Signal Aggregator; writes to Supabase and
+  serves a dashboard. Model: `claude-sonnet-4-20250514` via n8n's credential store. No real
+  credentials in the file; the Supabase key is a placeholder.
+- **Added:**
+  - `data/raw/retail-investor-anxiety-index/sample/` -- clean set (24 invented posts, 8 per
+    subreddit, fictional tickers FAKEA-FAKEE) and defective set (15 planted defects, D01-D15,
+    two readable files and one truncated file), `fixture-manifest.json` with a defect catalogue
+    naming the step and output field that must catch each, and `FIXTURE_MANIFEST.md`.
+  - `data/raw/retail-investor-anxiety-index/run-envelope.json` -- sample mode, frozen clock
+    2026-12-08T12:00:00Z, live calls not approved.
+  - `scripts/tools/retail-investor-anxiety-index-verify-provenance.py` -- step 1. Implements
+    exactly the recipe's documented flags, `--sample` and `--no-write`, so the recipe needed no
+    edit. `--sample` refuses to run without a sample envelope.
+  - `scripts/tools/retail-investor-anxiety-index-self-test.py` -- fixture and step-1 checks,
+    including six deliberate breaks.
+- **The original's own behaviour on the fixtures is recorded, not assumed.** Its five
+  deterministic code nodes were executed unchanged over both sets with n8n's globals shimmed
+  and no model outputs (which is what a sample run has). Results are in the manifest's
+  `original_behaviour`. Every planted defect behaves as the catalogue predicts:
+  - 1A drops the crosspost duplicate, the child with no `data` object and the untitled post
+    without reporting any of them; 1B drops the three-word and emoji-only titles the same way
+    (15 posts in, 12 after 1A, 10 after 1B);
+  - both identical id-less posts are kept; `"1.2k"` becomes `null` silently;
+  - `YOLO` and `WSB` are extracted as tickers;
+  - **r/stocks scores 50 from 0 posts** -- the Signal Aggregator's default, not a measurement.
+- **Worth knowing for the report later:** on the clean set the index is also 50, and there it
+  is a real average (50.08 over 24 posts). In the original's output a measured 50 and an
+  invented 50 cannot be told apart. A later parity check must therefore compare per-post and
+  per-subreddit scores, not the headline index alone.
+- **Commands:**
+  - `snickerdoodle run retail-investor-anxiety-index --step verify-provenance --sample`: exit 0;
+    13 declared, 11 required, all present; D01 `OK_UNPARSEABLE_AS_EXPECTED`; no approval record.
+  - `python3 scripts/tools/retail-investor-anxiety-index-self-test.py`: 30/30 as expected.
+  - Mutation check: three bugs planted in a scratch copy of step 1 (missing source no longer
+    stops; `--no-write` ignored; a repaired D01 not detected), 3/3 caught by the intended check.
+  - `snickerdoodle check retail-investor-anxiety-index`: no flag mismatches; its 5 findings are
+    the template's gate tests that cannot fail or pass (see 2026-12-01).
+  - `npm run verify`: passed (1,996 files).
+- **Not changed:** the recipe. Its body is another author's (2026-06 import), so step 1's
+  `[TODO: DEV]` stays open in the text and `todos_open` stays as it is; closing it needs that
+  edit agreed. Status stays `DRAFT`. The legacy twin `n8n-retail-investor-anxiety-index.md` is
+  untouched.
+- **Assumption a human must confirm:** the 48-hour freshness window is the corpus's, not the
+  recipe's.
+- **Not covered by this corpus:** malformed or non-numeric model scores (the original turns a
+  non-numeric score into NaN and the whole average with it), narrative velocity across runs,
+  HTTP failures, the Supabase write and the dashboard.
+- **Next:** step 2 (ingest declared inputs) and step 3 (validate data shape).
