@@ -1,7 +1,7 @@
 ---
 project: mycroft
 status: active
-updated: 2026-12-01
+updated: 2026-12-08
 canonical: [SNICKERDOODLE.md, DOMAIN.md, AGENTS.md, outline.md, book.md, chapters/]
 next:
   - "Decide what multi-agents/ is: live work, finished artifact, or a demonstration the manuscript should cite"
@@ -26,7 +26,11 @@ _Read this first for current state._ `DOMAIN.md` = what the repo **is**; `logs/R
 - **Contributor subsystems are classified but unreviewed.** Nobody has checked `multi-agents/`, `verification-layer/`, `projects/`, `case-study-workflows/` or the others against `SNICKERDOODLE.md`, Eight are now inside the conformance default surface; `congressional-signals/` (bare `NaN` in a JSON file it owns) and `archive/` are left out on purpose. Whether each is live work, provenance, or finished is still an open question per subsystem.
 - **Eight scoped `CLAUDE.md` files live outside the generated set** and are not covered by `manifest-check`. They should either be brought under it or exempted with a recorded reason.
 
-## Recently done (2026-12-01)
+## Recently done (2026-12-08)
+
+- Started building `retail-investor-anxiety-index`, one of 82 recipes nobody had started: a frozen sample corpus (24 clean posts, 15 planted defects) and step 1 (verify provenance), 1/6 steps built. The original workflow's own code was run over the fixtures and its behaviour recorded: among other things it reports a subreddit with zero posts as a neutral 50.
+
+## Earlier (2026-12-01)
 
 - `snickerdoodle check` now reports gate tests that cannot fail or cannot pass. It found 95 of 97 recipes affected, including two of the three `RUNNABLE-SAMPLE` recipes. It reads recipes and changes none.
 
