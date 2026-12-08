@@ -5,6 +5,25 @@ Newest entries at top.
 
 ---
 
+## 2026-12-07 — Gate G6 (attestation): cleared by Gomathy S.; signal report written
+
+"G6 cleared by Gomathy S.: self-attestation for run isa-20261206T070023Z (external review pending); Xerox C02794 checked in full by hand (4 filings, score 14 recomputed); break attempt refused as expected; price-exposure deviation disclosed."
+
+- Evidence: attestation record `logs/attestations/insider-signal-agent-isa-20261206T070023Z.md` (`7411d1bb…44b7d`,
+  committed `20787d8`), and the two entries below.
+- **Run:** `python langgraph_pipeline.py --resume isa-20261206T070023Z` on the real checkpoint → exit 0,
+  "agent: attested; report signal_report_isa-20261206T070023Z.md". Report
+  `reports/signal_report_isa-20261206T070023Z.md`, SHA-256
+  `5e83c73a8b679ea8643cc46e5a918d179ea163d73d0fcf588e252b7da3b6354c`. Run log
+  `logs/run_isa-20261206T070023Z.json` is now `549b07f8…ca2a2`. It was appended, not rewritten: the 3 earlier
+  entries are unchanged, followed by `attestation_gate` (attested, no problems) and `report`.
+- Checks on the report: no return value. A keyword scan (return, abnormal, exit/entry price, SPY, 21d/63d)
+  hits only issuer names and the report's own "no returns" statements. The 4,341 cluster rows are identical
+  to the packet's. Limits = the record's Did not test.
+- Recipe `last_gate` G5 → G6 on the owner's explicit instruction, without a separate plan-mode step. Status
+  stays DRAFT. The recipe `attestation` field was not set: SNICKERDOODLE reserves it for VERIFIED
+  (frontmatter comment "set only at VERIFIED"). Held for the owner's decision.
+
 ## 2026-12-07 — G6 attestation record saved for run `isa-20261206T070023Z` (self-attestation; report not yet written)
 
 **By:** Gomathy S. (self-attestation; external review pending) · **Recipe:** insider-signal-agent v0.1.0 (DRAFT)

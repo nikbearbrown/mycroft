@@ -1,4 +1,7 @@
 {
+ "attestation_path": "/Users/gomathyselvamuthiah/Brutalist/mycroft-work/insider-signals/logs/attestations/insider-signal-agent-isa-20261206T070023Z.md",
+ "attestation_problems": [],
+ "attested": true,
  "counts": {
   "2023q2-2024q2": {
    "SKIP_buys": 8783,
@@ -106,6 +109,7 @@
  "n_clusters_in_state": 4341,
  "no_llm": true,
  "packet_path": "/Users/gomathyselvamuthiah/Brutalist/mycroft-work/insider-signals/reports/review_packet_isa-20261206T070023Z.md",
+ "report_path": "/Users/gomathyselvamuthiah/Brutalist/mycroft-work/insider-signals/reports/signal_report_isa-20261206T070023Z.md",
  "run_date": "2026-12-05",
  "run_id": "isa-20261206T070023Z",
  "run_log": [
@@ -127,6 +131,17 @@
    "strong": 518,
    "ts": "2026-12-06T07:00:24Z",
    "watch": 3823
+  },
+  {
+   "attested": true,
+   "node": "attestation_gate",
+   "problems": [],
+   "ts": "2026-12-08T02:00:13Z"
+  },
+  {
+   "node": "report",
+   "path": "signal_report_isa-20261206T070023Z.md",
+   "ts": "2026-12-08T02:00:13Z"
   }
  ],
  "t_strong": "12",

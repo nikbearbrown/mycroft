@@ -2,7 +2,7 @@
 
 _Snapshot updated at the end of each working session. See `logs/RUN_LOG.md` for full history._
 
-**Last updated:** 2026-12-05
+**Last updated:** 2026-12-07
 **Fellow:** Gomathy S.
 **Module:** `insider-signals/`, which contributes the `insider-signal-agent` recipe.
 
@@ -12,9 +12,9 @@ _Snapshot updated at the end of each working session. See `logs/RUN_LOG.md` for 
 
 | Recipe | State | Evidence |
 |--------|-------|----------|
-| `insider-signal-agent` | **DRAFT** | 0 open TODOs (TODOs 7–9 closed 2026-12-05 by Rule 13; TODO 10 closed 2026-12-05, reason confirmed by Gomathy S.); INGEST, PARSE, GIGO, ENRICH, SIGNALS, AGENT (to the attestation gate) run on the study period (2023 Q2 – 2026 Q3); last gate G5 (cleared 2026-12-06) |
+| `insider-signal-agent` | **DRAFT** | 0 open TODOs (TODOs 7–9 closed 2026-12-05 by Rule 13; TODO 10 closed 2026-12-05, reason confirmed by Gomathy S.); INGEST, PARSE, GIGO, ENRICH, SIGNALS, AGENT (to the attestation gate) run on the study period (2023 Q2 – 2026 Q3); signal report written for run `isa-20261206T070023Z`; last gate G6 (cleared 2026-12-07, self-attestation) |
 
-**Last gate:** G5 (agent + review packet), cleared by Gomathy S. on 2026-12-06: `--no-llm` run `isa-20261206T070023Z` completed to the attestation gate; every cluster has ≥ 2 filing links; 25 of 25 sampled links resolve on sec.gov (`link_check.py`, seed `12227732368492747101`) (`logs/RUN_LOG.md#2026-12-06`). Earlier: G4 (signals + pre-registration check), cleared by Gomathy S. on 2026-12-05: `--check-prereg` 28/28 pass; 50,446 eligible buys → 4,341 clusters (STRONG 518, WATCH 3,823); SKIP 23,303 buys (46.19% of eligible; 29.69% of all verified); T_strong 12; no returns read; `clusters.json` SHA-256 `77aaf3c8…e1d316` (`logs/RUN_LOG.md#2026-12-05`). Earlier: G3 (enrich + price coverage), cleared by Gomathy S. on 2026-11-20: in-scope coverage 81.96% (61,993 / 75,638; all-buys 78.98%); 11 of 11 halting checks pass; `enriched_buys.csv` SHA-256 `bd5fdf25…aaafd` (`logs/RUN_LOG.md#2026-11-20`). Earlier: G2 cleared 2026-11-05 for the study period 2023 Q2 – 2026 Q3 (98 of 98 halting checks; 78,495 buys, `a7ec5529…db75b16`; spot-check 25/25); G2 cleared 2026-11-04 for 2026 Q3; G1 cleared 2026-11-04 for 2023 Q1 – 2026 Q3.
+**Last gate:** G6 (attestation), cleared by Gomathy S. on 2026-12-07: self-attestation for run `isa-20261206T070023Z` (external review pending), record `logs/attestations/insider-signal-agent-isa-20261206T070023Z.md` (`7411d1bb…44b7d`); Xerox C02794 checked in full by hand (4 filings, score 14 recomputed); a resume with no record was refused as expected; price-exposure deviation (one buy's prices printed, no return computed) disclosed. Report `reports/signal_report_isa-20261206T070023Z.md` (`5e83c73a…b6354c`), no returns (`logs/RUN_LOG.md#2026-12-07`). Earlier: G5 (agent + review packet), cleared by Gomathy S. on 2026-12-06: `--no-llm` run `isa-20261206T070023Z` completed to the attestation gate; every cluster has ≥ 2 filing links; 25 of 25 sampled links resolve on sec.gov (`link_check.py`, seed `12227732368492747101`) (`logs/RUN_LOG.md#2026-12-06`). Earlier: G4 (signals + pre-registration check), cleared by Gomathy S. on 2026-12-05: `--check-prereg` 28/28 pass; 50,446 eligible buys → 4,341 clusters (STRONG 518, WATCH 3,823); SKIP 23,303 buys (46.19% of eligible; 29.69% of all verified); T_strong 12; no returns read; `clusters.json` SHA-256 `77aaf3c8…e1d316` (`logs/RUN_LOG.md#2026-12-05`). Earlier: G3 (enrich + price coverage), cleared by Gomathy S. on 2026-11-20: in-scope coverage 81.96% (61,993 / 75,638; all-buys 78.98%); 11 of 11 halting checks pass; `enriched_buys.csv` SHA-256 `bd5fdf25…aaafd` (`logs/RUN_LOG.md#2026-11-20`). Earlier: G2 cleared 2026-11-05 for the study period 2023 Q2 – 2026 Q3 (98 of 98 halting checks; 78,495 buys, `a7ec5529…db75b16`; spot-check 25/25); G2 cleared 2026-11-04 for 2026 Q3; G1 cleared 2026-11-04 for 2023 Q1 – 2026 Q3.
 
 Lifecycle: `DRAFT → SPECIFIED → RUNNABLE-SAMPLE → RUNNABLE-LIVE → VERIFIED`
 
@@ -52,11 +52,13 @@ Lifecycle: `DRAFT → SPECIFIED → RUNNABLE-SAMPLE → RUNNABLE-LIVE → VERIFI
 - ~~Build the AGENT stage~~ (2026-12-05: `langgraph_pipeline.py`; re-run `isa-20261206T070023Z` with `--no-llm` paused at the attestation gate; review packet `reports/review_packet_isa-20261206T070023Z.md` (`a9b1a1cd…618afc`), NOT ATTESTED; supersedes `isa-20261206T023943Z` (archived, gitignored); TODO 10 closed, reason confirmed by Gomathy S.).
 - ~~AGENT decisions~~ (2026-12-05: no notes without a model; AI notes out of scope for v1; G5 = `--no-llm` run + seeded 25-link sample on sec.gov via `link_check.py`; attestation named `logs/attestations/insider-signal-agent-<run_id>.md`; status stays DRAFT).
 - ~~G5 link sample and gate decision~~ (2026-12-06: 25 of 25 sampled filing links resolve on sec.gov; G5 cleared).
-- Next: G6 attestation for run `isa-20261206T070023Z` (`logs/attestations/insider-signal-agent-isa-20261206T070023Z.md`), Rule 14 backtest.
+- ~~G6 attestation for run `isa-20261206T070023Z`~~ (2026-12-07: self-attestation recorded; G6 cleared; signal report written, no returns).
+- Next: Rule 14 backtest. Disclose the 2026-12-07 price exposure (one buy) with its results.
 
 ## Open decisions / blockers
 
-- G6 is a **self-attestation** (Gomathy S.) during development; external review pending.
+- G6 is a **self-attestation** (Gomathy S.) during development; external review pending. Cleared 2026-12-07 for run `isa-20261206T070023Z` only.
+- Recipe `attestation` frontmatter field: not set. SNICKERDOODLE reserves it for VERIFIED; the owner's decision is pending.
 - Survivorship risk: 8,808 buys have no price data (8,832 before the 2026-11-20 retry), concentrated in older quarters. They likely include delisted companies, plus some listed securities Yahoo did not return. Missing delisted stocks can bias results upward. Must be reported with the backtest.
 - Known limitation: 32 symbols are used by more than one issuer (729 buys); Rule 9 catches large price gaps but not all reuse.
 - See the `[TODO]` list in `recipes/insider-signal-agent.md`.
