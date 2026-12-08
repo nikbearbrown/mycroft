@@ -5,6 +5,33 @@ Newest entries at top.
 
 ---
 
+## 2026-12-07 — G6 attestation record saved for run `isa-20261206T070023Z` (self-attestation; report not yet written)
+
+**By:** Gomathy S. (self-attestation; external review pending) · **Recipe:** insider-signal-agent v0.1.0 (DRAFT)
+
+- Record `logs/attestations/insider-signal-agent-isa-20261206T070023Z.md`, SHA-256
+  `7411d1bb37a0e5ae9822140c22bf92102820c1168688fba8b27aa01437344b7d`; `check_attestation` reports no problems.
+- Review: 5 STRONG clusters drawn by Claude (seed `1345668390440083216`). C02794 (Xerox Holdings Corp) was
+  checked in full by the owner on sec.gov: 4 filings, 4 distinct owner CIKs, code P, `aff10b5One` false.
+  The score was recomputed by hand under Rule 13 as 14, matching the packet, and the STRONG conditions hold.
+  Claude cross-checked the 4 filings against `enriched_buys.csv`: all match. The other 4 sampled clusters
+  were not checked.
+- Break attempt: `python langgraph_pipeline.py --resume isa-20261206T070023Z --checkpoint-db <copy>` with no
+  record in place → exit 2, "NOT attested; no report", no report written. It was run on a byte-identical copy
+  of `logs/checkpoints/agent.sqlite` (`ece8e333…a0d4`), because a refused resume routes the graph to END and
+  would end the run. The real checkpoint, run log and packet hashes are unchanged.
+- Not done: `--resume` on the real checkpoint (writes the report). G6 not logged as cleared. Recipe status
+  unchanged (DRAFT, `attestation: null`).
+
+## 2026-12-07 — Deviation: prices of one buy printed before the Rule 14 backtest
+
+While cross-checking filing 0000950170-25-077397 against `enriched_buys.csv` for G6, Claude's lookup printed
+that row's entry price and 21d/63d exit prices (column filter too narrow). No return field was printed and no
+return was computed. One buy of 78,495. Disclosed to the owner before the Rule 14 backtest; recorded under
+"Deviations disclosed" in the G6 attestation. Later lookups selected named columns only.
+
+---
+
 ## 2026-12-06 — Gate G5 (agent + review packet): cleared by Gomathy S.
 
 "G5 cleared by Gomathy S.: --no-llm run isa-20261206T070023Z completed to the attestation gate; every cluster has ≥ 2 filing links; 25 of 25 sampled links resolve on sec.gov."
