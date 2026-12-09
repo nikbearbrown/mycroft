@@ -7,9 +7,9 @@ description: |
   synthesizes evidence, and produces a scored assessment with citations.
 
 status: DRAFT          # 2 gates still open; SPECIFIED requires zero
-todos_open: 2
-recipe_version: 0.3.0
-last_gate: "signal-validation, 2026-08-22, logs/RUN_LOG.md#2026-08-22 (Muskan Khandelwal)"
+todos_open: 1
+recipe_version: 0.4.0
+last_gate: "supervisor-routing, 2026-12-09, logs/RUN_LOG.md#2026-12-09 (Muskan Khandelwal)"
 attestation: null
 
 inputs:
@@ -64,11 +64,33 @@ phase_gates:
     owner: "Muskan Khandelwal"
 
   - name: "Supervisor routing review (Phase 2)"
-    status: "[TODO]"
+    status: "[CLEARED]"
+    cleared_by: "Muskan Khandelwal"
+    cleared_date: "2026-12-09"
     description: |
-      Operator reviews Langfuse trace of supervisor's agent-routing decisions.
-      Evidence: Trace ID logged in RUN_LOG.md, with operator sign-off on quality.
-    owner: "Operations lead (TBD)"
+      Operator reviews the Langfuse trace of the supervisor's agent-routing
+      decisions.
+
+      This gate was UNSATISFIABLE AS WRITTEN until 2026-10-11. The Langfuse
+      handler was attached in get_llm(), so every call opened its own root
+      trace: one brief arrived as roughly 20 unrelated rows named
+      "ChatBedrockConverse" with no way to tell which agent made which call.
+      There was no routing trace to review, and a trace ID logged against that
+      architecture would have identified a single LLM call, not a brief.
+      Platform commit 37ed200 moved the handler to the graph run via
+      trace_config(), so the supervisor, each specialist and its tool calls now
+      nest under one named trace per brief.
+    evidence:
+      - "Platform commit 37ed200 (2026-10-11) — trace_config() in agents/llm.py"
+      - "agents/supervisor.py — graph.invoke(..., config=trace_config(company_name))"
+      - "logs/RUN_LOG.md#2026-12-09 — gate decision, who/what/when"
+    evidence_gap: |
+      INCOMPLETE. The gate text requires a trace ID logged in RUN_LOG.md. The
+      owner has reviewed traces, but no specific trace ID has been recorded.
+      Until one is pasted into the 2026-12-09 log entry, the provenance chain
+      for this clearance ends at "the owner says so" rather than at an artifact
+      (P3). Tracked as an open issue.
+    owner: "Muskan Khandelwal"
 
   - name: "Brief approval (Phase 2)"
     status: "[TODO]"
@@ -151,10 +173,69 @@ evaluation:
       The full eval, which generates real briefs, requires a live environment and
       is run manually: `python evaluation/eval_runner.py`.
 
+human_review:
+  added: "2026-09 to 2026-12 (platform; frontend/review.html committed in 1fd965a, auth UNCOMMITTED)"
+  status: |
+    MECHANISM EXISTS, GATE CANNOT CLOSE ON IT. api/auth.py and
+    collector/manage_users.py are uncommitted in the platform repo, so there is no
+    commit hash to cite as evidence. Under P3 a gate clearance needs an artifact,
+    not a working directory. Commit there first.
+
+  flagging:
+    function: "compute_confidence() in agents/scoring.py:347"
+    rule: "needs_review = overall != 'high' or bool(anomalies)"
+    nature: |
+      Deterministic and count-based — no LLM call, so it is fast and reproducible.
+      This is the machine half of P4: the machine decides a brief needs looking at;
+      it never decides the brief is adequate.
+    anomaly_check: |
+      Flags when >= 40% of a company's signals share one date (and >= 15 signals):
+      "likely a noisy single collection run, not distinct events".
+    surfaced_as: "brief_cache.review_status — 'needs_review' or 'auto_ok'"
+
+  roles:
+    viewer: "Default. Search companies and read briefs — everything the public page does."
+    analyst: "Additionally works the review queue: approving or correcting flagged briefs."
+    rationale: |
+      Reading is deliberately left open, so the only thing a login protects is the
+      ability to CHANGE a brief. The platform states the threat model plainly: this
+      stops a casual viewer approving something; it is not a defence against a
+      determined attacker, and the API is served over plain HTTP in development.
+    accounts: |
+      No self-service signup by design — accounts are created deliberately via
+      collector/manage_users.py by whoever runs the system. Passwords are always
+      prompted, never passed as arguments, so they do not reach shell history or
+      the process list.
+
+  accountability:
+    column: "brief_cache.reviewed_by (added alongside reviewed_at, review_notes)"
+    why: |
+      From the platform's own migration comment: "Who signed off, not just that
+      someone did. Without this the audit trail records a timestamp and notes but
+      no accountable person, which is the thing a procurement review actually
+      needs." This is P4's named-human requirement implemented in the schema.
+
+  interface: "frontend/review.html — Review queue; analyst sign-in; per-company approve/correct"
+  endpoints: ["/auth/login", "/auth/me", "/review-queue", "/review/{id}"]
+
 known_issues:
   - |
-    [BLOCKER] Wrong-entity claims are reaching finished briefs, not just the signal
-    table. A Scale AI brief captured 2026-08-26 in evaluation/labeled_briefs.csv
+    [PARTIAL — fixed for 1 of 50 companies] Wrong-entity claims reaching finished
+    briefs. Platform commit 58a214c (2026-09-11) added a `common_word_name` flag
+    and ordinary-word rejection: when a vendor name is also ordinary English, text
+    where the name appears only as a verb or compound modifier is rejected
+    ("SambaNova Raised $1 Billion To Scale AI Inference", "gigawatt-scale AI data
+    centres"). Judged on the headline or paper title only, never on the generated
+    summary — the summary is written about the misattributed article and names the
+    tracked vendor cleanly, which would mask the collision being tested for.
+    Scale AI also gained 8 exclude_terms.
+    STILL OPEN: `common_word_name` is set on 1 of 50 companies (Scale AI only).
+    Adept, Writer, Notion, Glean, Modal and Replicate remain unprotected. The flag
+    is gated per company deliberately — the patterns that catch "to scale AI" would
+    also strip legitimate phrasing like "according to the OpenAI team" for a
+    distinctive name — so each vendor needs a judged decision, not a bulk toggle.
+    Original finding (2026-08-26), retained because it is the evidence:
+    a Scale AI brief captured in evaluation/labeled_briefs.csv
     attributes to Scale AI: "a Rs 170 Cr raise by Elevate Education", "a $2.2 million
     raise by SambaNova", and "a $900m credit facility to scale AI data centers" —
     two other companies' funding rounds plus "scale AI" used as an ordinary verb
@@ -191,8 +272,21 @@ known_issues:
     [BLOCKER] Signal coverage counts are unknown. Every per-source figure in this
     recipe predates the purge. Recount before any of them is cited.
   - "[BLOCKER] Brief approval gate not logged — no procurement review record (Phase 2)"
-  - "[BLOCKER] Supervisor routing gate not logged — no Langfuse trace reviewed (Phase 2)"
-  - "[BLOCKER] Groq token limit at company #33 of 50 batch — Phase 3 batch job blocked"
+  - |
+    [RESOLVED 2026-12-09] Supervisor routing gate. Cleared — see phase_gates.
+    Residual: the specific Langfuse trace ID is still not recorded in RUN_LOG.
+  - |
+    [QUANTIFIED, WORKED AROUND] Groq token limit. Now measured rather than
+    estimated (collector/crontab.txt): Groq's limit is 8,000 tokens per MINUTE and
+    the entity-check prompt costs ~1,800 tokens per headline, so a full 50-company
+    pass runs at roughly four headlines a minute and takes hours. News collection
+    is therefore scheduled NIGHTLY (02:10), not every 2 hours as originally
+    planned — a two-hourly schedule would overlap itself. EDGAR runs twice daily
+    (07:00, 19:00), GitHub every 6 hours.
+    Phase 3 batch now EXISTS as local cron, moved off the EC2 paths the crontab
+    previously carried. The limit is worked around and quantified, not solved.
+    Note: the schedule also exists to keep the Supabase and Neo4j free tiers from
+    pausing, which they have done repeatedly while nothing was running.
   - |
     [IMPROVEMENT] No used_in_brief tracking. The column does not exist, so the audit
     "which signals actually made it into the brief?" cannot be run from the table.
@@ -203,9 +297,16 @@ architecture:
   supervisor: |
     LLM (AWS Bedrock Nova Micro) receives company_name and verified signals from all 4 sources.
     Routes agent calls in dependency order: financial → technology → news → personnel → competitive.
-    Each agent call is traced in Langfuse (v3 client: CallbackHandler() reads credentials
-    from the environment and takes no kwargs; flushing is get_client().flush(), not a
-    handler method — see agents/llm.py). Supervisor decides next agent based on collected signals.
+    Tracing is per BRIEF, not per call (platform commit 37ed200, 2026-10-11).
+    get_llm() deliberately carries no callback: attaching the Langfuse handler there
+    gave every call its own root trace, so one brief arrived as ~20 unrelated rows
+    named "ChatBedrockConverse" with no way to tell which agent made which call.
+    trace_config(company_name) attaches the handler to the graph run instead, and
+    langchain-core's ambient run config propagates it down, so the supervisor, each
+    specialist and its tool calls nest under one named trace.
+    Langfuse v3 client: CallbackHandler() reads credentials from the environment and
+    takes no kwargs; flushing is get_client().flush(), not a handler method.
+    Supervisor decides next agent based on collected signals.
     Final synthesis stage aggregates all agent outputs into the 6-section brief.
 
   unknown_enforcement: |
@@ -221,6 +322,24 @@ architecture:
     COMPETITIVE POSITION with "a prominent player in the AI development space"
     instead of admitting it had nothing. Enforcement makes the honest answer
     structural instead of hoped-for.
+
+  runtime_hardening: |
+    Added 2026-09 to 2026-11 (platform commits c115926, 72a97a5, 1fd965a):
+    - create_react_agent -> langchain.agents.create_agent (agents/specialists.py);
+      the former is deprecated in langgraph-prebuilt 1.1.0. LangChain pins gained
+      upper bounds at the same time.
+    - Bedrock calls bounded explicitly: connect 10s, read 30s, 3 attempts. A brief
+      makes 7+ calls, so one hung socket stalls the whole graph, and botocore's
+      default 60s read timeout is far too patient for a request a user waits on.
+    - collector/models.py centralises model IDs. Groq retired
+      llama-3.3-70b-versatile with no notice, breaking the news and EDGAR
+      collectors at once because three files each hardcoded the string. A model ID
+      is a dependency that cannot be pinned like a pip package, so it lives in one
+      place and is overridable by env var.
+    - collector/settings.py replaces 36 scattered os.getenv calls. A typo'd key
+      previously fell back to its default silently and the system ran on wrong
+      config. settings.require(...) reports every missing key at once, at startup,
+      instead of failing halfway through a collection with rows already written.
 
   data_sources:
     - name: "EDGAR (10-K, 10-Q, 8-K filings)"
@@ -271,9 +390,21 @@ architecture:
         Three layers (collector/news_collector.py):
         (1) news_query() injects -"namesake" exclusions into the Google News RSS query;
         (2) check_entity vets the headline deterministically;
-        (3) the LLM classifier returns about_company as its FIRST field, instructed to
-            answer false when uncertain. Layer 3 is a JUDGMENT and fails OPEN — on a
-            Groq error or unparseable response about_company defaults to true.
+        (3) the LLM classifier, REWRITTEN 2026-09-11 (platform commit bda9992) to
+            force evidence before judgment. It must now emit, in order:
+              quoted_evidence  - the exact phrase containing the company name
+              grammatical_role - proper_noun_entity | common_word_or_verb |
+                                 different_organization
+              about_company    - true ONLY IF role == proper_noun_entity AND that
+                                 entity plausibly is the AI/ML vendor
+            The substitution test is explicit: if swapping a synonym ("grow" for
+            "scale") leaves the sentence making identical sense, it is the verb and
+            not the company. The Elevate Education and SambaNova headlines found in
+            evaluation/labeled_briefs.csv are now worked examples in the prompt.
+            When about_company is false the classifier must set signal_type "other"
+            and importance_score 0.
+            Layer 3 remains a JUDGMENT and still fails OPEN — on a Groq error or
+            unparseable response about_company defaults to true.
       refresh: daily
       owner: "Data ingest (Phase 1)"
 

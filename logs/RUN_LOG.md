@@ -645,6 +645,135 @@
     produced a branch whose recipe claims six working steps and whose gate-4 record asserts all six
     compile, while two scripts did not exist. Steps 4-5 were carried along deliberately.
 - **Open issues:**
+  - [BLOCKER] No accuracy rate exists. `labeled_briefs.csv` has 6 queued claims and an
+    empty `accurate` column — the machine half runs, the human half has not started.
+    No accuracy figure may be quoted for this system (P3).
+  - [BLOCKER] Common-word vendors still lack exclusion lists (above).
+  - [GATE OPEN] Supervisor routing review (Phase 2) — no Langfuse trace reviewed.
+  - [GATE OPEN] Brief approval (Phase 2) — no procurement owner review process.
+  - [BLOCKER] Per-source signal counts still stale (pre-purge). Recount before citing.
+  - [BLOCKER] Groq token limit at company #33 of 50 — Phase 3 batch job still blocked.
+  - [OPEN] `eval_runner.py` is not wired to any Mycroft phase gate. It reports; nothing
+    yet requires it to pass before a brief ships. Deliberate for now — a gate is a hard
+    stop and needs a named owner.
+
+## 2026-12-09 -- Entity fix for common-word names, evidence-citing classifier, review queue; supervisor routing gate cleared
+
+- **Recipe:** vendor-intelligence-brief v0.3.0 -> v0.4.0 (stays DRAFT).
+- **Inputs:** Six commits in MuskanKhandelwal/AI-Vendor-Intelligence-Platform, branch
+  `main`, spanning 2026-09-11 to 2026-11-18, plus 13 uncommitted files:
+  - `58a214c` (09-11) Reject company names used as ordinary words — entity_filter.py, seed_companies.json
+  - `c115926` (09-11) Migrate to create_agent; LangChain pins bounded
+  - `bda9992` (09-11) Replace retired Groq model; rewrite CLASSIFICATION_PROMPT; fix traces
+  - `37ed200` (10-11) Langfuse: one trace per brief
+  - `72a97a5` (10-19) collector/models.py; Bedrock timeouts and retries
+  - `1fd965a` (11-18) collector/settings.py (+149 in this commit; 156 lines now);
+    frontend/review.html (+366 in this commit; 479 lines now); logging overhaul
+  - UNCOMMITTED: `api/auth.py` (183L), `collector/manage_users.py` (150L), `app_users`
+    table, `brief_cache.reviewed_by`, review endpoints, crontab rewrite
+- **Commands:** Read all six commits and the uncommitted diff; counted
+  `common_word_name` coverage from seed_companies.json; read the needs_review rule at
+  agents/scoring.py:347; updated recipe, schema, DATA_CONTRACT and this log; ran
+  `node scripts/conformance.mjs` and `npm run verify`.
+
+- **[GATE CLEARED] Supervisor routing review (Phase 2)** — Muskan Khandelwal, 2026-12-09.
+  - *What the gate asked for:* an operator review of the Langfuse trace of the
+    supervisor's routing decisions, evidenced by a trace ID logged here.
+  - *Why it could not have been met before:* the Langfuse handler was attached inside
+    `get_llm()`, so every call opened its own root trace. One brief arrived as roughly
+    20 unrelated rows named "ChatBedrockConverse" with no way to tell which agent made
+    which call. A trace ID logged against that architecture would have identified a
+    single LLM call, not a brief's routing. The gate was unsatisfiable as written from
+    2026-07-09 until 2026-10-11.
+  - *What changed:* `37ed200` moved the handler to the graph run via `trace_config()`;
+    langchain-core's ambient run config propagates it, so the supervisor, each
+    specialist and its tool calls nest under one named trace per brief.
+  - *Evidence gap, stated plainly:* no specific trace ID has been recorded. The
+    clearance rests on the owner's statement that traces were reviewed. Until a trace
+    ID is pasted into this entry the provenance chain ends at an assertion rather than
+    an artifact (P3). Listed as an open issue below.
+
+- **[PARTIAL FIX] Common-word vendor names (`58a214c`).** The 2026-08-26 BLOCKER —
+  wrong-entity claims reaching finished briefs — is fixed for one company.
+  `entity_filter.py` gained `_is_generic_occurrence()`, rejecting text where the name
+  appears only as a verb or compound modifier. Two rules: a verbal lead
+  (to/and/how/that/help/will/can/...) followed by at most two lowercase words, with
+  intervening words required to be lowercase so "to Microsoft and OpenAI" does not read
+  as a verb phrase; and a wholly-lowercase hyphenated prefix ("gigawatt-scale"). ALL
+  occurrences must be generic, so text that uses the words loosely but also names the
+  company properly is kept. Judged on the headline or paper title only and never on the
+  generated summary — the summary is written about the misattributed article and names
+  the tracked vendor cleanly, which would mask the collision being tested for.
+  `news_query()` now also excludes `exclude_terms` upstream.
+  - *Coverage:* `common_word_name` is set on **1 of 50** companies (Scale AI, which also
+    gained 8 exclude_terms). **Adept, Writer, Notion, Glean, Modal and Replicate — the
+    six named in the 2026-08-26 entry — remain unprotected.** The flag is gated per
+    company deliberately: the patterns that catch "to scale AI" would also strip
+    legitimate phrasing for a distinctive name. Enabling it is a judged per-vendor
+    decision, not a bulk toggle. The blocker downgrades to PARTIAL; it does not close.
+
+- **[IMPROVEMENT] The news classifier must now cite its evidence (`bda9992`).**
+  `CLASSIFICATION_PROMPT` was rewritten to emit, in order, `quoted_evidence` (the exact
+  phrase containing the name), `grammatical_role` (`proper_noun_entity` /
+  `common_word_or_verb` / `different_organization`), and only then `about_company` —
+  true only if the role is `proper_noun_entity` and that entity plausibly is the AI
+  vendor. The substitution test is explicit: if a synonym ("grow" for "scale") leaves
+  the sentence making identical sense, it is the verb, not the company. The Elevate
+  Education and SambaNova headlines captured in `evaluation/labeled_briefs.csv` are now
+  worked examples in the prompt. These remain model judgments, but the decision is now
+  auditable — a reviewer can see which phrase it rested on, not only the verdict.
+
+- **[MECHANISM, NOT YET CITABLE] Human review queue (uncommitted).** `api/auth.py`
+  (bcrypt + stateless JWT; `JWT_SECRET` has no default, because a fallback secret would
+  make every deployment forgeable by anyone who read the source), two roles, a CLI-only
+  account tool with no self-service signup, `frontend/review.html`, and the `app_users`
+  table. Flagging is deterministic: `compute_confidence()` sets
+  `needs_review = overall != "high" or bool(anomalies)` with no LLM call, plus an anomaly
+  rule for >= 40% of signals sharing one date. The accountability column
+  `brief_cache.reviewed_by` carries the principle in its own migration comment: who
+  signed off, not just that someone did.
+  - *Why gate 3 does not close:* this code is **uncommitted**. A gate clearance needs an
+    artifact to cite, and a working directory is not one (P3). Commit upstream first.
+
+- **[QUANTIFIED] The Groq blocker.** `crontab.txt` records the real figures: Groq's limit
+  is 8,000 tokens per minute and the entity-check prompt costs ~1,800 tokens per
+  headline, so a 50-company pass runs at roughly four headlines a minute and takes hours.
+  News is therefore nightly (02:10), not two-hourly as planned — that schedule would
+  overlap itself. EDGAR runs 07:00 and 19:00, GitHub every 6 hours. Phase 3 batch now
+  exists as local cron, moved off the EC2 paths the file previously carried. The schedule
+  also exists to stop the Supabase and Neo4j free tiers pausing, which they have done
+  repeatedly while nothing ran. Worked around and measured, not solved.
+
+- **[IMPROVEMENT] Runtime hardening (`c115926`, `72a97a5`, `1fd965a`).**
+  `create_react_agent` -> `langchain.agents.create_agent` (deprecated in
+  langgraph-prebuilt 1.1.0); Bedrock bounded at connect 10s / read 30s / 3 attempts,
+  because a brief makes 7+ calls and botocore's default 60s read timeout is too patient
+  for a request a user waits on; `collector/models.py` centralises model IDs after Groq
+  retired `llama-3.3-70b-versatile` without notice and broke two collectors that each
+  hardcoded the string; `collector/settings.py` replaces 36 scattered `os.getenv` calls
+  where a typo'd key silently fell back to a default and the system ran on wrong config.
+
+- **Outputs:**
+  - `recipes/vendor-intelligence-brief.yaml` v0.4.0 — gate 2 `[CLEARED]`, `todos_open`
+    2 -> 1, new `human_review:` section, new `architecture.runtime_hardening`, classifier
+    and tracing updated, Scale AI issue downgraded, Groq blocker quantified
+  - `data/verified/ai_company_signals-schema.yaml` v0.4.0 — common-word mitigation
+    documented with its coverage limit; classifier evidence fields recorded as judgments
+  - `DATA_CONTRACT.md` — `brief_cache` and `app_users` registered; three rules added
+  - This entry
+- **Result:** Two of three gates cleared. Recipe stays **DRAFT** — SPECIFIED requires
+  zero open TODOs and gate 3 remains open. No attestation.
+- **Open issues:**
+  - [EVIDENCE GAP] No Langfuse trace ID recorded for the gate-2 clearance. Paste one into
+    this entry to complete the chain.
+  - [GATE OPEN] Brief approval (Phase 2). Mechanism built but uncommitted upstream.
+  - [PARTIAL] `common_word_name` covers 1 of 50 companies; six known-risky vendors remain.
+  - [BLOCKER] No accuracy rate exists. `evaluation/labeled_briefs.csv` still has an empty
+    `accurate` column — unchanged since 2026-08-26.
+  - [BLOCKER] Per-source signal counts still stale (pre-purge, 2026-08-07). Recount.
+  - [OPEN] 13 files uncommitted in the platform repo, including the entire auth layer.
+    Mycroft again documents work with no hash to cite for that portion.
+  - [OPEN] `eval_runner.py` still wired to no Mycroft phase gate.
   - [OPEN] Live mode remains unimplemented, and is now explicitly declined rather than merely
     pending. Reopening requires the four preconditions in the gate-5 record.
   - [OPEN] The step-scoped `TYPE_CONTRACT` in steps 3 and 4 is still not a promoted schema. If
@@ -1139,3 +1268,148 @@
   contributor's recent work, so it is recorded here rather than edited.
 - **Open issues:** `congressional-signals/` NaN; the ten subsystems remain
   `reviewed: false`; `scenariostresstestingagent` still reads DRAFT.
+
+## 2026-11-27 -- scenariostresstestingagent: sample run reviewed and signed off; DRAFT -> RUNNABLE-SAMPLE
+
+- **Recipe:** `recipes/scenariostresstestingagent.md` v0.4.0 (body unchanged; frontmatter
+  `status` and `last_gate` only).
+- **Signed off by:** Uday S, 2026-11-27. Decision: approve promotion to
+  `RUNNABLE-SAMPLE`. Live execution stays blocked: there is no gate 5 approval record.
+- **Where it ran:** a clean scratch copy of HEAD `6b7b6ae` (`git archive`), following the
+  author's practice, so no committed artifact was overwritten. Windows, Python 3.10.6.
+- **Ran / saw / expected:**
+
+  | Ran | Saw | Expected |
+  |---|---|---|
+  | `snickerdoodle run scenariostresstestingagent --sample` | all 6 steps, exit 0 | all 6 steps complete |
+  | outputs vs the committed artifacts | 0 real differences once CRLF, path separators and timestamps are normalised | reproducible results |
+  | clean corpus (12 requests) | 12 accepted at step 3, 11 stress-tested, 1 stopped at the Groq handoff, 0 duplicates, 0 of 4 stop conditions | every valid request processed; custom scenario stops at the model handoff |
+  | defective corpus (10 planted defects; author's committed run) | 10 of 10 rejected at step 3, each with the reason the manifest's catalogue describes | every planted defect caught |
+  | `scenariostresstestingagent-self-test.py` | 27/27, 12/12 deliberate breaks caught, 1 skipped | pass |
+  | `scenariostresstestingagent-parity-check.py` | 24/24 identical to the original code | pass |
+  | `scenariostresstestingagent-report-self-test.py` | 31/31 | pass |
+  | `scenariostresstestingagent-ingest-self-test.py` | 36/37 | 37/37 (author's run) |
+  | `live_call_performed` across the run's logs | `false` in all 3 | no live call in sample mode |
+  | run envelope (gate 2) | `mode: sample` | sample declared before ingest |
+
+- **The one self-test miss is a Windows false alarm.** The check expects every output path
+  to start with `data/raw/<slug>/ingest/` written with forward slashes; on Windows the script
+  reports backslash paths, so all four files -- which are exactly in that folder -- are
+  listed as "outside". It would pass on POSIX. Same root cause as the OS-native paths in this
+  agent's verified data noted on 2026-11-05. Not changed: the test is the author's.
+- **Two judgment calls, made by the signer.** The author held the status at DRAFT because two
+  preserved n8n script-mapping lines in "Existing Recipe Notes" still read `[TODO: DEV]`.
+  Judged not open: `scripts/tools/scenariostresstestingagent-produce-human-report.py` exists;
+  `scripts/tools/scenariostresstestingagent-respond-to-webhook.py` does not and should not in
+  sample mode -- replying to the caller is an external write, and step 5 records it as an
+  approval-required handoff.
+- **Known issues, accepted as non-blocking for sample status:**
+  - three gate tests cannot fail as written: gate 1 ends in `|| true`; gate 3's
+    `find ... -exec python3 -m json.tool` exits 0 even when a file is invalid (checked with a
+    deliberately broken file); gate 6 tests a file named with the literal placeholder
+    `[DATE]`. Each gate's substance was checked by hand instead: the envelope declares
+    sample, conformance confirms every JSON file parses, and the dated log and report exist.
+  - steps 3 to 6 read the fixture folder directly rather than step 2's output (the author's
+    own open issue of 2026-11-09).
+- **Lifecycle evidence:** DRAFT -> SPECIFIED on zero open todos, each of the six DEV closures
+  recorded in the recipe and the two legacy lines judged above; SPECIFIED -> RUNNABLE-SAMPLE on
+  a completed sample run, conformance passing, and the audits generated
+  (`data/verified/scenariostresstestingagent/*/validate-audit.md`, `quality-notes.md`) and
+  read in this review.
+- **Not done:** no live run, no attestation, no gate decision records under
+  `logs/gate-decisions/` (not required for this transition). The scratch copy's outputs were
+  not committed; the committed artifacts stand as the evidence, since the run reproduced them.
+
+## 2026-12-01 -- snickerdoodle check: report gate tests that cannot fail or cannot pass
+
+- **Artifact:** `scripts/snickerdoodle.mjs` (this author's file throughout). New function
+  `gateTestDefects()`, called from `checkRecipe()` for every gate. Two new finding kinds,
+  both severity `defect`: `gate-test-cannot-fail` and `gate-test-cannot-pass`.
+- **Why:** reviewing `market-sentiment-analysis-part-1` (October) and
+  `scenariostresstestingagent` (2026-11-27) by hand turned up gate tests that pass or fail
+  regardless of what is on disk. Nothing in the repo reported them.
+- **The four shapes, all copied from the recipe template:**
+  - `... || true` at the end: always exits 0 (gate 1).
+  - `find ... -exec cmd {} \;`: find ignores the command's exit status with `\;`, so an
+    invalid file still exits 0 (gate 3). `{} +` propagates it.
+  - `X || rg "<marker>" <this recipe>` as the last alternative: the marker is in the test's
+    own text, which is in the recipe being searched, so the search always succeeds (gates 4
+    and 5). This holds for any fixed string a test searches its own recipe for.
+  - a literal `[DATE]` in a path: unquoted, the shell reads it as one character from
+    {D, A, T, E}, so the test never finds the dated file and always fails (gate 6).
+- **Result:** `check --all` 15 defects -> 494. The new findings sit in **95 of 97 recipes**,
+  reported as one template-wide defect. `contradiction-detection-agent` is the only recipe
+  with no defects; `gru` has no gate tests to judge.
+- **Two promoted recipes are affected.** `market-sentiment-analysis-part-1` gates 1, 3 and 6
+  (its gates 4 and 5 were rewritten in October and are correctly not flagged);
+  `scenariostresstestingagent` gates 1, 3, 4, 5 and 6, as recorded in its 2026-11-27 sign-off.
+  Neither status changes: both promotions checked each gate's substance by hand.
+- **Tested:** the detector in isolation against 15 cases, 15 as expected. Each broken shape is
+  caught, and these are correctly not flagged: a plain `test -f`, `json.tool` on one file,
+  `find -exec ... {} +`, a fallback that searches a different file, a regex anchored with `^`
+  that cannot match its own line, a search earlier in an `||` chain, a typed `[TODO: DEV]`
+  marker, and `|| true` in the middle of a chain. `npm run verify` passes (1,914 files).
+  `check --all` exits 1 before and after, and nothing in CI, hooks or npm scripts runs it, so
+  no build can break.
+- **Not changed:** no recipe. Detection is by shape from the text; nothing is executed.
+- **Open:** fixing the tests is the authors' work across 95 recipes. A tested replacement
+  for each shape would make that request easy to accept. `snickerdoodle gate` still records
+  an approval when a test that cannot fail passes; it could say so in the record.
+
+## 2026-12-08 -- retail-investor-anxiety-index: frozen sample corpus and step 1 (verify provenance), sample mode
+
+- **Why this recipe:** one of 82 recipes with no sign of ownership -- no step script, no
+  commit beyond repo-wide sweeps, no data, no RUN_LOG entry, no branch on origin or upstream.
+  The original n8n workflow was opened with the maintainer's explicit permission (it sits in
+  quarantined `data/mycroft-main/`).
+- **What the original does:** fetches r/wallstreetbets, r/investing and r/stocks; cleans
+  (1A) and filters (1B) the titles; scores each with a keyword list (Keyword Pre-Scorer); asks
+  a model five questions (anxiety per post, narrative velocity, herd detection, conviction vs
+  uncertainty, crowd-cycle stage); combines them in a Signal Aggregator; writes to Supabase and
+  serves a dashboard. Model: `claude-sonnet-4-20250514` via n8n's credential store. No real
+  credentials in the file; the Supabase key is a placeholder.
+- **Added:**
+  - `data/raw/retail-investor-anxiety-index/sample/` -- clean set (24 invented posts, 8 per
+    subreddit, fictional tickers FAKEA-FAKEE) and defective set (15 planted defects, D01-D15,
+    two readable files and one truncated file), `fixture-manifest.json` with a defect catalogue
+    naming the step and output field that must catch each, and `FIXTURE_MANIFEST.md`.
+  - `data/raw/retail-investor-anxiety-index/run-envelope.json` -- sample mode, frozen clock
+    2026-12-08T12:00:00Z, live calls not approved.
+  - `scripts/tools/retail-investor-anxiety-index-verify-provenance.py` -- step 1. Implements
+    exactly the recipe's documented flags, `--sample` and `--no-write`, so the recipe needed no
+    edit. `--sample` refuses to run without a sample envelope.
+  - `scripts/tools/retail-investor-anxiety-index-self-test.py` -- fixture and step-1 checks,
+    including six deliberate breaks.
+- **The original's own behaviour on the fixtures is recorded, not assumed.** Its five
+  deterministic code nodes were executed unchanged over both sets with n8n's globals shimmed
+  and no model outputs (which is what a sample run has). Results are in the manifest's
+  `original_behaviour`. Every planted defect behaves as the catalogue predicts:
+  - 1A drops the crosspost duplicate, the child with no `data` object and the untitled post
+    without reporting any of them; 1B drops the three-word and emoji-only titles the same way
+    (15 posts in, 12 after 1A, 10 after 1B);
+  - both identical id-less posts are kept; `"1.2k"` becomes `null` silently;
+  - `YOLO` and `WSB` are extracted as tickers;
+  - **r/stocks scores 50 from 0 posts** -- the Signal Aggregator's default, not a measurement.
+- **Worth knowing for the report later:** on the clean set the index is also 50, and there it
+  is a real average (50.08 over 24 posts). In the original's output a measured 50 and an
+  invented 50 cannot be told apart. A later parity check must therefore compare per-post and
+  per-subreddit scores, not the headline index alone.
+- **Commands:**
+  - `snickerdoodle run retail-investor-anxiety-index --step verify-provenance --sample`: exit 0;
+    13 declared, 11 required, all present; D01 `OK_UNPARSEABLE_AS_EXPECTED`; no approval record.
+  - `python3 scripts/tools/retail-investor-anxiety-index-self-test.py`: 30/30 as expected.
+  - Mutation check: three bugs planted in a scratch copy of step 1 (missing source no longer
+    stops; `--no-write` ignored; a repaired D01 not detected), 3/3 caught by the intended check.
+  - `snickerdoodle check retail-investor-anxiety-index`: no flag mismatches; its 5 findings are
+    the template's gate tests that cannot fail or pass (see 2026-12-01).
+  - `npm run verify`: passed (1,996 files).
+- **Not changed:** the recipe. Its body is another author's (2026-06 import), so step 1's
+  `[TODO: DEV]` stays open in the text and `todos_open` stays as it is; closing it needs that
+  edit agreed. Status stays `DRAFT`. The legacy twin `n8n-retail-investor-anxiety-index.md` is
+  untouched.
+- **Assumption a human must confirm:** the 48-hour freshness window is the corpus's, not the
+  recipe's.
+- **Not covered by this corpus:** malformed or non-numeric model scores (the original turns a
+  non-numeric score into NaN and the whole average with it), narrative velocity across runs,
+  HTTP failures, the Supabase write and the dashboard.
+- **Next:** step 2 (ingest declared inputs) and step 3 (validate data shape).

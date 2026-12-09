@@ -1,0 +1,544 @@
+{
+  "recipe": "portfolio-price-fetcher",
+  "set": "clean",
+  "rows": [
+    {
+      "id": "C1",
+      "stage": "corpus",
+      "compares": "files in the folder against the files its manifest freezes",
+      "left": [
+        "AMD.json",
+        "GOOGL.json",
+        "META.json",
+        "MSFT.json",
+        "NVDA.json"
+      ],
+      "right": [
+        "AMD.json",
+        "GOOGL.json",
+        "META.json",
+        "MSFT.json",
+        "NVDA.json"
+      ],
+      "found": "agrees",
+      "note": "manifest: manifest.json"
+    },
+    {
+      "id": "C2",
+      "stage": "corpus",
+      "compares": "each file's SHA-256 against the frozen one",
+      "left": {
+        "files": 5,
+        "changed": []
+      },
+      "right": {
+        "files": 5,
+        "changed": []
+      },
+      "found": "agrees",
+      "note": "files in the folder and in the manifest only"
+    },
+    {
+      "id": "I1",
+      "stage": "step 2",
+      "compares": "corpus files against ingested + rejected",
+      "left": [
+        "AMD.json",
+        "GOOGL.json",
+        "META.json",
+        "MSFT.json",
+        "NVDA.json"
+      ],
+      "right": [
+        "AMD.json",
+        "GOOGL.json",
+        "META.json",
+        "MSFT.json",
+        "NVDA.json"
+      ],
+      "found": "agrees",
+      "note": "ingested 5, rejected 0, corpus 5"
+    },
+    {
+      "id": "I2",
+      "stage": "step 2",
+      "compares": "ingested hashes against the files now on disk",
+      "left": {
+        "ingested": 5,
+        "hash differs": []
+      },
+      "right": {
+        "ingested": 5,
+        "hash differs": []
+      },
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "I3",
+      "stage": "step 2",
+      "compares": "step 2's reference to step 1's record: the file named exists",
+      "left": "logs/portfolio-price-fetcher-provenance-2026-10-10.json",
+      "right": "exists",
+      "found": "agrees",
+      "note": "what step 1's own record says, quoted not judged: result \"pass\"; approval state: no approval record: live mode not approved; sample mode only"
+    },
+    {
+      "id": "V1",
+      "stage": "step 3",
+      "compares": "records step 3 saw against the files in the corpus",
+      "left": 5,
+      "right": 5,
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "V2",
+      "stage": "step 3",
+      "compares": "promoted + rejected against records seen",
+      "left": 5,
+      "right": 5,
+      "found": "agrees",
+      "note": "promoted 5, rejected 0"
+    },
+    {
+      "id": "V3",
+      "stage": "step 3",
+      "compares": "step 2's ingested + rejected against step 3's records seen",
+      "left": 5,
+      "right": 5,
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "V4",
+      "stage": "step 3",
+      "compares": "every file step 2 rejected is also rejected by step 3",
+      "left": [],
+      "right": [],
+      "found": "agrees",
+      "note": "step 3 judges more than step 2 does, so it may reject more"
+    },
+    {
+      "id": "V5",
+      "stage": "step 3",
+      "compares": "effective price and its source, recomputed from step 2's ingested body",
+      "left": {
+        "records": 5,
+        "differ": []
+      },
+      "right": {
+        "records": 5,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "regularMarketPrice unless null, absent or 0, then previousClose"
+    },
+    {
+      "id": "Q1",
+      "stage": "step 4",
+      "compares": "records step 4 saw against step 3's promoted",
+      "left": 5,
+      "right": 5,
+      "found": "agrees",
+      "note": "step 3's promoted_count"
+    },
+    {
+      "id": "Q2",
+      "stage": "step 4",
+      "compares": "verified + rejected against records seen",
+      "left": 5,
+      "right": 5,
+      "found": "agrees",
+      "note": "verified 5, rejected 0, duplicate groups 0"
+    },
+    {
+      "id": "Q3",
+      "stage": "step 4",
+      "compares": "coverage: present + missing against the tickers the workflow declares",
+      "left": [
+        "AMD",
+        "GOOGL",
+        "META",
+        "MSFT",
+        "NVDA"
+      ],
+      "right": [
+        "AMD",
+        "GOOGL",
+        "META",
+        "MSFT",
+        "NVDA"
+      ],
+      "found": "agrees",
+      "note": "step 4's own 'expected' list: ['NVDA', 'MSFT', 'GOOGL', 'META', 'AMD']"
+    },
+    {
+      "id": "Q4",
+      "stage": "step 4",
+      "compares": "every holding step 2 saw no file for is also missing in step 4",
+      "left": [],
+      "right": [],
+      "found": "agrees",
+      "note": "step 4 may list more, for example a holding whose only files were rejected as conflicting duplicates"
+    },
+    {
+      "id": "Q5",
+      "stage": "step 4",
+      "compares": "each verified price against the price step 3 promoted for that ticker",
+      "left": {
+        "verified": 5,
+        "differ": []
+      },
+      "right": {
+        "verified": 5,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "Q6",
+      "stage": "step 4",
+      "compares": "PRICE_FELL_BACK flags against verified records priced from previousClose",
+      "left": 2,
+      "right": 2,
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "S1",
+      "stage": "step 5",
+      "compares": "tickers in the summary against the verified tickers",
+      "left": [
+        "NVDA",
+        "MSFT",
+        "GOOGL",
+        "META",
+        "AMD"
+      ],
+      "right": [
+        "NVDA",
+        "MSFT",
+        "GOOGL",
+        "META",
+        "AMD"
+      ],
+      "found": "agrees",
+      "note": "from step 4"
+    },
+    {
+      "id": "S2",
+      "stage": "step 5",
+      "compares": "each currentPrice against the price carried from the earlier step",
+      "left": {
+        "stocks": 5,
+        "differ": []
+      },
+      "right": {
+        "stocks": 5,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "stage": "step 5",
+      "compares": "shares and buy price of each holding against the workflow's Define Portfolio node",
+      "left": {
+        "stocks": 5,
+        "differ": []
+      },
+      "right": {
+        "stocks": 5,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "S4",
+      "stage": "step 5",
+      "compares": "each holding's currentValue, costBasis, gainLoss and gainLossPct recomputed from its shares and prices",
+      "left": {
+        "stocks": 5,
+        "differ": []
+      },
+      "right": {
+        "stocks": 5,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "gainLossPct as toFixed(2) of gain / cost x 100"
+    },
+    {
+      "id": "S5",
+      "stage": "step 5",
+      "compares": "the summary's totals recomputed from the holdings (toFixed(2), exact binary value, half away from zero)",
+      "left": {
+        "totalStocks": 5,
+        "totalCurrentValue": "65098.13",
+        "totalCostBasis": "53800.00",
+        "totalGainLoss": "11298.13",
+        "totalReturn": "21.00"
+      },
+      "right": {
+        "totalStocks": 5,
+        "totalCurrentValue": "65098.13",
+        "totalCostBasis": "53800.00",
+        "totalGainLoss": "11298.13",
+        "totalReturn": "21.00"
+      },
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "stage": "step 5",
+      "compares": "step 5's log names this set's validated.json and portfolio-summary.json",
+      "left": [
+        "data/verified/portfolio-price-fetcher/clean/validated.json",
+        "data/verified/portfolio-price-fetcher/clean/portfolio-summary.json"
+      ],
+      "right": [
+        "data/verified/portfolio-price-fetcher/clean/validated.json",
+        "data/verified/portfolio-price-fetcher/clean/portfolio-summary.json"
+      ],
+      "found": "agrees",
+      "note": "logs/portfolio-price-fetcher-run-approved-tools-2026-10-10.json"
+    },
+    {
+      "id": "L1",
+      "stage": "step 6",
+      "compares": "the log's records_seen against records the last step saw",
+      "left": 5,
+      "right": 5,
+      "found": "agrees",
+      "note": "step 4's record_count"
+    },
+    {
+      "id": "L2",
+      "stage": "step 6",
+      "compares": "the log's counts of rejects, duplicates and flags against step 4's lists",
+      "left": {
+        "rejects": 0,
+        "duplicates": 0,
+        "flags": 2
+      },
+      "right": {
+        "rejects": 0,
+        "duplicates": 0,
+        "flags": 2
+      },
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "L3",
+      "stage": "step 6",
+      "compares": "steps the log says were completed against the steps that have outputs now (steps 1 to 5 by their output files)",
+      "left": [
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      "right": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "found": "differs",
+      "note": "the log lists fewer steps than have outputs; the recipe still marks step(s) [2, 4, 6] [TODO: DEV] (see recipe against scripts below)"
+    },
+    {
+      "id": "L4",
+      "stage": "step 6",
+      "compares": "every path the log names exists",
+      "left": {
+        "named": 14,
+        "missing": []
+      },
+      "right": {
+        "named": 14,
+        "missing": []
+      },
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "L5",
+      "stage": "step 6",
+      "compares": "the report's counting sentence against the log and step 4",
+      "left": {
+        "read": 5,
+        "verified": 5,
+        "of": 5,
+        "flags": 2,
+        "rejects": 0
+      },
+      "right": {
+        "read": 5,
+        "verified": 5,
+        "of": 5,
+        "flags": 2,
+        "rejects": 0
+      },
+      "found": "agrees",
+      "note": "read in the report's run summary"
+    },
+    {
+      "id": "L6",
+      "stage": "step 6",
+      "compares": "the report says step 2 has no script; whether step 2 has an output for this set",
+      "left": "report says step 2 has no script yet",
+      "right": "step 2 output exists",
+      "found": "differs",
+      "note": "the report says it, and the recipe still marks step 2 [TODO: DEV]"
+    }
+  ],
+  "counts": {
+    "compared": 28,
+    "agree": 26,
+    "differ": 2,
+    "not available": 0
+  },
+  "surfaced": {
+    "recipe against scripts": [
+      {
+        "step": 1,
+        "name": "Verify provenance",
+        "script": "scripts/tools/portfolio-price-fetcher-verify-provenance.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": false
+      },
+      {
+        "step": 2,
+        "name": "Ingest declared inputs",
+        "script": "scripts/ingest/portfolio-price-fetcher-ingest-inputs.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": true
+      },
+      {
+        "step": 3,
+        "name": "Validate data shape",
+        "script": "scripts/gigo/portfolio-price-fetcher-validate-data-shape.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": false
+      },
+      {
+        "step": 4,
+        "name": "Transform and quality check",
+        "script": "scripts/gigo/portfolio-price-fetcher-transform-quality-check.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": true
+      },
+      {
+        "step": 5,
+        "name": "Run approved tools",
+        "script": "scripts/tools/portfolio-price-fetcher-run-approved-tools.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": false
+      },
+      {
+        "step": 6,
+        "name": "Produce human report",
+        "script": "scripts/tools/portfolio-price-fetcher-produce-human-report.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": true
+      }
+    ],
+    "step 2 naming ledger": {
+      "holdings declared": [
+        "AMD",
+        "GOOGL",
+        "META",
+        "MSFT",
+        "NVDA"
+      ],
+      "holdings with no file named for them": [],
+      "files named for no declared holding": []
+    },
+    "step 2 rejects": [],
+    "step 3 rejects": [],
+    "step 4 flags": {
+      "by code": {
+        "PRICE_FELL_BACK": 2
+      },
+      "all": [
+        {
+          "ticker": "GOOGL",
+          "code": "PRICE_FELL_BACK",
+          "severity": "medium",
+          "detail": "regularMarketPrice was null; the previous close 166.0 was used, so this is yesterday's price, not today's"
+        },
+        {
+          "ticker": "META",
+          "code": "PRICE_FELL_BACK",
+          "severity": "medium",
+          "detail": "regularMarketPrice was 0; the previous close 590.0 was used, so this is yesterday's price, not today's"
+        }
+      ]
+    },
+    "step 4 duplicates": [],
+    "step 4 rejects": [],
+    "step 4 coverage": {
+      "expected": [
+        "NVDA",
+        "MSFT",
+        "GOOGL",
+        "META",
+        "AMD"
+      ],
+      "present": [
+        "NVDA",
+        "MSFT",
+        "GOOGL",
+        "META",
+        "AMD"
+      ],
+      "missing": []
+    },
+    "step 5 summary": {
+      "totalStocks": 5,
+      "totalCurrentValue": "65098.13",
+      "totalCostBasis": "53800.00",
+      "totalGainLoss": "11298.13",
+      "totalReturn": "21.00",
+      "lastUpdated": "2026-10-10T00:00:00.000Z",
+      "lastUpdatedFormatted": "10/10/2026, 12:00:00 AM"
+    },
+    "step 6": {
+      "agent log": "logs/portfolio-price-fetcher-2026-11-17.json",
+      "report": "reports/generated/portfolio-price-fetcher-2026-11-17.md",
+      "gate_decisions recorded in the log": 0,
+      "todo_items in the log": 3,
+      "stop_conditions listed": 4
+    },
+    "gate decisions on file for this recipe": []
+  },
+  "inputs_read": {
+    "data/mycroft-main/n8n-workflows/originals/n8n_Workflows/Portfolio_Visualization_Agent/Portfolio Price Fetcher.json": "74dd5d900358784613e916601cc63e951b1691dca473661d8c31007fd3a2c1e6",
+    "data/raw/portfolio-price-fetcher/ingest/clean/ingested.json": "b226bb1d2dcb5acbc524521a6d6a464d27de890b3db20f33607ecf19827590f4",
+    "data/raw/portfolio-price-fetcher/run-envelope.json": "3034740d152d0ab0682879a5087fe6dce850ff83fdb7df55fbff8ba52017cede",
+    "data/raw/portfolio-price-fetcher/sample/clean/AMD.json": "532888a5c92e46f5e3157d64bd22d717fd439656d598ed72a7eec41b1932ec2f",
+    "data/raw/portfolio-price-fetcher/sample/clean/GOOGL.json": "dbc623c1b7a48f8146ecd89f276bd4e085b9bdcb6400d3709c60de61f6e83eea",
+    "data/raw/portfolio-price-fetcher/sample/clean/META.json": "aa1eaca6a1807c30524a99f354eeb8316b211ac7e631317426bcf073bda33914",
+    "data/raw/portfolio-price-fetcher/sample/clean/MSFT.json": "d51610de8e6b5c9af01087bef3632d9e8aac96adcaacd3109df017770779b5c9",
+    "data/raw/portfolio-price-fetcher/sample/clean/NVDA.json": "2633560d6573501e8f6d89aece824be75fe5954dec51b6ce0e710283f2ed294c",
+    "data/raw/portfolio-price-fetcher/sample/manifest.json": "c6269ca187856eb3da2faec61b29ddda397be5f788353e2fa474350936de2a71",
+    "data/raw/portfolio-price-fetcher/sample/quality-manifest.json": "18f941fddae8fd63178f62c87d3371ef87ad261fdc8eef8e7f86f9576376fea0",
+    "data/verified/portfolio-price-fetcher/clean/portfolio-summary.json": "7c5c4bd26f5c7964127349fe9ca2d1d10b6747f75b191abc563b8d0bad26e6d9",
+    "data/verified/portfolio-price-fetcher/clean/quality-checked.json": "c5f8d750211914e4c4c9e18985cd6394e952f46ff019f149b7808e0dfab13483",
+    "data/verified/portfolio-price-fetcher/clean/validated.json": "6a0dfc3d036c078d495ba857d08b6002c336962583e3d4dbcc9e692b261ea449",
+    "logs/portfolio-price-fetcher-2026-11-17.json": "77e152907df4cae08c55d961a3917332f58654e4261ae627db0be040f4cee2f3",
+    "logs/portfolio-price-fetcher-run-approved-tools-2026-10-10.json": "8b6896ee75e5c717aaa48195a3726b31834d6e22f79d0c18a341652d29147ec4",
+    "recipes/portfolio-price-fetcher.md": "74fa35d9fcfadf44861394889a23b669afd689525984a3739cd4346fc7bbcb39",
+    "reports/generated/portfolio-price-fetcher-2026-11-17.md": "0b281f7360a0af8d4f44625c0113b8eb0fc06cb97edebadcd7f0c880a9db9c58"
+  }
+}

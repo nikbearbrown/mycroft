@@ -1,0 +1,67 @@
+{
+ "recipe": "what-if-simulation-agent",
+ "set": "quality-defaulted",
+ "source_name": "Simulation request webhook (stood in for by invented sample requests)",
+ "source_type": "sample fixtures (invented simulation requests, shaped as the workflow's webhook receives them)",
+ "fetched_at": "2026-10-17",
+ "sample_mode": true,
+ "record_count": 3,
+ "records": [
+  {
+   "file": "quality-defaulted/q06-nothing-but-an-empty-object.json",
+   "sha256": "3b039bdc9dc404bd289c0083fb54d33fe40b63cead0193c223d1b88c347c72ee",
+   "manifest": "quality-manifest.json",
+   "kind": "",
+   "top_level_type": "object",
+   "body": {
+    "_invented": "Invented for the quality-check sample; no real company, ticker or number."
+   }
+  },
+  {
+   "file": "quality-defaulted/q07-name-and-ticker-only.json",
+   "sha256": "e5ff5efc14dff5cf09d3084ebf14454da86f9a6e4e8ea81d9c31c08dfb9946d4",
+   "manifest": "quality-manifest.json",
+   "kind": "",
+   "top_level_type": "object",
+   "body": {
+    "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+    "company": "Embers Co",
+    "ticker": "EMB"
+   }
+  },
+  {
+   "file": "quality-defaulted/q08-risk-and-unknown-horizon-only.json",
+   "sha256": "72d2c3f19bb3d1f43daca2afc69ca098bd696b88c605926f416e9aa44c20ab52",
+   "manifest": "quality-manifest.json",
+   "kind": "",
+   "top_level_type": "object",
+   "body": {
+    "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+    "risk_appetite": "high",
+    "time_horizon": "weekly"
+   }
+  }
+ ],
+ "rejects": [],
+ "file_ledger": {
+  "note": "File names, extensions and the top-level JSON type only. What a request means is judged by step 3 and the set by step 4; this ledger never looks inside.",
+  "files_in_folder": 3,
+  "files_by_extension": {
+   ".json": 3
+  },
+  "top_level_types": {
+   "object": 3
+  },
+  "files_not_ingested": []
+ },
+ "follows_step_1": {
+  "found": true,
+  "file": "logs/what-if-simulation-agent-provenance-2026-10-17.json",
+  "readable": true,
+  "node_table_match": true,
+  "chain_match": true,
+  "fixtures_ok": true,
+  "checked_at": "2026-10-17T12:00:00+00:00",
+  "approval_state": "none (sample mode; no live action requested)"
+ }
+}
