@@ -2,7 +2,7 @@
 
 _Snapshot updated at the end of each working session. See `logs/RUN_LOG.md` for full history._
 
-**Last updated:** 2026-12-08
+**Last updated:** 2026-12-09
 **Fellow:** Gomathy S.
 **Module:** `insider-signals/`, which contributes the `insider-signal-agent` recipe.
 
@@ -54,6 +54,8 @@ Lifecycle: `DRAFT → SPECIFIED → RUNNABLE-SAMPLE → RUNNABLE-LIVE → VERIFI
 - ~~G5 link sample and gate decision~~ (2026-12-06: 25 of 25 sampled filing links resolve on sec.gov; G5 cleared).
 - ~~G6 attestation for run `isa-20261206T070023Z`~~ (2026-12-07: self-attestation recorded; G6 cleared; signal report written, no returns).
 - ~~Rule 14 backtest~~ (2026-12-08: `backtest.py`, 43 tests, 24 of 24 planted bugs caught; run once on the study period; no Holm-adjusted p < 0.05 in either family of 9; report `reports/backtest_rule14.md` (`9078d148…77c43e`) carries the survivorship caveat, both coverage figures, the T_strong limitation and the 2026-12-07 price-exposure deviation; `logs/RUN_LOG.md#2026-12-08`).
+- ~~Research report~~ (2026-12-09: `RESEARCH_REPORT.md`; 10 of 10 RUN_LOG links resolve on the fork).
+- ~~Edge-case tests and `server.py`~~ (2026-12-09: `tests/test_edge_cases.py` 14 tests, 14 of 14 planted bugs caught; `server.py` four read-only MCP tools over three SHA-pinned committed outputs, `tests/test_server.py` 32 tests, 25 of 25 planted bugs caught; suite 311 pass).
 
 ## Open decisions / blockers
 

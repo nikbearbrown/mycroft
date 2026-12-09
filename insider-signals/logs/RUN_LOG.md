@@ -5,6 +5,38 @@ Newest entries at top.
 
 ---
 
+## 2026-12-09 — Edge-case tests; `server.py` (read-only MCP tools) built; research report links checked
+
+**Requested by:** Gomathy S. · **Recipe:** insider-signal-agent v0.1.0 (DRAFT). No real-data run; no return computed.
+
+- **Research report:** `RESEARCH_REPORT.md` committed `81c3f1c`. All 10 RUN_LOG links checked against the anchors GitHub
+  renders for `logs/RUN_LOG.md` on the fork's branch (`gh api`, HTML view): 10 of 10 resolve, none changed. The
+  sentence saying they had not been checked is updated (`0d452d2e…015df`). No result changed.
+- **Edge-case tests** `tests/test_edge_cases.py` (`d763b5f1…7e`, 14 tests, synthetic): amended filings (repeat 4/A collapsed
+  from `match_amendments` to the score; price-only correction is not a repeat; repeat of an excluded original excluded;
+  unmatched 4/A at its own filing date; late 4/A never rewrites a signal), missing tickers (unpriced in ENRICH and the
+  backtest, for a buy and a cluster; kept in both coverage denominators), shared symbols (one series, no remapping;
+  Rule 9 catches +100% but not +20%, the known limitation; shared = > 1 issuer CIK; SIGNALS never merges issuers;
+  issuer clustering by CIK), joint filings across clusters (separate insiders in a later cluster; a later joint
+  filing does not merge an earlier cluster; value counted once). Planted bugs: **14 of 14 fail the tests**; the
+  first pass caught 13 (a repeat key ignoring price), so a test was added.
+- **`server.py`** (`e6e49e64…d8ef`): four read-only MCP tools (`get_cluster`, `list_strong_clusters`,
+  `get_backtest_summary`, `get_run_summary`), all annotated read-only / non-destructive / idempotent / closed-world. They
+  answer only from three committed files pinned by SHA-256: `reports/signal_report_isa-20261206T070023Z.md`
+  (`5e83c73a…6354c`), `logs/run_isa-20261206T070023Z.json` (`549b07f8…ca2a2`), `logs/backtest_rule14.json`
+  (`b87ee1ae…a3bd`). Nothing is computed; backtest values are copied with all four caveats; no data/verified/ read,
+  no network, no import of enrich / signals / backtest. Refuses on a hash mismatch, a report without the
+  self-attestation or no-returns statement, unexpected columns, or counts that disagree with the run log.
+  `python server.py --check`: 3 of 3 pins OK; 4,341 clusters (518 STRONG). C02794 = the G6 hand check (4 filings, score 14).
+- **Tests** `tests/test_server.py` (`cee03442…da67`, 32 tests, synthetic plus the real committed files). Planted bugs:
+  **25 of 25 fail the tests**. A baseline run without a mutation is now part of each harness: the first server run
+  showed the git check fails outside a work tree, so that test now skips there (the clean copy passes). The
+  2026-12-08 backtest harness was re-checked the same way: its clean copy passes, so its 24 of 24 stands.
+- Suite **311, all pass**. Conformance passes. `fastmcp==3.2.4` (already pinned in `requirements.txt`) installed into the venv.
+- Open: the recipe's REPORT stage names `server.py` (week 9) without listing its tools; not edited (recipes need a plan-mode step).
+
+---
+
 ## 2026-12-08 — Rule 14 backtest: run once on the study period
 
 **Requested by:** Gomathy S. · **Recipe:** insider-signal-agent v0.1.0 (DRAFT)

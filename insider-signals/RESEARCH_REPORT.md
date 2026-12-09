@@ -49,7 +49,7 @@ The stages are INGEST → PARSE → GIGO (conformance) → ENRICH → SIGNALS �
 - Before the run, the script re-checked 10 of 10 upstream gate conditions and matched 11 of 11 Rule 14 rows against the code.
 - 43 tests on synthetic data back the calculations; 24 of 24 deliberately planted bugs made them fail.
 
-The anchors above follow GitHub's heading-anchor format. They were generated from the headings and have not been clicked through on GitHub.
+All 10 RUN_LOG links above were checked on 2026-12-09 against the heading anchors GitHub renders for `logs/RUN_LOG.md` on the fork's `feature/insider-trading-signals` branch; all 10 resolve.
 
 ## 4. Pre-registered rules
 
