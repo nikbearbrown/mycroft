@@ -1,5 +1,5 @@
 ---
-version: "0.3.0"
+version: "0.4.0"
 name: ai_company_signals
 description: |
   Unified signal table for vendor intelligence. Ingests from 4 live sources
@@ -17,6 +17,10 @@ description: |
   v0.3.0 (2026-08-26) upgrades the common-word-name residual risk from hypothetical
   to observed (Scale AI), and records a limit of the new brief-evaluation harness:
   grounding checks cannot catch wrong-entity signals that are already in the corpus.
+
+  v0.4.0 (2026-12-09) records the partial fix for common-word names (platform
+  commit 58a214c) and the rewritten news classifier that must cite its evidence
+  before judging (bda9992).
 
 table_type: PostgreSQL
 location: data/verified/ai_company_signals/
@@ -232,7 +236,8 @@ entity_verification:
       sourced fact.
     upstream: |
       news_query() also injects -"phrase" exclusions into the Google News RSS query,
-      keeping colliding organisations out of the feed entirely.
+      keeping colliding organisations out of the feed entirely. Since 58a214c it
+      excludes both exclude_entities AND exclude_terms upstream.
 
   arxiv_category_gate:
     script: collector/arxiv_collector.py
@@ -248,9 +253,21 @@ entity_verification:
     field: about_company (boolean, first field of the classification response)
     status: JUDGMENT — a model call, not a deterministic check (P8)
     description: |
-      Second line of defence for common-word vendor names. Set false when the
-      headline is about a different organisation sharing the name, or uses the
-      name as an ordinary word. Instructed to prefer false when uncertain.
+      Second line of defence for common-word vendor names. REWRITTEN 2026-09-11
+      (platform commit bda9992) to cite evidence before judging. The response must
+      carry, in order:
+        quoted_evidence  (string)  - the exact phrase containing the company name
+        grammatical_role (enum)    - proper_noun_entity | common_word_or_verb |
+                                     different_organization
+        about_company    (boolean) - true ONLY IF role == proper_noun_entity AND
+                                     that entity plausibly is the AI/ML vendor
+      quoted_evidence and grammatical_role are themselves model judgments, but
+      they make the about_company judgment auditable: a reviewer can see which
+      phrase the decision rested on rather than only its verdict (P3 applied to a
+      model call). Substitution test is explicit in the prompt — if swapping a
+      synonym leaves the sentence making identical sense, it is the verb, not the
+      company. When about_company is false, signal_type must be "other" and
+      importance_score 0.
     fail_mode: |
       Fails OPEN — on Groq API error or unparseable JSON the collector defaults
       about_company to true, on the stated grounds that the deterministic filter
@@ -330,8 +347,27 @@ data_quality_notes:
     exclude_entities or exclude_terms — the deterministic filter had nothing to
     reject on. Contamination is therefore reaching finished briefs, not only the
     signal table.
-    Mitigation not yet applied: populate exclude_entities/exclude_terms for
-    common-word vendors.
+    MITIGATED FOR SCALE AI 2026-09-11 (platform commit 58a214c), still open for
+    the rest. A `common_word_name` flag in seed_companies.json enables a check
+    that rejects text where the name appears only as a verb or inside a compound
+    modifier — "SambaNova Raised $1 Billion To Scale AI Inference",
+    "Alberta May See Gigawatt-Scale AI Data Centres". Two rules:
+      - a verbal lead (to/and/how/that/help/will/can/... ) followed by at most two
+        lowercase words before the name; intervening words must be lowercase so a
+        proper noun ("to Microsoft and OpenAI") does not read as a verb phrase;
+      - a wholly-lowercase hyphenated prefix ("gigawatt-scale", "large-scale").
+    ALL occurrences in the source text must be generic, so text that uses the
+    words loosely but also names the company properly is still kept.
+    Judged on the headline or paper title ONLY, never on the generated summary:
+    the summary is written about the misattributed article and reliably names the
+    tracked vendor cleanly, which would mask the very collision being tested for.
+    Scale AI also gained 8 exclude_terms (gigawatt-scale, rack-scale, AI scale, ...).
+
+    COVERAGE: common_word_name is set on 1 of 50 companies. Adept, Writer, Notion,
+    Glean, Modal and Replicate remain unprotected. The flag is gated per company
+    deliberately — the patterns that catch "to scale AI" would also strip
+    legitimate phrasing like "according to the OpenAI team" for a distinctive
+    name — so enabling it is a judged per-vendor decision, not a bulk toggle.
   - |
     COVERAGE FIGURES ARE STALE. Per-source signal counts recorded at Phase 1
     (2026-07-09) predate the 782-row purge. Do not cite them; recount before use.

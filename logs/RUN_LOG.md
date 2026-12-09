@@ -645,6 +645,135 @@
     produced a branch whose recipe claims six working steps and whose gate-4 record asserts all six
     compile, while two scripts did not exist. Steps 4-5 were carried along deliberately.
 - **Open issues:**
+  - [BLOCKER] No accuracy rate exists. `labeled_briefs.csv` has 6 queued claims and an
+    empty `accurate` column — the machine half runs, the human half has not started.
+    No accuracy figure may be quoted for this system (P3).
+  - [BLOCKER] Common-word vendors still lack exclusion lists (above).
+  - [GATE OPEN] Supervisor routing review (Phase 2) — no Langfuse trace reviewed.
+  - [GATE OPEN] Brief approval (Phase 2) — no procurement owner review process.
+  - [BLOCKER] Per-source signal counts still stale (pre-purge). Recount before citing.
+  - [BLOCKER] Groq token limit at company #33 of 50 — Phase 3 batch job still blocked.
+  - [OPEN] `eval_runner.py` is not wired to any Mycroft phase gate. It reports; nothing
+    yet requires it to pass before a brief ships. Deliberate for now — a gate is a hard
+    stop and needs a named owner.
+
+## 2026-12-09 -- Entity fix for common-word names, evidence-citing classifier, review queue; supervisor routing gate cleared
+
+- **Recipe:** vendor-intelligence-brief v0.3.0 -> v0.4.0 (stays DRAFT).
+- **Inputs:** Six commits in MuskanKhandelwal/AI-Vendor-Intelligence-Platform, branch
+  `main`, spanning 2026-09-11 to 2026-11-18, plus 13 uncommitted files:
+  - `58a214c` (09-11) Reject company names used as ordinary words — entity_filter.py, seed_companies.json
+  - `c115926` (09-11) Migrate to create_agent; LangChain pins bounded
+  - `bda9992` (09-11) Replace retired Groq model; rewrite CLASSIFICATION_PROMPT; fix traces
+  - `37ed200` (10-11) Langfuse: one trace per brief
+  - `72a97a5` (10-19) collector/models.py; Bedrock timeouts and retries
+  - `1fd965a` (11-18) collector/settings.py (+149 in this commit; 156 lines now);
+    frontend/review.html (+366 in this commit; 479 lines now); logging overhaul
+  - UNCOMMITTED: `api/auth.py` (183L), `collector/manage_users.py` (150L), `app_users`
+    table, `brief_cache.reviewed_by`, review endpoints, crontab rewrite
+- **Commands:** Read all six commits and the uncommitted diff; counted
+  `common_word_name` coverage from seed_companies.json; read the needs_review rule at
+  agents/scoring.py:347; updated recipe, schema, DATA_CONTRACT and this log; ran
+  `node scripts/conformance.mjs` and `npm run verify`.
+
+- **[GATE CLEARED] Supervisor routing review (Phase 2)** — Muskan Khandelwal, 2026-12-09.
+  - *What the gate asked for:* an operator review of the Langfuse trace of the
+    supervisor's routing decisions, evidenced by a trace ID logged here.
+  - *Why it could not have been met before:* the Langfuse handler was attached inside
+    `get_llm()`, so every call opened its own root trace. One brief arrived as roughly
+    20 unrelated rows named "ChatBedrockConverse" with no way to tell which agent made
+    which call. A trace ID logged against that architecture would have identified a
+    single LLM call, not a brief's routing. The gate was unsatisfiable as written from
+    2026-07-09 until 2026-10-11.
+  - *What changed:* `37ed200` moved the handler to the graph run via `trace_config()`;
+    langchain-core's ambient run config propagates it, so the supervisor, each
+    specialist and its tool calls nest under one named trace per brief.
+  - *Evidence gap, stated plainly:* no specific trace ID has been recorded. The
+    clearance rests on the owner's statement that traces were reviewed. Until a trace
+    ID is pasted into this entry the provenance chain ends at an assertion rather than
+    an artifact (P3). Listed as an open issue below.
+
+- **[PARTIAL FIX] Common-word vendor names (`58a214c`).** The 2026-08-26 BLOCKER —
+  wrong-entity claims reaching finished briefs — is fixed for one company.
+  `entity_filter.py` gained `_is_generic_occurrence()`, rejecting text where the name
+  appears only as a verb or compound modifier. Two rules: a verbal lead
+  (to/and/how/that/help/will/can/...) followed by at most two lowercase words, with
+  intervening words required to be lowercase so "to Microsoft and OpenAI" does not read
+  as a verb phrase; and a wholly-lowercase hyphenated prefix ("gigawatt-scale"). ALL
+  occurrences must be generic, so text that uses the words loosely but also names the
+  company properly is kept. Judged on the headline or paper title only and never on the
+  generated summary — the summary is written about the misattributed article and names
+  the tracked vendor cleanly, which would mask the collision being tested for.
+  `news_query()` now also excludes `exclude_terms` upstream.
+  - *Coverage:* `common_word_name` is set on **1 of 50** companies (Scale AI, which also
+    gained 8 exclude_terms). **Adept, Writer, Notion, Glean, Modal and Replicate — the
+    six named in the 2026-08-26 entry — remain unprotected.** The flag is gated per
+    company deliberately: the patterns that catch "to scale AI" would also strip
+    legitimate phrasing for a distinctive name. Enabling it is a judged per-vendor
+    decision, not a bulk toggle. The blocker downgrades to PARTIAL; it does not close.
+
+- **[IMPROVEMENT] The news classifier must now cite its evidence (`bda9992`).**
+  `CLASSIFICATION_PROMPT` was rewritten to emit, in order, `quoted_evidence` (the exact
+  phrase containing the name), `grammatical_role` (`proper_noun_entity` /
+  `common_word_or_verb` / `different_organization`), and only then `about_company` —
+  true only if the role is `proper_noun_entity` and that entity plausibly is the AI
+  vendor. The substitution test is explicit: if a synonym ("grow" for "scale") leaves
+  the sentence making identical sense, it is the verb, not the company. The Elevate
+  Education and SambaNova headlines captured in `evaluation/labeled_briefs.csv` are now
+  worked examples in the prompt. These remain model judgments, but the decision is now
+  auditable — a reviewer can see which phrase it rested on, not only the verdict.
+
+- **[MECHANISM, NOT YET CITABLE] Human review queue (uncommitted).** `api/auth.py`
+  (bcrypt + stateless JWT; `JWT_SECRET` has no default, because a fallback secret would
+  make every deployment forgeable by anyone who read the source), two roles, a CLI-only
+  account tool with no self-service signup, `frontend/review.html`, and the `app_users`
+  table. Flagging is deterministic: `compute_confidence()` sets
+  `needs_review = overall != "high" or bool(anomalies)` with no LLM call, plus an anomaly
+  rule for >= 40% of signals sharing one date. The accountability column
+  `brief_cache.reviewed_by` carries the principle in its own migration comment: who
+  signed off, not just that someone did.
+  - *Why gate 3 does not close:* this code is **uncommitted**. A gate clearance needs an
+    artifact to cite, and a working directory is not one (P3). Commit upstream first.
+
+- **[QUANTIFIED] The Groq blocker.** `crontab.txt` records the real figures: Groq's limit
+  is 8,000 tokens per minute and the entity-check prompt costs ~1,800 tokens per
+  headline, so a 50-company pass runs at roughly four headlines a minute and takes hours.
+  News is therefore nightly (02:10), not two-hourly as planned — that schedule would
+  overlap itself. EDGAR runs 07:00 and 19:00, GitHub every 6 hours. Phase 3 batch now
+  exists as local cron, moved off the EC2 paths the file previously carried. The schedule
+  also exists to stop the Supabase and Neo4j free tiers pausing, which they have done
+  repeatedly while nothing ran. Worked around and measured, not solved.
+
+- **[IMPROVEMENT] Runtime hardening (`c115926`, `72a97a5`, `1fd965a`).**
+  `create_react_agent` -> `langchain.agents.create_agent` (deprecated in
+  langgraph-prebuilt 1.1.0); Bedrock bounded at connect 10s / read 30s / 3 attempts,
+  because a brief makes 7+ calls and botocore's default 60s read timeout is too patient
+  for a request a user waits on; `collector/models.py` centralises model IDs after Groq
+  retired `llama-3.3-70b-versatile` without notice and broke two collectors that each
+  hardcoded the string; `collector/settings.py` replaces 36 scattered `os.getenv` calls
+  where a typo'd key silently fell back to a default and the system ran on wrong config.
+
+- **Outputs:**
+  - `recipes/vendor-intelligence-brief.yaml` v0.4.0 — gate 2 `[CLEARED]`, `todos_open`
+    2 -> 1, new `human_review:` section, new `architecture.runtime_hardening`, classifier
+    and tracing updated, Scale AI issue downgraded, Groq blocker quantified
+  - `data/verified/ai_company_signals-schema.yaml` v0.4.0 — common-word mitigation
+    documented with its coverage limit; classifier evidence fields recorded as judgments
+  - `DATA_CONTRACT.md` — `brief_cache` and `app_users` registered; three rules added
+  - This entry
+- **Result:** Two of three gates cleared. Recipe stays **DRAFT** — SPECIFIED requires
+  zero open TODOs and gate 3 remains open. No attestation.
+- **Open issues:**
+  - [EVIDENCE GAP] No Langfuse trace ID recorded for the gate-2 clearance. Paste one into
+    this entry to complete the chain.
+  - [GATE OPEN] Brief approval (Phase 2). Mechanism built but uncommitted upstream.
+  - [PARTIAL] `common_word_name` covers 1 of 50 companies; six known-risky vendors remain.
+  - [BLOCKER] No accuracy rate exists. `evaluation/labeled_briefs.csv` still has an empty
+    `accurate` column — unchanged since 2026-08-26.
+  - [BLOCKER] Per-source signal counts still stale (pre-purge, 2026-08-07). Recount.
+  - [OPEN] 13 files uncommitted in the platform repo, including the entire auth layer.
+    Mycroft again documents work with no hash to cite for that portion.
+  - [OPEN] `eval_runner.py` still wired to no Mycroft phase gate.
   - [OPEN] Live mode remains unimplemented, and is now explicitly declined rather than merely
     pending. Reopening requires the four preconditions in the gate-5 record.
   - [OPEN] The step-scoped `TYPE_CONTRACT` in steps 3 and 4 is still not a promoted schema. If
