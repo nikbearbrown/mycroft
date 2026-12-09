@@ -1,0 +1,619 @@
+{
+  "recipe": "what-if-simulation-agent",
+  "set": "quality-duplicate",
+  "rows": [
+    {
+      "id": "C1",
+      "stage": "corpus",
+      "compares": "files in the folder against the files its manifest freezes",
+      "left": [
+        "q01-alder-first.json",
+        "q02-alder-restated.json",
+        "q03-birch-first.json",
+        "q04-birch-resubmitted.json",
+        "q05-cobalt-single.json"
+      ],
+      "right": [
+        "q01-alder-first.json",
+        "q02-alder-restated.json",
+        "q03-birch-first.json",
+        "q04-birch-resubmitted.json",
+        "q05-cobalt-single.json"
+      ],
+      "found": "agrees",
+      "note": "manifest: quality-manifest.json"
+    },
+    {
+      "id": "C2",
+      "stage": "corpus",
+      "compares": "each file's SHA-256 against the frozen one",
+      "left": {
+        "files": 5,
+        "changed": []
+      },
+      "right": {
+        "files": 5,
+        "changed": []
+      },
+      "found": "agrees",
+      "note": "files in the folder and in the manifest only"
+    },
+    {
+      "id": "I1",
+      "stage": "step 2",
+      "compares": "corpus files against ingested + rejected",
+      "left": [
+        "q01-alder-first.json",
+        "q02-alder-restated.json",
+        "q03-birch-first.json",
+        "q04-birch-resubmitted.json",
+        "q05-cobalt-single.json"
+      ],
+      "right": [
+        "q01-alder-first.json",
+        "q02-alder-restated.json",
+        "q03-birch-first.json",
+        "q04-birch-resubmitted.json",
+        "q05-cobalt-single.json"
+      ],
+      "found": "agrees",
+      "note": "ingested 5, rejected 0, corpus 5"
+    },
+    {
+      "id": "I2",
+      "stage": "step 2",
+      "compares": "ingested hashes against the files now on disk",
+      "left": {
+        "checked": 5,
+        "differ": []
+      },
+      "right": {
+        "checked": 5,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "I3",
+      "stage": "step 2",
+      "compares": "step 2's reference to step 1's record: the file named exists",
+      "left": "logs/what-if-simulation-agent-provenance-2026-10-17.json",
+      "right": "exists",
+      "found": "agrees",
+      "note": "what step 1's own record says, quoted not judged: approval state: none (sample mode; no live action requested); fixtures_ok: True"
+    },
+    {
+      "id": "I4",
+      "stage": "step 2",
+      "compares": "each request step 3 accepted against the body step 2 ingested for that file",
+      "left": {
+        "checked": 5,
+        "differ": []
+      },
+      "right": {
+        "checked": 5,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "V1",
+      "stage": "step 3",
+      "compares": "requests step 3 saw against the files in the corpus",
+      "left": 5,
+      "right": 5,
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "V2",
+      "stage": "step 3",
+      "compares": "accepted + rejected against requests seen",
+      "left": 5,
+      "right": 5,
+      "found": "agrees",
+      "note": "accepted 5, rejected 0"
+    },
+    {
+      "id": "V3",
+      "stage": "step 3",
+      "compares": "step 2's ingested + rejected against step 3's requests seen",
+      "left": 5,
+      "right": 5,
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "V4",
+      "stage": "step 3",
+      "compares": "every file step 2 rejected is also rejected by step 3",
+      "left": [],
+      "right": [],
+      "found": "agrees",
+      "note": "step 3 judges more than step 2 does, so it may reject more"
+    },
+    {
+      "id": "V5",
+      "stage": "step 3",
+      "compares": "the requests rejected, recomputed from step 2's ingested bodies with the workflow's rules (plus the files step 2 could not read), against step 3's rejected",
+      "left": [],
+      "right": [],
+      "found": "agrees",
+      "note": "the five Parse & Validate Input rules, then finite numbers"
+    },
+    {
+      "id": "Q1",
+      "stage": "step 4",
+      "compares": "requests step 4 saw against step 3's accepted",
+      "left": 5,
+      "right": 5,
+      "found": "agrees",
+      "note": "step 3's accepted count"
+    },
+    {
+      "id": "Q2",
+      "stage": "step 4",
+      "compares": "verified + rejected + collapsed duplicates against requests seen",
+      "left": 5,
+      "right": 5,
+      "found": "agrees",
+      "note": "verified 2, rejected 2, collapsed 1, duplicate groups 2"
+    },
+    {
+      "id": "Q3",
+      "stage": "step 4",
+      "compares": "the verified ids against step 3's accepted ids less those step 4 rejected or collapsed",
+      "left": [
+        "q03-birch-first",
+        "q05-cobalt-single"
+      ],
+      "right": [
+        "q03-birch-first",
+        "q05-cobalt-single"
+      ],
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "Q4",
+      "stage": "step 4",
+      "compares": "each verified record's ten fields against the workflow's normalisation of step 3's request",
+      "left": {
+        "checked": 2,
+        "differ": []
+      },
+      "right": {
+        "checked": 2,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "normalised by the step-5 port's own Parse & Validate Input function"
+    },
+    {
+      "id": "Q5",
+      "stage": "step 4",
+      "compares": "NO_TICKER flags against verified records whose ticker is the workflow's N/A",
+      "left": 0,
+      "right": 0,
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "Q6",
+      "stage": "step 4",
+      "compares": "MANY_DEFAULTS flags against verified records with 5 or more fields supplied by the workflow",
+      "left": 0,
+      "right": 0,
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "S0",
+      "stage": "step 5",
+      "compares": "the port's tables and weights against the workflow's JavaScript",
+      "left": {
+        "signal table": true,
+        "recommendation table": true,
+        "weights written into results": true
+      },
+      "right": {
+        "signal table": true,
+        "recommendation table": true,
+        "weights written into results": true
+      },
+      "found": "agrees",
+      "note": "the workflow's tables are read from its Aggregate & Score node"
+    },
+    {
+      "id": "S1",
+      "stage": "step 5",
+      "compares": "result ids against step 3's accepted",
+      "left": [
+        "q01-alder-first",
+        "q02-alder-restated",
+        "q03-birch-first",
+        "q04-birch-resubmitted",
+        "q05-cobalt-single"
+      ],
+      "right": [
+        "q01-alder-first",
+        "q02-alder-restated",
+        "q03-birch-first",
+        "q04-birch-resubmitted",
+        "q05-cobalt-single"
+      ],
+      "found": "agrees",
+      "note": "step 3's accepted ids, in order"
+    },
+    {
+      "id": "S2",
+      "stage": "step 5",
+      "compares": "each result's ten input fields against the normalised request",
+      "left": {
+        "checked": 5,
+        "differ": []
+      },
+      "right": {
+        "checked": 5,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "stage": "step 5",
+      "compares": "the three component scores recomputed",
+      "left": {
+        "checked": 5,
+        "differ": []
+      },
+      "right": {
+        "checked": 5,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "round(raw x weight x 100) / 100 per simulation, tables and weights from the workflow"
+    },
+    {
+      "id": "S4",
+      "stage": "step 5",
+      "compares": "the score recomputed and clamped",
+      "left": {
+        "checked": 5,
+        "differ": []
+      },
+      "right": {
+        "checked": 5,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "the weighted sum clamped to 1 to 5, then round(x x 100) / 100, with Math.round"
+    },
+    {
+      "id": "S5",
+      "stage": "step 5",
+      "compares": "final recommendation against the workflow's cut points",
+      "left": {
+        "checked": 5,
+        "differ": []
+      },
+      "right": {
+        "checked": 5,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "cuts read from the workflow: 4.2 STRONG_BUY, 3.6 BUY, 2.8 HOLD, 1.8 SELL"
+    },
+    {
+      "id": "S6",
+      "stage": "step 5",
+      "compares": "scenario probabilities recomputed",
+      "left": {
+        "checked": 5,
+        "differ": []
+      },
+      "right": {
+        "checked": 5,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "best and worst from the score by the workflow's formulas; expected is 100 less both"
+    },
+    {
+      "id": "S7",
+      "stage": "step 5",
+      "compares": "risk-flag count recounted from the simulation outputs",
+      "left": {
+        "checked": 5,
+        "differ": []
+      },
+      "right": {
+        "checked": 5,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "the seven conditions of the workflow's Risk Flag Engine, evaluated on the result's own fields"
+    },
+    {
+      "id": "S8",
+      "stage": "step 5",
+      "compares": "confidence recomputed",
+      "left": {
+        "checked": 5,
+        "differ": []
+      },
+      "right": {
+        "checked": 5,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "round(mean of the three confidence inputs x 100)"
+    },
+    {
+      "id": "S9",
+      "stage": "step 5",
+      "compares": "the prompt carries this request's ticker and score",
+      "left": {
+        "checked": 5,
+        "differ": []
+      },
+      "right": {
+        "checked": 5,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "a string search of the prompt; the prompt is never sent"
+    },
+    {
+      "id": "S10",
+      "stage": "step 5",
+      "compares": "step 5's log names this set's files",
+      "left": [
+        "data/verified/what-if-simulation-agent/quality-duplicate/validated.json",
+        "data/verified/what-if-simulation-agent/quality-duplicate/simulation-results.json"
+      ],
+      "right": [
+        "data/verified/what-if-simulation-agent/quality-duplicate/validated.json",
+        "data/verified/what-if-simulation-agent/quality-duplicate/simulation-results.json"
+      ],
+      "found": "agrees",
+      "note": "logs/what-if-simulation-agent-run-approved-tools-2026-12-06.json"
+    },
+    {
+      "id": "L1",
+      "stage": "step 6",
+      "compares": "the log's records_seen against the records the last step saw",
+      "left": 5,
+      "right": 5,
+      "found": "agrees",
+      "note": "step 4's record_count"
+    },
+    {
+      "id": "L2",
+      "stage": "step 6",
+      "compares": "the log's rejects, duplicates and flags against steps 3 and 4",
+      "left": {
+        "rejects": 2,
+        "duplicates": 2,
+        "flags": 0
+      },
+      "right": {
+        "rejects": 2,
+        "duplicates": 2,
+        "flags": 0
+      },
+      "found": "agrees",
+      "note": "log rejects = step 3's rejected + step 4's rejects"
+    },
+    {
+      "id": "L3",
+      "stage": "step 6",
+      "compares": "steps completed against the outputs that exist",
+      "left": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "right": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "L4",
+      "stage": "step 6",
+      "compares": "every path the log names exists",
+      "left": {
+        "checked": 15,
+        "differ": []
+      },
+      "right": {
+        "checked": 15,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "L5",
+      "stage": "step 6",
+      "compares": "the report's counting sentence against the log and step 4",
+      "left": {
+        "read": 5,
+        "verified": 2,
+        "flags": 0,
+        "rejects": 2
+      },
+      "right": {
+        "read": 5,
+        "verified": 2,
+        "flags": 0,
+        "rejects": 2
+      },
+      "found": "agrees",
+      "note": "read in the report's run summary"
+    },
+    {
+      "id": "L6",
+      "stage": "step 6",
+      "compares": "the report's step 2 sentence against step 2's output",
+      "left": "report does not say so",
+      "right": "step 2 output exists",
+      "found": "agrees",
+      "note": ""
+    }
+  ],
+  "counts": {
+    "compared": 34,
+    "agree": 34,
+    "differ": 0,
+    "not available": 0
+  },
+  "surfaced": {
+    "recipe against scripts": [
+      {
+        "step": 1,
+        "name": "Verify provenance",
+        "script": "scripts/tools/what-if-simulation-agent-verify-provenance.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": false
+      },
+      {
+        "step": 2,
+        "name": "Ingest declared inputs",
+        "script": "scripts/ingest/what-if-simulation-agent-ingest-inputs.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": true
+      },
+      {
+        "step": 3,
+        "name": "Validate data shape",
+        "script": "scripts/gigo/what-if-simulation-agent-validate-data-shape.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": false
+      },
+      {
+        "step": 4,
+        "name": "Transform and quality check",
+        "script": "scripts/gigo/what-if-simulation-agent-transform-quality-check.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": true
+      },
+      {
+        "step": 5,
+        "name": "Run approved tools",
+        "script": "scripts/tools/what-if-simulation-agent-run-approved-tools.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": false
+      },
+      {
+        "step": 6,
+        "name": "Produce human report",
+        "script": "scripts/tools/what-if-simulation-agent-produce-human-report.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": true
+      }
+    ],
+    "step 2 file ledger": {
+      "note": "File names, extensions and the top-level JSON type only. What a request means is judged by step 3 and the set by step 4; this ledger never looks inside.",
+      "files_in_folder": 5,
+      "files_by_extension": {
+        ".json": 5
+      },
+      "top_level_types": {
+        "object": 5
+      },
+      "files_not_ingested": []
+    },
+    "step 2 rejects": [],
+    "step 3 rejects": [],
+    "step 4 flags": {
+      "by code": {},
+      "all": []
+    },
+    "step 4 duplicates": [
+      {
+        "ticker": "ALD",
+        "ids": [
+          "q01-alder-first",
+          "q02-alder-restated"
+        ],
+        "identical": false,
+        "differing_fields": [
+          "revenue_growth"
+        ],
+        "action": "rejected every request for this ticker; a person decides which is right"
+      },
+      {
+        "ticker": "BFS",
+        "ids": [
+          "q03-birch-first",
+          "q04-birch-resubmitted"
+        ],
+        "identical": true,
+        "differing_fields": [],
+        "action": "kept q03-birch-first, collapsed the rest"
+      }
+    ],
+    "step 4 rejects": [
+      {
+        "id": "q01-alder-first",
+        "reason": "conflicting requests for ALD: revenue_growth: 0.22 (q01-alder-first) vs 0.27 (q02-alder-restated)"
+      },
+      {
+        "id": "q02-alder-restated",
+        "reason": "conflicting requests for ALD: revenue_growth: 0.22 (q01-alder-first) vs 0.27 (q02-alder-restated)"
+      }
+    ],
+    "step 5 recommendations": {
+      "results": 5,
+      "final recommendations": {
+        "HOLD": 1,
+        "SELL": 3,
+        "STRONG_SELL": 1
+      },
+      "risk flags raised in all": 13
+    },
+    "step 6": {
+      "agent log": "logs/what-if-simulation-agent-2026-12-06-quality-duplicate.json",
+      "report": "reports/generated/what-if-simulation-agent-2026-12-06-quality-duplicate.md",
+      "gate_decisions recorded in the log": 0,
+      "todo_items in the log": 3,
+      "stop_conditions listed": 4
+    },
+    "gate decisions on file for this recipe": []
+  },
+  "inputs_read": {
+    "data/mycroft-main/n8n-workflows/originals/n8n_Workflows/What-If_Simulation_Agent/What-If Simulation Agent.json": "c3aed9498eecca85d0d92fc439d092771250cb4fc505271a5aefeb57572a50ba",
+    "data/raw/what-if-simulation-agent/ingest/quality-duplicate/ingested.json": "fd2ad2ac465cff0f05207257a96e4164e9e7030c0490907abcf36ecd9097cae5",
+    "data/raw/what-if-simulation-agent/run-envelope.json": "42f4fd0456f1d8bec271d8694a0d1ae4f82cd9db60f6b19daf215f487fc77271",
+    "data/raw/what-if-simulation-agent/sample/manifest.json": "e67b5f9d311544cdcc1018f6b63fe54ad6d8111251b742e62c5864c01ca97e77",
+    "data/raw/what-if-simulation-agent/sample/quality-duplicate/q01-alder-first.json": "a69032d65b3899a32b0ad1ad086e3edabd06df31efc1bb92ae7b9cf7ae8b74a7",
+    "data/raw/what-if-simulation-agent/sample/quality-duplicate/q02-alder-restated.json": "1745b20135e4080258fb2989b75346cce371e68b258a90ec994353cf6d30d7b5",
+    "data/raw/what-if-simulation-agent/sample/quality-duplicate/q03-birch-first.json": "6f8a6c3bce48de464a09857492f762279755e99c015a915f6a37d05424dfc452",
+    "data/raw/what-if-simulation-agent/sample/quality-duplicate/q04-birch-resubmitted.json": "2103ef3dc6fae58b4988648e0881791d1c469c94db188827a07401acb047e0f9",
+    "data/raw/what-if-simulation-agent/sample/quality-duplicate/q05-cobalt-single.json": "41b9bb1c82a021317effeb58ff2c89c47470c53deb22a020ff95c2fec0d51297",
+    "data/raw/what-if-simulation-agent/sample/quality-manifest.json": "aafa898b85527098854885284b14b172a17f1021e5534ceda172226e8e5e37e8",
+    "data/verified/what-if-simulation-agent/quality-duplicate/quality-checked.json": "db017fc722499414612dd5482c513845cd3bc8f3ee2f79967da884fb6a827c39",
+    "data/verified/what-if-simulation-agent/quality-duplicate/simulation-results.json": "1084da89423e090dda6245e43bae160f0fab34baa85fe955adaa48dde4f4d46a",
+    "data/verified/what-if-simulation-agent/quality-duplicate/validated.json": "66595142e52822b70e52c91eb59a138fb03f1f22c61ab3d33de469d1afd4c4dd",
+    "logs/what-if-simulation-agent-2026-12-06-quality-duplicate.json": "673dfaf4be0bc9796c2add71c869393401aef8b833f3268bd568b428bb757693",
+    "logs/what-if-simulation-agent-run-approved-tools-2026-10-17.json": "979a49a685c54fd442db529d351c0d1a2b272fce3d142edb318ece7dcfca67ac",
+    "logs/what-if-simulation-agent-run-approved-tools-2026-12-06.json": "53e9471589e2d302b4c2a9eaf54051a6f6ef918f53d5fc49164faec9e271eac4",
+    "recipes/what-if-simulation-agent.md": "489b66c87b7a1772fadce4be79c67119b5544a1645da4e9687d51a7e2e4c347c",
+    "reports/generated/what-if-simulation-agent-2026-12-06-quality-duplicate.md": "b6aa410b1dc7130c8bb2a26801df33257c60740723bce5471119bc3fce9f86af",
+    "scripts/tools/what-if-simulation-agent-run-approved-tools.py": "9a56576aea333363d18d6940c0356a78c12177ddcafbcd9f61139f1c442665dd"
+  }
+}

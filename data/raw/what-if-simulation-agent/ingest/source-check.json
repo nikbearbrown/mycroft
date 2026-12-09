@@ -1,0 +1,67 @@
+{
+ "recipe": "what-if-simulation-agent",
+ "checked_at": "2026-10-17",
+ "mode": "sample",
+ "live_calls": false,
+ "network": false,
+ "database_writes": false,
+ "sources": [
+  {
+   "role": "trigger: webhook at path 'mycroft-whatif'",
+   "status": "skipped",
+   "reason": "sample mode starts no listener; the 37 invented fixtures stand in for the requests a caller would send, and the run envelope stands in for the trigger",
+   "node": "🎯 Webhook — Receive Simulation Request",
+   "node_type": "n8n-nodes-base.webhook",
+   "credential_env": "none known",
+   "approval_record_present": null,
+   "approved_for_live_action": false,
+   "live_call_performed": false
+  },
+  {
+   "role": "live HTTP request to api.groq.com",
+   "status": "approval-required",
+   "reason": "a live model call that would carry the prompt; sample mode never makes it, and a live run needs an approval record",
+   "node": "🤖 Groq — Generate Investment Insights",
+   "node_type": "n8n-nodes-base.httpRequest",
+   "credential_env": "groqApi (an n8n credential; never read here)",
+   "approval_record_present": false,
+   "approved_for_live_action": false,
+   "live_call_performed": false
+  },
+  {
+   "role": "database write (PostgreSQL)",
+   "status": "approval-required",
+   "reason": "an external write; sample mode never makes it, and a live run needs an approval record",
+   "node": "💾 Save to PostgreSQL",
+   "node_type": "n8n-nodes-base.postgres",
+   "credential_env": "postgres (an n8n credential; never read here)",
+   "approval_record_present": false,
+   "approved_for_live_action": false,
+   "live_call_performed": false
+  },
+  {
+   "role": "reply to the webhook caller",
+   "status": "skipped",
+   "reason": "sample mode has no caller; the report and log stand in for the reply",
+   "node": "✅ Respond to Webhook",
+   "node_type": "n8n-nodes-base.respondToWebhook",
+   "credential_env": "none known",
+   "approval_record_present": null,
+   "approved_for_live_action": false,
+   "live_call_performed": false
+  }
+ ],
+ "prior_step_outputs": {
+  "step_1_provenance": {
+   "found": true,
+   "file": "logs/what-if-simulation-agent-provenance-2026-10-17.json",
+   "readable": true,
+   "node_table_match": true,
+   "chain_match": true,
+   "fixtures_ok": true,
+   "checked_at": "2026-10-17T12:00:00+00:00",
+   "approval_state": "none (sample mode; no live action requested)"
+  }
+ },
+ "stops": []
+}

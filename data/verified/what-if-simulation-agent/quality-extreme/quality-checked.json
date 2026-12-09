@@ -1,0 +1,137 @@
+{
+ "recipe": "what-if-simulation-agent",
+ "fixture_set": "quality-extreme",
+ "parameters": {
+  "DEFAULT_LINE": 5,
+  "PE_LINE": 150.0,
+  "DE_LINE": 5.0,
+  "GROWTH_LINE": 5.0,
+  "THRESHOLD_EDGES": {
+   "revenue_growth": [
+    0.25,
+    0.1
+   ],
+   "sentiment_score": [
+    0.65,
+    0.4
+   ]
+  },
+  "note": "ours, a judgment"
+ },
+ "record_count": 4,
+ "verified_count": 4,
+ "verified_records": [
+  {
+   "id": "q09-pe-four-hundred",
+   "source": "data/raw/what-if-simulation-agent/sample/quality-extreme/q09-pe-four-hundred.json",
+   "company": "Fathom Rail",
+   "ticker": "FTR",
+   "revenue_growth": 0.4,
+   "sentiment_score": 0.7,
+   "risk_appetite": "high",
+   "time_horizon": "1year",
+   "current_price": 212.0,
+   "pe_ratio": 400.0,
+   "debt_equity": 0.8,
+   "market_cap_billions": 25.0,
+   "supplied_by_workflow": [],
+   "quality_flags": [
+    "EXTREME_VALUE"
+   ]
+  },
+  {
+   "id": "q10-growth-nineteen-and-debt-eight",
+   "source": "data/raw/what-if-simulation-agent/sample/quality-extreme/q10-growth-nineteen-and-debt-eight.json",
+   "company": "Gale Harbour",
+   "ticker": "GLH",
+   "revenue_growth": 19.5,
+   "sentiment_score": 0.9,
+   "risk_appetite": "medium",
+   "time_horizon": "5year",
+   "current_price": 5.5,
+   "pe_ratio": 30.0,
+   "debt_equity": 8.0,
+   "market_cap_billions": 0.4,
+   "supplied_by_workflow": [],
+   "quality_flags": [
+    "EXTREME_VALUE"
+   ]
+  },
+  {
+   "id": "q11-zeros-and-text",
+   "source": "data/raw/what-if-simulation-agent/sample/quality-extreme/q11-zeros-and-text.json",
+   "company": "Hollow Peak",
+   "ticker": "HLP",
+   "revenue_growth": 0.12,
+   "sentiment_score": 0.5,
+   "risk_appetite": "low",
+   "time_horizon": "1year",
+   "current_price": 0.0,
+   "pe_ratio": 0.0,
+   "debt_equity": 0.3,
+   "market_cap_billions": 0.0,
+   "supplied_by_workflow": [],
+   "quality_flags": [
+    "TEXT_NUMBER",
+    "ZERO_VALUE"
+   ]
+  },
+  {
+   "id": "q12-sitting-on-thresholds",
+   "source": "data/raw/what-if-simulation-agent/sample/quality-extreme/q12-sitting-on-thresholds.json",
+   "company": "Ivory Basin",
+   "ticker": "IVB",
+   "revenue_growth": 0.1,
+   "sentiment_score": 0.4,
+   "risk_appetite": "medium",
+   "time_horizon": "1year",
+   "current_price": 60.0,
+   "pe_ratio": 28.0,
+   "debt_equity": 0.6,
+   "market_cap_billions": 8.0,
+   "supplied_by_workflow": [],
+   "quality_flags": [
+    "THRESHOLD_EDGE"
+   ]
+  }
+ ],
+ "duplicates": [],
+ "rejects": [],
+ "flags": [
+  {
+   "id": "q09-pe-four-hundred",
+   "code": "EXTREME_VALUE",
+   "severity": "medium",
+   "detail": "pe_ratio 400 > 150"
+  },
+  {
+   "id": "q10-growth-nineteen-and-debt-eight",
+   "code": "EXTREME_VALUE",
+   "severity": "medium",
+   "detail": "debt_equity 8 > 5; revenue_growth 19.5 > 5"
+  },
+  {
+   "id": "q11-zeros-and-text",
+   "code": "TEXT_NUMBER",
+   "severity": "low",
+   "detail": "sent as text: revenue_growth='0.12', sentiment_score='0.5'"
+  },
+  {
+   "id": "q11-zeros-and-text",
+   "code": "ZERO_VALUE",
+   "severity": "medium",
+   "detail": "current_price, pe_ratio, market_cap_billions is exactly 0; the workflow keeps a zero as a value"
+  },
+  {
+   "id": "q12-sitting-on-thresholds",
+   "code": "THRESHOLD_EDGE",
+   "severity": "low",
+   "detail": "on a Sim 1 threshold: revenue_growth=0.1, sentiment_score=0.4; one rounding difference changes the signal"
+  }
+ ],
+ "quality_notes": [
+  "The numeric lines are ours, a judgment, not the workflow's: 5 or more defaulted fields, P/E over 150, debt/equity over 5, revenue growth over 5. A flag asks a person to look; it is not a verdict.",
+  "Every request in the sample corpus is invented. These checks say nothing about any real company.",
+  "Step 5 still reads step 3's output; this step's verified_records are written beside it for the report and the audit to cross-check."
+ ]
+}

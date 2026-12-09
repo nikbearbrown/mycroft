@@ -1,0 +1,501 @@
+{
+  "recipe": "what-if-simulation-agent",
+  "set": "quality-defaulted",
+  "rows": [
+    {
+      "id": "C1",
+      "stage": "corpus",
+      "compares": "files in the folder against the files its manifest freezes",
+      "left": [
+        "q06-nothing-but-an-empty-object.json",
+        "q07-name-and-ticker-only.json",
+        "q08-risk-and-unknown-horizon-only.json"
+      ],
+      "right": [
+        "q06-nothing-but-an-empty-object.json",
+        "q07-name-and-ticker-only.json",
+        "q08-risk-and-unknown-horizon-only.json"
+      ],
+      "found": "agrees",
+      "note": "manifest: quality-manifest.json"
+    },
+    {
+      "id": "C2",
+      "stage": "corpus",
+      "compares": "each file's SHA-256 against the frozen one",
+      "left": {
+        "files": 3,
+        "changed": []
+      },
+      "right": {
+        "files": 3,
+        "changed": []
+      },
+      "found": "agrees",
+      "note": "files in the folder and in the manifest only"
+    },
+    {
+      "id": "I1",
+      "stage": "step 2",
+      "compares": "corpus files against ingested + rejected",
+      "left": [
+        "q06-nothing-but-an-empty-object.json",
+        "q07-name-and-ticker-only.json",
+        "q08-risk-and-unknown-horizon-only.json"
+      ],
+      "right": [
+        "q06-nothing-but-an-empty-object.json",
+        "q07-name-and-ticker-only.json",
+        "q08-risk-and-unknown-horizon-only.json"
+      ],
+      "found": "agrees",
+      "note": "ingested 3, rejected 0, corpus 3"
+    },
+    {
+      "id": "I2",
+      "stage": "step 2",
+      "compares": "ingested hashes against the files now on disk",
+      "left": {
+        "checked": 3,
+        "differ": []
+      },
+      "right": {
+        "checked": 3,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "I3",
+      "stage": "step 2",
+      "compares": "step 2's reference to step 1's record: the file named exists",
+      "left": "logs/what-if-simulation-agent-provenance-2026-10-17.json",
+      "right": "exists",
+      "found": "agrees",
+      "note": "what step 1's own record says, quoted not judged: approval state: none (sample mode; no live action requested); fixtures_ok: True"
+    },
+    {
+      "id": "I4",
+      "stage": "step 2",
+      "compares": "each request step 3 accepted against the body step 2 ingested for that file",
+      "left": {
+        "checked": 3,
+        "differ": []
+      },
+      "right": {
+        "checked": 3,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "V1",
+      "stage": "step 3",
+      "compares": "requests step 3 saw against the files in the corpus",
+      "left": 3,
+      "right": 3,
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "V2",
+      "stage": "step 3",
+      "compares": "accepted + rejected against requests seen",
+      "left": 3,
+      "right": 3,
+      "found": "agrees",
+      "note": "accepted 3, rejected 0"
+    },
+    {
+      "id": "V3",
+      "stage": "step 3",
+      "compares": "step 2's ingested + rejected against step 3's requests seen",
+      "left": 3,
+      "right": 3,
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "V4",
+      "stage": "step 3",
+      "compares": "every file step 2 rejected is also rejected by step 3",
+      "left": [],
+      "right": [],
+      "found": "agrees",
+      "note": "step 3 judges more than step 2 does, so it may reject more"
+    },
+    {
+      "id": "V5",
+      "stage": "step 3",
+      "compares": "the requests rejected, recomputed from step 2's ingested bodies with the workflow's rules (plus the files step 2 could not read), against step 3's rejected",
+      "left": [],
+      "right": [],
+      "found": "agrees",
+      "note": "the five Parse & Validate Input rules, then finite numbers"
+    },
+    {
+      "id": "Q1",
+      "stage": "step 4",
+      "compares": "requests step 4 saw against step 3's accepted",
+      "left": 3,
+      "right": 3,
+      "found": "agrees",
+      "note": "step 3's accepted count"
+    },
+    {
+      "id": "Q2",
+      "stage": "step 4",
+      "compares": "verified + rejected + collapsed duplicates against requests seen",
+      "left": 3,
+      "right": 3,
+      "found": "agrees",
+      "note": "verified 3, rejected 0, collapsed 0, duplicate groups 0"
+    },
+    {
+      "id": "Q3",
+      "stage": "step 4",
+      "compares": "the verified ids against step 3's accepted ids less those step 4 rejected or collapsed",
+      "left": [
+        "q06-nothing-but-an-empty-object",
+        "q07-name-and-ticker-only",
+        "q08-risk-and-unknown-horizon-only"
+      ],
+      "right": [
+        "q06-nothing-but-an-empty-object",
+        "q07-name-and-ticker-only",
+        "q08-risk-and-unknown-horizon-only"
+      ],
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "Q4",
+      "stage": "step 4",
+      "compares": "each verified record's ten fields against the workflow's normalisation of step 3's request",
+      "left": {
+        "checked": 3,
+        "differ": []
+      },
+      "right": {
+        "checked": 3,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "normalised by the step-5 port's own Parse & Validate Input function"
+    },
+    {
+      "id": "Q5",
+      "stage": "step 4",
+      "compares": "NO_TICKER flags against verified records whose ticker is the workflow's N/A",
+      "left": 2,
+      "right": 2,
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "Q6",
+      "stage": "step 4",
+      "compares": "MANY_DEFAULTS flags against verified records with 5 or more fields supplied by the workflow",
+      "left": 3,
+      "right": 3,
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "S0",
+      "stage": "step 5",
+      "compares": "the port's tables and weights against the workflow's JavaScript",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no data/verified/what-if-simulation-agent/quality-defaulted/simulation-results.json (step 5 reads only a set step 3 accepted in full; its committed outputs cover clean and quality-duplicate)"
+    },
+    {
+      "id": "S1",
+      "stage": "step 5",
+      "compares": "result ids against step 3's accepted",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no data/verified/what-if-simulation-agent/quality-defaulted/simulation-results.json (step 5 reads only a set step 3 accepted in full; its committed outputs cover clean and quality-duplicate)"
+    },
+    {
+      "id": "S2",
+      "stage": "step 5",
+      "compares": "each result's ten input fields against the normalised request",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no data/verified/what-if-simulation-agent/quality-defaulted/simulation-results.json (step 5 reads only a set step 3 accepted in full; its committed outputs cover clean and quality-duplicate)"
+    },
+    {
+      "id": "S3",
+      "stage": "step 5",
+      "compares": "the three component scores recomputed",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no data/verified/what-if-simulation-agent/quality-defaulted/simulation-results.json (step 5 reads only a set step 3 accepted in full; its committed outputs cover clean and quality-duplicate)"
+    },
+    {
+      "id": "S4",
+      "stage": "step 5",
+      "compares": "the score recomputed and clamped",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no data/verified/what-if-simulation-agent/quality-defaulted/simulation-results.json (step 5 reads only a set step 3 accepted in full; its committed outputs cover clean and quality-duplicate)"
+    },
+    {
+      "id": "S5",
+      "stage": "step 5",
+      "compares": "final recommendation against the workflow's cut points",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no data/verified/what-if-simulation-agent/quality-defaulted/simulation-results.json (step 5 reads only a set step 3 accepted in full; its committed outputs cover clean and quality-duplicate)"
+    },
+    {
+      "id": "S6",
+      "stage": "step 5",
+      "compares": "scenario probabilities recomputed",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no data/verified/what-if-simulation-agent/quality-defaulted/simulation-results.json (step 5 reads only a set step 3 accepted in full; its committed outputs cover clean and quality-duplicate)"
+    },
+    {
+      "id": "S7",
+      "stage": "step 5",
+      "compares": "risk-flag count recounted from the simulation outputs",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no data/verified/what-if-simulation-agent/quality-defaulted/simulation-results.json (step 5 reads only a set step 3 accepted in full; its committed outputs cover clean and quality-duplicate)"
+    },
+    {
+      "id": "S8",
+      "stage": "step 5",
+      "compares": "confidence recomputed",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no data/verified/what-if-simulation-agent/quality-defaulted/simulation-results.json (step 5 reads only a set step 3 accepted in full; its committed outputs cover clean and quality-duplicate)"
+    },
+    {
+      "id": "S9",
+      "stage": "step 5",
+      "compares": "the prompt carries this request's ticker and score",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no data/verified/what-if-simulation-agent/quality-defaulted/simulation-results.json (step 5 reads only a set step 3 accepted in full; its committed outputs cover clean and quality-duplicate)"
+    },
+    {
+      "id": "S10",
+      "stage": "step 5",
+      "compares": "step 5's log names this set's files",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no data/verified/what-if-simulation-agent/quality-defaulted/simulation-results.json (step 5 reads only a set step 3 accepted in full; its committed outputs cover clean and quality-duplicate)"
+    },
+    {
+      "id": "L1",
+      "stage": "step 6",
+      "compares": "the log's records_seen against the records the last step saw",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no step 6 agent log for the quality-defaulted set"
+    },
+    {
+      "id": "L2",
+      "stage": "step 6",
+      "compares": "the log's rejects, duplicates and flags against steps 3 and 4",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no step 6 agent log for the quality-defaulted set"
+    },
+    {
+      "id": "L3",
+      "stage": "step 6",
+      "compares": "steps completed against the outputs that exist",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no step 6 agent log for the quality-defaulted set"
+    },
+    {
+      "id": "L4",
+      "stage": "step 6",
+      "compares": "every path the log names exists",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no step 6 agent log for the quality-defaulted set"
+    },
+    {
+      "id": "L5",
+      "stage": "step 6",
+      "compares": "the report's counting sentence against the log and step 4",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no step 6 agent log for the quality-defaulted set"
+    },
+    {
+      "id": "L6",
+      "stage": "step 6",
+      "compares": "the report's step 2 sentence against step 2's output",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no step 6 agent log for the quality-defaulted set"
+    }
+  ],
+  "counts": {
+    "compared": 34,
+    "agree": 17,
+    "differ": 0,
+    "not available": 17
+  },
+  "surfaced": {
+    "recipe against scripts": [
+      {
+        "step": 1,
+        "name": "Verify provenance",
+        "script": "scripts/tools/what-if-simulation-agent-verify-provenance.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": false
+      },
+      {
+        "step": 2,
+        "name": "Ingest declared inputs",
+        "script": "scripts/ingest/what-if-simulation-agent-ingest-inputs.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": true
+      },
+      {
+        "step": 3,
+        "name": "Validate data shape",
+        "script": "scripts/gigo/what-if-simulation-agent-validate-data-shape.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": false
+      },
+      {
+        "step": 4,
+        "name": "Transform and quality check",
+        "script": "scripts/gigo/what-if-simulation-agent-transform-quality-check.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": true
+      },
+      {
+        "step": 5,
+        "name": "Run approved tools",
+        "script": "scripts/tools/what-if-simulation-agent-run-approved-tools.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": false
+      },
+      {
+        "step": 6,
+        "name": "Produce human report",
+        "script": "scripts/tools/what-if-simulation-agent-produce-human-report.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": true
+      }
+    ],
+    "step 2 file ledger": {
+      "note": "File names, extensions and the top-level JSON type only. What a request means is judged by step 3 and the set by step 4; this ledger never looks inside.",
+      "files_in_folder": 3,
+      "files_by_extension": {
+        ".json": 3
+      },
+      "top_level_types": {
+        "object": 3
+      },
+      "files_not_ingested": []
+    },
+    "step 2 rejects": [],
+    "step 3 rejects": [],
+    "step 4 flags": {
+      "by code": {
+        "NO_TICKER": 2,
+        "NO_COMPANY": 2,
+        "MANY_DEFAULTS": 3,
+        "HORIZON_COERCED": 1
+      },
+      "all": [
+        {
+          "id": "q06-nothing-but-an-empty-object",
+          "code": "NO_TICKER",
+          "severity": "medium",
+          "detail": "the request names no ticker; the workflow supplied \"N/A\""
+        },
+        {
+          "id": "q06-nothing-but-an-empty-object",
+          "code": "NO_COMPANY",
+          "severity": "medium",
+          "detail": "the request names no company; the workflow supplied \"Unknown Company\""
+        },
+        {
+          "id": "q06-nothing-but-an-empty-object",
+          "code": "MANY_DEFAULTS",
+          "severity": "high",
+          "detail": "10 of 10 fields were supplied by the workflow (company, ticker, revenue_growth, sentiment_score, risk_appetite, time_horizon, current_price, pe_ratio, debt_equity, market_cap_billions); line: 5 or more"
+        },
+        {
+          "id": "q07-name-and-ticker-only",
+          "code": "MANY_DEFAULTS",
+          "severity": "high",
+          "detail": "8 of 10 fields were supplied by the workflow (revenue_growth, sentiment_score, risk_appetite, time_horizon, current_price, pe_ratio, debt_equity, market_cap_billions); line: 5 or more"
+        },
+        {
+          "id": "q08-risk-and-unknown-horizon-only",
+          "code": "NO_TICKER",
+          "severity": "medium",
+          "detail": "the request names no ticker; the workflow supplied \"N/A\""
+        },
+        {
+          "id": "q08-risk-and-unknown-horizon-only",
+          "code": "NO_COMPANY",
+          "severity": "medium",
+          "detail": "the request names no company; the workflow supplied \"Unknown Company\""
+        },
+        {
+          "id": "q08-risk-and-unknown-horizon-only",
+          "code": "MANY_DEFAULTS",
+          "severity": "high",
+          "detail": "8 of 10 fields were supplied by the workflow (company, ticker, revenue_growth, sentiment_score, current_price, pe_ratio, debt_equity, market_cap_billions); line: 5 or more"
+        },
+        {
+          "id": "q08-risk-and-unknown-horizon-only",
+          "code": "HORIZON_COERCED",
+          "severity": "medium",
+          "detail": "time_horizon 'weekly' is not one of 3month, 1year, 5year; the workflow used 1year"
+        }
+      ]
+    },
+    "step 4 duplicates": [],
+    "step 4 rejects": [],
+    "step 6": "no agent log or report was committed for this set",
+    "gate decisions on file for this recipe": []
+  },
+  "inputs_read": {
+    "data/mycroft-main/n8n-workflows/originals/n8n_Workflows/What-If_Simulation_Agent/What-If Simulation Agent.json": "c3aed9498eecca85d0d92fc439d092771250cb4fc505271a5aefeb57572a50ba",
+    "data/raw/what-if-simulation-agent/ingest/quality-defaulted/ingested.json": "9d5eda434a0a82d18667cb5776129f982be04c6e2ae94790d36eb8a849e3ae52",
+    "data/raw/what-if-simulation-agent/run-envelope.json": "42f4fd0456f1d8bec271d8694a0d1ae4f82cd9db60f6b19daf215f487fc77271",
+    "data/raw/what-if-simulation-agent/sample/manifest.json": "e67b5f9d311544cdcc1018f6b63fe54ad6d8111251b742e62c5864c01ca97e77",
+    "data/raw/what-if-simulation-agent/sample/quality-defaulted/q06-nothing-but-an-empty-object.json": "3b039bdc9dc404bd289c0083fb54d33fe40b63cead0193c223d1b88c347c72ee",
+    "data/raw/what-if-simulation-agent/sample/quality-defaulted/q07-name-and-ticker-only.json": "e5ff5efc14dff5cf09d3084ebf14454da86f9a6e4e8ea81d9c31c08dfb9946d4",
+    "data/raw/what-if-simulation-agent/sample/quality-defaulted/q08-risk-and-unknown-horizon-only.json": "72d2c3f19bb3d1f43daca2afc69ca098bd696b88c605926f416e9aa44c20ab52",
+    "data/raw/what-if-simulation-agent/sample/quality-manifest.json": "aafa898b85527098854885284b14b172a17f1021e5534ceda172226e8e5e37e8",
+    "data/verified/what-if-simulation-agent/quality-defaulted/quality-checked.json": "6615edb128bd85718170b5e61d6f16dac62af3329e701265dd6c9deb86f91ffd",
+    "data/verified/what-if-simulation-agent/quality-defaulted/validated.json": "e52a7446785f983d91d66797c91f53309b24ddc5df372c950136f780cf872006",
+    "recipes/what-if-simulation-agent.md": "489b66c87b7a1772fadce4be79c67119b5544a1645da4e9687d51a7e2e4c347c",
+    "scripts/tools/what-if-simulation-agent-run-approved-tools.py": "9a56576aea333363d18d6940c0356a78c12177ddcafbcd9f61139f1c442665dd"
+  }
+}

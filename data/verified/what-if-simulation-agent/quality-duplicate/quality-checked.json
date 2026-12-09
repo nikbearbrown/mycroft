@@ -1,0 +1,97 @@
+{
+ "recipe": "what-if-simulation-agent",
+ "fixture_set": "quality-duplicate",
+ "parameters": {
+  "DEFAULT_LINE": 5,
+  "PE_LINE": 150.0,
+  "DE_LINE": 5.0,
+  "GROWTH_LINE": 5.0,
+  "THRESHOLD_EDGES": {
+   "revenue_growth": [
+    0.25,
+    0.1
+   ],
+   "sentiment_score": [
+    0.65,
+    0.4
+   ]
+  },
+  "note": "ours, a judgment"
+ },
+ "record_count": 5,
+ "verified_count": 2,
+ "verified_records": [
+  {
+   "id": "q03-birch-first",
+   "source": "data/raw/what-if-simulation-agent/sample/quality-duplicate/q03-birch-first.json",
+   "company": "Birchfield Systems",
+   "ticker": "BFS",
+   "revenue_growth": 0.3,
+   "sentiment_score": 0.3,
+   "risk_appetite": "high",
+   "time_horizon": "5year",
+   "current_price": 123.456,
+   "pe_ratio": 62.0,
+   "debt_equity": 1.2,
+   "market_cap_billions": 42.0,
+   "supplied_by_workflow": [],
+   "quality_flags": []
+  },
+  {
+   "id": "q05-cobalt-single",
+   "source": "data/raw/what-if-simulation-agent/sample/quality-duplicate/q05-cobalt-single.json",
+   "company": "Cobalt Vale",
+   "ticker": "CVL",
+   "revenue_growth": 0.05,
+   "sentiment_score": 0.8,
+   "risk_appetite": "medium",
+   "time_horizon": "3month",
+   "current_price": 310.0,
+   "pe_ratio": 85.0,
+   "debt_equity": 1.4,
+   "market_cap_billions": 180.0,
+   "supplied_by_workflow": [],
+   "quality_flags": []
+  }
+ ],
+ "duplicates": [
+  {
+   "ticker": "ALD",
+   "ids": [
+    "q01-alder-first",
+    "q02-alder-restated"
+   ],
+   "identical": false,
+   "differing_fields": [
+    "revenue_growth"
+   ],
+   "action": "rejected every request for this ticker; a person decides which is right"
+  },
+  {
+   "ticker": "BFS",
+   "ids": [
+    "q03-birch-first",
+    "q04-birch-resubmitted"
+   ],
+   "identical": true,
+   "differing_fields": [],
+   "action": "kept q03-birch-first, collapsed the rest"
+  }
+ ],
+ "rejects": [
+  {
+   "id": "q01-alder-first",
+   "reason": "conflicting requests for ALD: revenue_growth: 0.22 (q01-alder-first) vs 0.27 (q02-alder-restated)"
+  },
+  {
+   "id": "q02-alder-restated",
+   "reason": "conflicting requests for ALD: revenue_growth: 0.22 (q01-alder-first) vs 0.27 (q02-alder-restated)"
+  }
+ ],
+ "flags": [],
+ "quality_notes": [
+  "The numeric lines are ours, a judgment, not the workflow's: 5 or more defaulted fields, P/E over 150, debt/equity over 5, revenue growth over 5. A flag asks a person to look; it is not a verdict.",
+  "Every request in the sample corpus is invented. These checks say nothing about any real company.",
+  "Step 5 still reads step 3's output; this step's verified_records are written beside it for the report and the audit to cross-check."
+ ]
+}

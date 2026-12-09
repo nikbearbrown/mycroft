@@ -1,0 +1,315 @@
+{
+ "recipe": "what-if-simulation-agent",
+ "step": "run audit",
+ "checks": [
+  {
+   "section": "A baseline",
+   "ran": "the audit on every set of the committed run",
+   "saw": "exit 0; (compared, agree, differ, n/a) {'clean': (34, 34, 0, 0), 'defective': (34, 11, 0, 23), 'quality-defaulted': (34, 17, 0, 17), 'quality-duplicate': (34, 34, 0, 0), 'quality-extreme': (34, 17, 0, 17)}",
+   "expected": "exit 0; {'clean': (34, 34, 0, 0), 'defective': (34, 11, 0, 23), 'quality-defaulted': (34, 17, 0, 17), 'quality-duplicate': (34, 34, 0, 0), 'quality-extreme': (34, 17, 0, 17)}: nothing differs where both sides exist; the rest are outputs never produced for a set",
+   "as_expected": true
+  },
+  {
+   "section": "A baseline",
+   "ran": "every row of every set: its fields",
+   "saw": "all rows complete",
+   "expected": "each row names what it compares, shows both values and says agrees, differs or not available",
+   "as_expected": true
+  },
+  {
+   "section": "A baseline",
+   "ran": "the stages the comparisons cover on the clean set",
+   "saw": "corpus, step 2, step 3, step 4, step 5, step 6",
+   "expected": "corpus, step 2, step 3, step 4, step 5 and step 6, each compared",
+   "as_expected": true
+  },
+  {
+   "section": "A baseline",
+   "ran": "the step 5 rows on the clean set",
+   "saw": "11 rows, 11 agree: S0, S1, S2, S3, S4, S5, S6, S7, S8, S9, S10",
+   "expected": "eleven rows (S0 to S10); every score, recommendation, probability, flag count and confidence of the 15 results recomputed from the workflow's own JavaScript constants, all agreeing",
+   "as_expected": true
+  },
+  {
+   "section": "A baseline",
+   "ran": "the corpus, outputs and logs before and after the audit",
+   "saw": "unchanged",
+   "expected": "unchanged: the audit reads and writes only its own run-audit files",
+   "as_expected": true
+  },
+  {
+   "section": "A baseline",
+   "ran": "the audit run twice",
+   "saw": "same",
+   "expected": "byte-identical: eleven files (five audits and their JSON, one summary)",
+   "as_expected": true
+  },
+  {
+   "section": "A baseline",
+   "ran": "the committed audits against a fresh run",
+   "saw": "byte-identical",
+   "expected": "byte-identical (the committed files are what the script writes)",
+   "as_expected": true
+  },
+  {
+   "section": "A baseline",
+   "ran": "the audit's JSON for a verdict field",
+   "saw": "none",
+   "expected": "none: the audit surfaces; it never says pass",
+   "as_expected": true
+  },
+  {
+   "section": "A baseline",
+   "ran": "a search of the audit for network, subprocess, environment and clock use",
+   "saw": "0 match(es)",
+   "expected": "none",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "one frozen fixture's byte changed (a price edited in c01)",
+   "saw": "exit 0; differing rows ['C2', 'I2']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['C2', 'I2'] (the file against the manifest, and against the hash step 2 recorded)",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "one corpus file removed",
+   "saw": "exit 0; differing rows ['C1', 'I1', 'I2', 'L4', 'V1']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['C1', 'I1', 'I2', 'L4', 'V1'] (the folder against the manifest and against what step 2 ingested; step 2's recorded hash has no file; step 3 saw one more file than exists; step 6's log names the file)",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "an extra file added to the corpus",
+   "saw": "exit 0; differing rows ['C1', 'I1', 'V1']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['C1', 'I1', 'V1']",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "the request step 3 recorded for c02 edited (growth 0.3 became 0.31)",
+   "saw": "exit 0; differing rows ['I4', 'Q4', 'S2']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['I4', 'Q4', 'S2'] (step 2's body, and what steps 4 and 5 carried, no longer match it)",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "step 3's record count moved from 15 to 14",
+   "saw": "exit 0; differing rows ['V1', 'V2', 'V3']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['V1', 'V2', 'V3']",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "one accepted request moved to step 3's rejected list",
+   "saw": "exit 0; differing rows ['L2', 'Q1', 'Q3', 'S1', 'V5']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['L2', 'Q1', 'Q3', 'S1', 'V5'] (step 3's own acceptance recomputed; step 4 and step 5 saw one more than step 3 now accepts; the log's reject count)",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "one verified record's growth changed in step 4's output",
+   "saw": "exit 0; differing rows ['Q4']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['Q4']",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "step 4's MANY_DEFAULTS flag removed",
+   "saw": "exit 0; differing rows ['L2', 'L5', 'Q6']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['L2', 'L5', 'Q6'] (the recount, the log's flag count and the report's sentence)",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "step 4's identical-duplicate group (BFS) removed from its list",
+   "saw": "exit 0; differing rows ['L2', 'Q2', 'Q3']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['L2', 'Q2', 'Q3'] (verified + rejected + collapsed no longer adds up; the collapsed request is now expected in the verified ids; the log's duplicate count)",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "one step 5 score raised by 0.1",
+   "saw": "exit 0; differing rows ['S4']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['S4']",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "one step 5 final recommendation changed",
+   "saw": "exit 0; differing rows ['S5']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['S5']",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "one scenario probability moved by one point",
+   "saw": "exit 0; differing rows ['S6']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['S6']",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "one risk_flag_count raised by one (the list unchanged)",
+   "saw": "exit 0; differing rows ['S7']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['S7']",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "one confidence_pct changed",
+   "saw": "exit 0; differing rows ['S8']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['S8']",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "one component score changed",
+   "saw": "exit 0; differing rows ['S3']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['S3']",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "one result's company name changed",
+   "saw": "exit 0; differing rows ['S2']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['S2']",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "one prompt replaced by an empty string",
+   "saw": "exit 0; differing rows ['S9']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['S9']",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "one step 5 result removed",
+   "saw": "exit 0; differing rows ['S1']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['S1']",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "one value in the step-5 port's own scoring table changed (BUY 4.2 to 4.3)",
+   "saw": "exit 0; differing rows ['S0']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['S0'] (the port's table against the workflow's JavaScript; the recorded results are still checked against the workflow's)",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "step 5's log made to name another set's file",
+   "saw": "exit 0; differing rows ['S10']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['S10']",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "step 6's log: records_seen changed to 14",
+   "saw": "exit 0; differing rows ['L1', 'L5']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['L1', 'L5'] (against step 4, and against the report's sentence)",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "step 6's report: the flag count in its sentence changed",
+   "saw": "exit 0; differing rows ['L5']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['L5']",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "step 6's log names a file that does not exist",
+   "saw": "exit 0; differing rows ['L4']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['L4']",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "step 6's log: step 2 dropped from steps_completed",
+   "saw": "exit 0; differing rows ['L3']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['L3']",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "step 6's report says step 2 has no script yet, while step 2's output exists",
+   "saw": "exit 0; differing rows ['L6']",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['L6']",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "step 2's output for the clean set removed",
+   "saw": "exit 0; differing rows ['L3', 'L4']; not available 7",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['L3', 'L4']; seven comparisons become not available (I1 to I4 and V3 to V5); step 6's log still lists step 2 and names the missing file",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "step 4's output for the clean set removed",
+   "saw": "exit 0; differing rows ['L3', 'L4']; not available 8",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['L3', 'L4']; eight become not available (Q1 to Q6, L2, L5); step 6's log still lists step 4 and names the missing file",
+   "as_expected": true
+  },
+  {
+   "section": "B break tests",
+   "ran": "step 5's results for quality-duplicate removed",
+   "saw": "exit 0; differing rows ['L3', 'L4']; not available 11",
+   "expected": "exit 0 (a difference is a finding, not a failure); exactly ['L3', 'L4']; eleven S rows become not available; step 6's log still lists step 5 and names the missing file",
+   "as_expected": true
+  },
+  {
+   "section": "C stop conditions",
+   "ran": "step 3's output truncated",
+   "saw": "exit 1; run audit stop: data/verified/what-if-simulation-agent/clean/validated.json is not valid JSON (Expec; wrote files: False",
+   "expected": "exit 1, nothing written, a message naming 'is not valid JSON'",
+   "as_expected": true
+  },
+  {
+   "section": "C stop conditions",
+   "ran": "the run envelope removed",
+   "saw": "exit 1; run audit stop: no run envelope at data/raw/what-if-simulation-agent/run-envelope.json; nothing writ; wrote files: False",
+   "expected": "exit 1, nothing written, a message naming 'no run envelope'",
+   "as_expected": true
+  },
+  {
+   "section": "C stop conditions",
+   "ran": "the declared workflow removed",
+   "saw": "exit 1; run audit stop: the workflow the recipe declares is not at data/mycroft-main/n8n-workflows/originals; wrote files: False",
+   "expected": "exit 1, nothing written, a message naming 'is not at'",
+   "as_expected": true
+  },
+  {
+   "section": "C stop conditions",
+   "ran": "a manifest truncated",
+   "saw": "exit 1; run audit stop: data/raw/what-if-simulation-agent/sample/manifest.json is not valid JSON (Expecting ; wrote files: False",
+   "expected": "exit 1, nothing written, a message naming 'is not valid JSON'",
+   "as_expected": true
+  },
+  {
+   "section": "C stop conditions",
+   "ran": "an unknown set",
+   "saw": "exit 2; run audit stop: unknown set 'no-such-set'; the sets are clean, defective, quality-defaulted, quality; wrote files: False",
+   "expected": "exit 2, nothing written, a message naming 'unknown set'",
+   "as_expected": true
+  },
+  {
+   "section": "C stop conditions",
+   "ran": "--no-write",
+   "saw": "exit 0; wrote files: False",
+   "expected": "counts printed, nothing written",
+   "as_expected": true
+  },
+  {
+   "section": "C stop conditions",
+   "ran": "--out-dir",
+   "saw": "audit written under the out dir: True; beside the data: False",
+   "expected": "written under the out dir and not beside the data",
+   "as_expected": true
+  }
+ ],
+ "all_as_expected": true
+}

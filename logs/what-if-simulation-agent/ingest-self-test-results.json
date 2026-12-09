@@ -1,0 +1,210 @@
+{
+ "recipe": "what-if-simulation-agent",
+ "step": 2,
+ "checks": [
+  {
+   "section": "A baseline",
+   "ran": "step 2 on every set (--set all)",
+   "saw": "exit 1; (ingested, rejected) per set {'clean': (15, 0), 'defective': (9, 1), 'quality-duplicate': (5, 0), 'quality-defaulted': (3, 0), 'quality-extreme': (4, 0)}",
+   "expected": "exit 1 because the defective set holds one truncated file; counts {'clean': (15, 0), 'defective': (9, 1), 'quality-duplicate': (5, 0), 'quality-defaulted': (3, 0), 'quality-extreme': (4, 0)}",
+   "as_expected": true
+  },
+  {
+   "section": "A baseline",
+   "ran": "step 2 with no --set (the default set)",
+   "saw": "exit 0; set clean: 15 ingested, 0 rejected",
+   "expected": "exit 0; the clean set, 15 ingested",
+   "as_expected": true
+  },
+  {
+   "section": "A baseline",
+   "ran": "every clean record's body and hash against its file",
+   "saw": "all equal",
+   "expected": "each body is the file's JSON unchanged and each hash is the file's SHA-256",
+   "as_expected": true
+  },
+  {
+   "section": "A baseline",
+   "ran": "the defective set: out-of-range, list and truncated requests",
+   "saw": "d01 ingested True; d09 top-level array; rejects ['defective/d10-truncated-json.txt']; reason not valid JSON (Expecting ',' ",
+   "expected": "d01 (growth above 20) and d09 (a list) are ingested without judgment; only the truncated .txt is rejected, as not valid JSON",
+   "as_expected": true
+  },
+  {
+   "section": "A baseline",
+   "ran": "source-check.json: the nodes that carry a source or a credential",
+   "saw": "[('Webh', 'skipped'), ('Groq', 'approval-required'), ('Save', 'approval-required'), ('Resp', 'skipped')]; live calls performed: False",
+   "expected": "webhook skipped, Groq approval-required, PostgreSQL approval-required, respond skipped; none approved, none performed",
+   "as_expected": true
+  },
+  {
+   "section": "B with step 3",
+   "ran": "the files step 2 ingested or rejected, against the requests step 3 read, per set",
+   "saw": "clean: 15/15; defective: 10/10; quality-duplicate: 5/5; quality-defaulted: 3/3; quality-extreme: 4/4",
+   "expected": "the same files in every set (step 2 and step 3 see one population)",
+   "as_expected": true
+  },
+  {
+   "section": "B with step 3",
+   "ran": "each clean request step 3 accepted against the body step 2 ingested",
+   "saw": "equal",
+   "expected": "equal: step 3's request is the ingested body",
+   "as_expected": true
+  },
+  {
+   "section": "C break step 2",
+   "ran": "one fixture's byte changed after it was frozen",
+   "saw": "exit 1; rejects ['clean/c01-strong-buy-on-the-thresholds.json']; stops []",
+   "expected": "exit 1; rejects ['clean/c01-strong-buy-on-the-thresholds.json']",
+   "as_expected": true
+  },
+  {
+   "section": "C break step 2",
+   "ran": "one fixture removed",
+   "saw": "exit 1; rejects ['clean/c01-strong-buy-on-the-thresholds.json']; stops []",
+   "expected": "exit 1; rejects ['clean/c01-strong-buy-on-the-thresholds.json']",
+   "as_expected": true
+  },
+  {
+   "section": "C break step 2",
+   "ran": "an unlisted file added to the set",
+   "saw": "exit 1; rejects ['clean/zz-extra.json']; stops []",
+   "expected": "exit 1; rejects ['clean/zz-extra.json']",
+   "as_expected": true
+  },
+  {
+   "section": "C break step 2",
+   "ran": "a truncated fixture whose hash was re-frozen",
+   "saw": "exit 1; rejects ['clean/c01-strong-buy-on-the-thresholds.json']; stops []",
+   "expected": "exit 1; rejects ['clean/c01-strong-buy-on-the-thresholds.json']",
+   "as_expected": true
+  },
+  {
+   "section": "C break step 2",
+   "ran": "a hash altered in the quality manifest",
+   "saw": "exit 1; rejects ['quality-extreme/q10-growth-nineteen-and-debt-eight.json']; stops []",
+   "expected": "exit 1; rejects ['quality-extreme/q10-growth-nineteen-and-debt-eight.json']",
+   "as_expected": true
+  },
+  {
+   "section": "C break step 2",
+   "ran": "the envelope declares mode live",
+   "saw": "exit 1; rejects []; stops [\"the run envelope declares mode 'live'; this step implements sample mod\"]",
+   "expected": "exit 1; a stop naming 'implements sample mode only'",
+   "as_expected": true
+  },
+  {
+   "section": "C break step 2",
+   "ran": "the envelope declares live_calls true",
+   "saw": "exit 1; rejects []; stops ['the run envelope declares live_calls: True; sample mode needs false']",
+   "expected": "exit 1; a stop naming 'live_calls'",
+   "as_expected": true
+  },
+  {
+   "section": "C break step 2",
+   "ran": "the envelope declares network true",
+   "saw": "exit 1; rejects []; stops ['the run envelope declares network: True; sample mode needs false']",
+   "expected": "exit 1; a stop naming 'network'",
+   "as_expected": true
+  },
+  {
+   "section": "C break step 2",
+   "ran": "the envelope declares database_writes true",
+   "saw": "exit 1; rejects []; stops ['the run envelope declares database_writes: True; sample mode needs fal']",
+   "expected": "exit 1; a stop naming 'database_writes'",
+   "as_expected": true
+  },
+  {
+   "section": "C break step 2",
+   "ran": "no run envelope",
+   "saw": "exit 1; rejects []; stops ['the run envelope is missing (data/raw/what-if-simulation-agent/run-env']",
+   "expected": "exit 1; a stop naming 'run envelope is missing'",
+   "as_expected": true
+  },
+  {
+   "section": "C break step 2",
+   "ran": "a workflow with no Groq request node",
+   "saw": "exit 1; rejects []; stops ['the workflow has no Groq request (httpRequest) node']",
+   "expected": "exit 1; a stop naming 'no Groq request'",
+   "as_expected": true
+  },
+  {
+   "section": "C break step 2",
+   "ran": "the declared workflow removed",
+   "saw": "exit 1; rejects []; stops ['the workflow the recipe declares is missing (data/mycroft-main/n8n-wor']",
+   "expected": "exit 1; a stop naming 'workflow the recipe declares is missing'",
+   "as_expected": true
+  },
+  {
+   "section": "C break step 2",
+   "ran": "the declared workflow truncated",
+   "saw": "exit 1; rejects []; stops ['the workflow is not readable JSON (Unterminated string starting at: li']",
+   "expected": "exit 1; a stop naming 'workflow is not readable JSON'",
+   "as_expected": true
+  },
+  {
+   "section": "C break step 2",
+   "ran": "the quality manifest removed",
+   "saw": "exit 1; rejects []; stops ['the manifest data/raw/what-if-simulation-agent/sample/quality-manifest']",
+   "expected": "exit 1; a stop naming 'is missing'",
+   "as_expected": true
+  },
+  {
+   "section": "C break step 2",
+   "ran": "a set that has no folder",
+   "saw": "exit 2",
+   "expected": "exit 2 and a message naming the set",
+   "as_expected": true
+  },
+  {
+   "section": "D handoffs",
+   "ran": "an approval record present",
+   "saw": "exit 0; approval_record_present [True, True]; approved_for_live_action [False, False]; performed [False, False]",
+   "expected": "the record is noticed but nothing is called: the handoffs stay unapproved and unperformed",
+   "as_expected": true
+  },
+  {
+   "section": "D handoffs",
+   "ran": "a search of the script for network, subprocess and environment access",
+   "saw": "0 match(es)",
+   "expected": "none: it imports nothing that can reach a network and never reads the environment",
+   "as_expected": true
+  },
+  {
+   "section": "E repeatability",
+   "ran": "step 2 run twice on every set",
+   "saw": "same",
+   "expected": "byte-identical outputs",
+   "as_expected": true
+  },
+  {
+   "section": "E repeatability",
+   "ran": "--no-write",
+   "saw": "exit 1; ingest folder exists: False",
+   "expected": "nothing written",
+   "as_expected": true
+  },
+  {
+   "section": "E repeatability",
+   "ran": "--now pins fetched_at",
+   "saw": "2030-01-02T03:04:05+00:00",
+   "expected": "2030-01-02T03:04:05+00:00",
+   "as_expected": true
+  },
+  {
+   "section": "E repeatability",
+   "ran": "the real corpus before and after a run into a temp folder",
+   "saw": "unchanged",
+   "expected": "the corpus is read, never written",
+   "as_expected": true
+  },
+  {
+   "section": "E repeatability",
+   "ran": "the committed ingest outputs against a fresh run",
+   "saw": "byte-identical",
+   "expected": "byte-identical (the committed files are what the script writes)",
+   "as_expected": true
+  }
+ ],
+ "all_as_expected": true
+}
