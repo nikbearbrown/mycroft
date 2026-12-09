@@ -1,0 +1,848 @@
+{
+ "caveats": {
+  "coverage": "Price coverage (Rule 10, both figures): over in-scope buys 81.96% (2023 Q2 \u2013 2024 Q2 76.2%, 2024 Q3 \u2013 2026 Q3 85.66%); over all buys 78.98% (73.62%, 82.41%).",
+  "price_exposure": "Deviation (2026-12-07, logs/RUN_LOG.md): before this backtest, one buy's entry price and 21-day and 63-day exit prices (filing 0000950170-25-077397, 1 of 78,495 buys) were printed during the G6 review; no return was printed or computed.",
+  "survivorship": "Survivorship risk: 8,808 buys have no price data (8,832 before the 2026-11-20 retry), concentrated in older quarters. They likely include delisted companies, plus some listed securities Yahoo did not return. Missing delisted stocks can bias results upward. Must be reported with the backtest.",
+  "t_strong": "T_strong limitation (Rule 13): the threshold uses scores from the whole study period, including clusters after a given signal date."
+ },
+ "eligible_buys": 50446,
+ "gate_checks": [
+  {
+   "check": "G2: insider_buys.csv hash",
+   "detail": "insider_buys.csv = G2-cleared hash = conformance_summary.json",
+   "passed": true
+  },
+  {
+   "check": "G2: conformance promoted, no failed check",
+   "detail": "conformance_summary.json",
+   "passed": true
+  },
+  {
+   "check": "G3: enriched_buys.csv hash",
+   "detail": "enriched_buys.csv = G3-cleared hash = enrich_summary.json",
+   "passed": true
+  },
+  {
+   "check": "G3: enrich promoted, no failed check",
+   "detail": "enrich_summary.json (enrich.py --check not re-run: it recomputes returns)",
+   "passed": true
+  },
+  {
+   "check": "Rule 12: fund_lookup.csv hash",
+   "detail": "fund_lookup.csv = Rule 12 hash = fund_lookup_summary.json",
+   "passed": true
+  },
+  {
+   "check": "G4: signals.py --check-prereg",
+   "detail": "28 of 28 registered values match",
+   "passed": true
+  },
+  {
+   "check": "G4: clusters.json hash",
+   "detail": "clusters.json = G4-cleared hash",
+   "passed": true
+  },
+  {
+   "check": "G4: clusters.json built from the cleared inputs",
+   "detail": "inputs recorded in clusters.json",
+   "passed": true
+  },
+  {
+   "check": "G4: clusters.json built by the current signals.py",
+   "detail": "script_sha256",
+   "passed": true
+  },
+  {
+   "check": "G4: clusters.json holds no return",
+   "detail": "returns_read false; no return-like key",
+   "passed": true
+  }
+ ],
+ "generated_at": "2026-12-08T19:37:42Z",
+ "inputs": {
+  "PRE_REGISTRATION.md": "65c3179590cd2f50769f62e4d8ab33af981c4c5e072862fa034b2e1e27b2557c",
+  "clusters.json": "77aaf3c8dc05b3d9f1759ee9d549228cebf142602c7d2be36f10d0bd09d1e316",
+  "enriched_buys.csv": "bd5fdf25b9df9bd584be2d6f5b1778e03d7656297dc4337dd3cc798b071aaafd",
+  "fund_lookup.csv": "ee8262ad1cd94bf87c2fab0d5a83c91f7e5e777364ced55082ae366d965ae6a7"
+ },
+ "results": {
+  "21d": {
+   "2023q2-2024q2": {
+    "STRONG": {
+     "mean": 0.025000821023622048,
+     "median": 0.01805374,
+     "n": 127,
+     "n_not_closed": 0,
+     "n_units": 160,
+     "n_unpriced": 33,
+     "p_holm": 0.4121182892956922,
+     "share_positive": 0.5669291338582677,
+     "tests": {
+      "entry_date": {
+       "df": 100,
+       "mean": 0.025000821023622048,
+       "n": 127,
+       "n_clusters": 101,
+       "p": 0.05151478616196153,
+       "se": 0.012685825110670883,
+       "t": 1.9707682240229065
+      },
+      "entry_month": {
+       "df": 15,
+       "mean": 0.025000821023622048,
+       "n": 127,
+       "n_clusters": 16,
+       "p": 0.11208314069645413,
+       "se": 0.014810724651338827,
+       "t": 1.6880214582452642
+      },
+      "issuer": {
+       "df": 100,
+       "mean": 0.025000821023622048,
+       "n": 127,
+       "n_clusters": 101,
+       "p": 0.054454183998165845,
+       "se": 0.012846881665130566,
+       "t": 1.946061439289202
+      }
+     }
+    },
+    "WATCH": {
+     "mean": -7.86032289156624e-05,
+     "median": -0.01348084,
+     "n": 1245,
+     "n_not_closed": 0,
+     "n_units": 1577,
+     "n_unpriced": 332,
+     "p_holm": 1.0,
+     "share_positive": 0.4506024096385542,
+     "tests": {
+      "entry_date": {
+       "df": 277,
+       "mean": -7.86032289156624e-05,
+       "n": 1245,
+       "n_clusters": 278,
+       "p": 0.9882271891476045,
+       "se": 0.005322215741205673,
+       "t": -0.014768891893483436
+      },
+      "entry_month": {
+       "df": 14,
+       "mean": -7.86032289156624e-05,
+       "n": 1245,
+       "n_clusters": 15,
+       "p": 0.995301667516207,
+       "se": 0.013112491226205633,
+       "t": -0.005994530525105095
+      },
+      "issuer": {
+       "df": 694,
+       "mean": -7.86032289156624e-05,
+       "n": 1245,
+       "n_clusters": 695,
+       "p": 0.9854560478536845,
+       "se": 0.0043103988766295225,
+       "t": -0.018235720443841034
+      }
+     }
+    },
+    "all_eligible_buys": {
+     "mean": 0.003595488741051592,
+     "median": -0.01195989,
+     "n": 16204,
+     "n_not_closed": 0,
+     "n_units": 20034,
+     "n_unpriced": 3830,
+     "p_holm": 1.0,
+     "share_positive": 0.449518637373488,
+     "tests": {
+      "entry_date": {
+       "df": 309,
+       "mean": 0.003595488741051592,
+       "n": 16204,
+       "n_clusters": 310,
+       "p": 0.3570433988834877,
+       "se": 0.003898002008970943,
+       "t": 0.9223927367858865
+      },
+      "entry_month": {
+       "df": 15,
+       "mean": 0.003595488741051592,
+       "n": 16204,
+       "n_clusters": 16,
+       "p": 0.743281752735232,
+       "se": 0.010777080820530976,
+       "t": 0.33362362228943976
+      },
+      "issuer": {
+       "df": 1607,
+       "mean": 0.003595488741051592,
+       "n": 16204,
+       "n_clusters": 1608,
+       "p": 0.4342577823293513,
+       "se": 0.004597091301397881,
+       "t": 0.7821225434348624
+      }
+     }
+    }
+   },
+   "2024q3-2026q3": {
+    "STRONG": {
+     "mean": 0.0017268149842271292,
+     "median": -0.00954327,
+     "n": 317,
+     "n_not_closed": 0,
+     "n_units": 358,
+     "n_unpriced": 41,
+     "p_holm": 1.0,
+     "share_positive": 0.47003154574132494,
+     "tests": {
+      "entry_date": {
+       "df": 206,
+       "mean": 0.0017268149842271292,
+       "n": 317,
+       "n_clusters": 207,
+       "p": 0.8449525084934798,
+       "se": 0.008818864621352812,
+       "t": 0.1958092178947902
+      },
+      "entry_month": {
+       "df": 27,
+       "mean": 0.0017268149842271292,
+       "n": 317,
+       "n_clusters": 28,
+       "p": 0.8967490456238549,
+       "se": 0.013182116416660982,
+       "t": 0.13099679365936975
+      },
+      "issuer": {
+       "df": 272,
+       "mean": 0.0017268149842271292,
+       "n": 317,
+       "n_clusters": 273,
+       "p": 0.8263572187631267,
+       "se": 0.007863908064846483,
+       "t": 0.2195873819973046
+      }
+     }
+    },
+    "WATCH": {
+     "mean": 0.00869452319096711,
+     "median": -0.00243011,
+     "n": 2037,
+     "n_not_closed": 0,
+     "n_units": 2246,
+     "n_unpriced": 209,
+     "p_holm": 0.3436360214653703,
+     "share_positive": 0.4899361806578301,
+     "tests": {
+      "entry_date": {
+       "df": 497,
+       "mean": 0.00869452319096711,
+       "n": 2037,
+       "n_clusters": 498,
+       "p": 0.038181780162818924,
+       "se": 0.004183205867622769,
+       "t": 2.0784354072222673
+      },
+      "entry_month": {
+       "df": 27,
+       "mean": 0.00869452319096711,
+       "n": 2037,
+       "n_clusters": 28,
+       "p": 0.25459106323183933,
+       "se": 0.007469264207414014,
+       "t": 1.1640401182136388
+      },
+      "issuer": {
+       "df": 1083,
+       "mean": 0.00869452319096711,
+       "n": 2037,
+       "n_clusters": 1084,
+       "p": 0.020523102585349146,
+       "se": 0.0037475518028672996,
+       "t": 2.320054170916282
+      }
+     }
+    },
+    "all_eligible_buys": {
+     "mean": -0.0028560998815794253,
+     "median": -0.01170441,
+     "n": 27529,
+     "n_not_closed": 4,
+     "n_units": 30412,
+     "n_unpriced": 2879,
+     "p_holm": 1.0,
+     "share_positive": 0.44938065312942715,
+     "tests": {
+      "entry_date": {
+       "df": 557,
+       "mean": -0.0028560998815794253,
+       "n": 27529,
+       "n_clusters": 558,
+       "p": 0.4486920208081122,
+       "se": 0.003767280891347951,
+       "t": -0.7581329781219205
+      },
+      "entry_month": {
+       "df": 27,
+       "mean": -0.0028560998815794253,
+       "n": 27529,
+       "n_clusters": 28,
+       "p": 0.6965960440514785,
+       "se": 0.007246977698447649,
+       "t": -0.3941091031908683
+      },
+      "issuer": {
+       "df": 2436,
+       "mean": -0.0028560998815794253,
+       "n": 27529,
+       "n_clusters": 2437,
+       "p": 0.469813615893403,
+       "se": 0.003950917821950216,
+       "t": -0.7228952892190562
+      }
+     }
+    }
+   },
+   "combined": {
+    "STRONG": {
+     "mean": 0.008384019414414414,
+     "median": -0.000863235,
+     "n": 444,
+     "n_not_closed": 0,
+     "n_units": 518,
+     "n_unpriced": 74,
+     "p_holm": 1.0,
+     "share_positive": 0.49774774774774777,
+     "tests": {
+      "entry_date": {
+       "df": 307,
+       "mean": 0.008384019414414414,
+       "n": 444,
+       "n_clusters": 308,
+       "p": 0.24862528532242578,
+       "se": 0.007253307959199513,
+       "t": 1.1558890731753362
+      },
+      "entry_month": {
+       "df": 42,
+       "mean": 0.008384019414414414,
+       "n": 444,
+       "n_clusters": 43,
+       "p": 0.42209534826265604,
+       "se": 0.01034141608134845,
+       "t": 0.8107225691784752
+      },
+      "issuer": {
+       "df": 350,
+       "mean": 0.008384019414414414,
+       "n": 444,
+       "n_clusters": 351,
+       "p": 0.21366584738651562,
+       "se": 0.006729750132675826,
+       "t": 1.245814368903
+      }
+     }
+    },
+    "WATCH": {
+     "mean": 0.005366509055453992,
+     "median": -0.006841750000000001,
+     "n": 3282,
+     "n_not_closed": 0,
+     "n_units": 3823,
+     "n_unpriced": 541,
+     "p_holm": 0.7193773344851625,
+     "share_positive": 0.47501523461304085,
+     "tests": {
+      "entry_date": {
+       "df": 775,
+       "mean": 0.005366509055453992,
+       "n": 3282,
+       "n_clusters": 776,
+       "p": 0.1027681906407375,
+       "se": 0.0032852649415195463,
+       "t": 1.6335087583444032
+      },
+      "entry_month": {
+       "df": 42,
+       "mean": 0.005366509055453992,
+       "n": 3282,
+       "n_clusters": 43,
+       "p": 0.4234163096591479,
+       "se": 0.006638439166009269,
+       "t": 0.8083992217526181
+      },
+      "issuer": {
+       "df": 1413,
+       "mean": 0.005366509055453992,
+       "n": 3282,
+       "n_clusters": 1414,
+       "p": 0.06566302554246065,
+       "se": 0.00291318121399903,
+       "t": 1.8421473506919914
+      }
+     }
+    },
+    "all_eligible_buys": {
+     "mean": -0.0004656500601376536,
+     "median": -0.01188682,
+     "n": 43733,
+     "n_not_closed": 4,
+     "n_units": 50446,
+     "n_unpriced": 6709,
+     "p_holm": 1.0,
+     "share_positive": 0.4494317792056342,
+     "tests": {
+      "entry_date": {
+       "df": 867,
+       "mean": -0.0004656500601376536,
+       "n": 43733,
+       "n_clusters": 868,
+       "p": 0.8672195263987559,
+       "se": 0.002784307816875661,
+       "t": -0.16724086945967445
+      },
+      "entry_month": {
+       "df": 42,
+       "mean": -0.0004656500601376536,
+       "n": 43733,
+       "n_clusters": 43,
+       "p": 0.9390898196898086,
+       "se": 0.006057414187657993,
+       "t": -0.0768727456488641
+      },
+      "issuer": {
+       "df": 2873,
+       "mean": -0.0004656500601376536,
+       "n": 43733,
+       "n_clusters": 2874,
+       "p": 0.8852149891015667,
+       "se": 0.003225296111306007,
+       "t": -0.14437435945969615
+      }
+     }
+    }
+   }
+  },
+  "63d": {
+   "2023q2-2024q2": {
+    "STRONG": {
+     "mean": 0.029009759921259842,
+     "median": -0.00289184,
+     "n": 127,
+     "n_not_closed": 0,
+     "n_units": 160,
+     "n_unpriced": 33,
+     "p_holm": 1.0,
+     "share_positive": 0.4881889763779528,
+     "tests": {
+      "entry_date": {
+       "df": 100,
+       "mean": 0.029009759921259842,
+       "n": 127,
+       "n_clusters": 101,
+       "p": 0.24812979726439588,
+       "se": 0.024972197832967922,
+       "t": 1.1616822882510403
+      },
+      "entry_month": {
+       "df": 15,
+       "mean": 0.029009759921259842,
+       "n": 127,
+       "n_clusters": 16,
+       "p": 0.3247025464741131,
+       "se": 0.02848982374394218,
+       "t": 1.0182498909782907
+      },
+      "issuer": {
+       "df": 100,
+       "mean": 0.029009759921259842,
+       "n": 127,
+       "n_clusters": 101,
+       "p": 0.2795966512184519,
+       "se": 0.02668493632349207,
+       "t": 1.0871211971272765
+      }
+     }
+    },
+    "WATCH": {
+     "mean": -0.003911300032128515,
+     "median": -0.02168645,
+     "n": 1245,
+     "n_not_closed": 0,
+     "n_units": 1577,
+     "n_unpriced": 332,
+     "p_holm": 1.0,
+     "share_positive": 0.4457831325301205,
+     "tests": {
+      "entry_date": {
+       "df": 277,
+       "mean": -0.003911300032128515,
+       "n": 1245,
+       "n_clusters": 278,
+       "p": 0.6734685883782892,
+       "se": 0.009271986492668716,
+       "t": -0.42184056622829935
+      },
+      "entry_month": {
+       "df": 14,
+       "mean": -0.003911300032128515,
+       "n": 1245,
+       "n_clusters": 15,
+       "p": 0.816067212569507,
+       "se": 0.01650132549508604,
+       "t": -0.23702944550080343
+      },
+      "issuer": {
+       "df": 694,
+       "mean": -0.003911300032128515,
+       "n": 1245,
+       "n_clusters": 695,
+       "p": 0.642070745123549,
+       "se": 0.00841123180615612,
+       "t": -0.46500918322877066
+      }
+     }
+    },
+    "all_eligible_buys": {
+     "mean": 0.009951041807578375,
+     "median": -0.017728645,
+     "n": 16204,
+     "n_not_closed": 0,
+     "n_units": 20034,
+     "n_unpriced": 3830,
+     "p_holm": 0.7381708750572589,
+     "share_positive": 0.45692421624290297,
+     "tests": {
+      "entry_date": {
+       "df": 309,
+       "mean": 0.009951041807578375,
+       "n": 16204,
+       "n_clusters": 310,
+       "p": 0.09227135938215736,
+       "se": 0.005892461532728074,
+       "t": 1.6887750140256361
+      },
+      "entry_month": {
+       "df": 15,
+       "mean": 0.009951041807578375,
+       "n": 16204,
+       "n_clusters": 16,
+       "p": 0.4167632040889083,
+       "se": 0.011915948351316217,
+       "t": 0.8351027978800528
+      },
+      "issuer": {
+       "df": 1607,
+       "mean": 0.009951041807578375,
+       "n": 16204,
+       "n_clusters": 1608,
+       "p": 0.40164548360829966,
+       "se": 0.011861893162729198,
+       "t": 0.8389083994488471
+      }
+     }
+    }
+   },
+   "2024q3-2026q3": {
+    "STRONG": {
+     "mean": -0.018728248615916956,
+     "median": -0.03721185,
+     "n": 289,
+     "n_not_closed": 28,
+     "n_units": 358,
+     "n_unpriced": 41,
+     "p_holm": 1.0,
+     "share_positive": 0.4083044982698962,
+     "tests": {
+      "entry_date": {
+       "df": 187,
+       "mean": -0.018728248615916956,
+       "n": 289,
+       "n_clusters": 188,
+       "p": 0.330766231295448,
+       "se": 0.01920632608904951,
+       "t": -0.975108333008824
+      },
+      "entry_month": {
+       "df": 25,
+       "mean": -0.018728248615916956,
+       "n": 289,
+       "n_clusters": 26,
+       "p": 0.5526351203169824,
+       "se": 0.031113191105429407,
+       "t": -0.6019391759737812
+      },
+      "issuer": {
+       "df": 249,
+       "mean": -0.018728248615916956,
+       "n": 289,
+       "n_clusters": 250,
+       "p": 0.29447351528689736,
+       "se": 0.017826707652731408,
+       "t": -1.0505724882433585
+      }
+     }
+    },
+    "WATCH": {
+     "mean": 0.017511109518658734,
+     "median": -0.0154847,
+     "n": 1849,
+     "n_not_closed": 188,
+     "n_units": 2246,
+     "n_unpriced": 209,
+     "p_holm": 0.22401352211520023,
+     "share_positive": 0.4624121146565711,
+     "tests": {
+      "entry_date": {
+       "df": 461,
+       "mean": 0.017511109518658734,
+       "n": 1849,
+       "n_clusters": 462,
+       "p": 0.02489039134613336,
+       "se": 0.007781125667157119,
+       "t": 2.250459672251576
+      },
+      "entry_month": {
+       "df": 25,
+       "mean": 0.017511109518658734,
+       "n": 1849,
+       "n_clusters": 26,
+       "p": 0.10566179867306869,
+       "se": 0.010431132739054737,
+       "t": 1.6787351821433711
+      },
+      "issuer": {
+       "df": 1016,
+       "mean": 0.017511109518658734,
+       "n": 1849,
+       "n_clusters": 1017,
+       "p": 0.025281412213984895,
+       "se": 0.007816114953577175,
+       "t": 2.2403853605869095
+      }
+     }
+    },
+    "all_eligible_buys": {
+     "mean": 0.014952821818829959,
+     "median": -0.02513249,
+     "n": 25247,
+     "n_not_closed": 2286,
+     "n_units": 30412,
+     "n_unpriced": 2879,
+     "p_holm": 1.0,
+     "share_positive": 0.44187428209292196,
+     "tests": {
+      "entry_date": {
+       "df": 520,
+       "mean": 0.014952821818829959,
+       "n": 25247,
+       "n_clusters": 521,
+       "p": 0.2941647548122701,
+       "se": 0.014239569431792571,
+       "t": 1.05008946305953
+      },
+      "entry_month": {
+       "df": 25,
+       "mean": 0.014952821818829959,
+       "n": 25247,
+       "n_clusters": 26,
+       "p": 0.42008176057101576,
+       "se": 0.018239756712880993,
+       "t": 0.819792832448813
+      },
+      "issuer": {
+       "df": 2322,
+       "mean": 0.014952821818829959,
+       "n": 25247,
+       "n_clusters": 2323,
+       "p": 0.3573641428721942,
+       "se": 0.016242785471482536,
+       "t": 0.9205823622483122
+      }
+     }
+    }
+   },
+   "combined": {
+    "STRONG": {
+     "mean": -0.004154385432692307,
+     "median": -0.028114245,
+     "n": 416,
+     "n_not_closed": 28,
+     "n_units": 518,
+     "n_unpriced": 74,
+     "p_holm": 1.0,
+     "share_positive": 0.4326923076923077,
+     "tests": {
+      "entry_date": {
+       "df": 288,
+       "mean": -0.004154385432692307,
+       "n": 416,
+       "n_clusters": 289,
+       "p": 0.7869527023505384,
+       "se": 0.015356940732436706,
+       "t": -0.2705216816991079
+      },
+      "entry_month": {
+       "df": 40,
+       "mean": -0.004154385432692307,
+       "n": 416,
+       "n_clusters": 41,
+       "p": 0.8566824722157494,
+       "se": 0.02285537380452301,
+       "t": -0.18176843083923516
+      },
+      "issuer": {
+       "df": 329,
+       "mean": -0.004154385432692307,
+       "n": 416,
+       "n_clusters": 330,
+       "p": 0.7790434686461506,
+       "se": 0.014795037529935093,
+       "t": -0.28079586985072913
+      }
+     }
+    },
+    "WATCH": {
+     "mean": 0.008890909166127989,
+     "median": -0.018545255,
+     "n": 3094,
+     "n_not_closed": 188,
+     "n_units": 3823,
+     "n_unpriced": 541,
+     "p_holm": 0.9553471368866264,
+     "share_positive": 0.4557207498383969,
+     "tests": {
+      "entry_date": {
+       "df": 739,
+       "mean": 0.008890909166127989,
+       "n": 3094,
+       "n_clusters": 740,
+       "p": 0.1364781624123752,
+       "se": 0.005964421671801214,
+       "t": 1.4906573772546494
+      },
+      "entry_month": {
+       "df": 40,
+       "mean": 0.008890909166127989,
+       "n": 3094,
+       "n_clusters": 41,
+       "p": 0.32528199049416207,
+       "se": 0.00892744746521313,
+       "t": 0.9959071952842604
+      },
+      "issuer": {
+       "df": 1359,
+       "mean": 0.008890909166127989,
+       "n": 3094,
+       "n_clusters": 1360,
+       "p": 0.1271724778689659,
+       "se": 0.005825209580500982,
+       "t": 1.526281422712923
+      }
+     }
+    },
+    "all_eligible_buys": {
+     "mean": 0.012997528983860461,
+     "median": -0.02263493,
+     "n": 41451,
+     "n_not_closed": 2286,
+     "n_units": 50446,
+     "n_unpriced": 6709,
+     "p_holm": 0.9553471368866264,
+     "share_positive": 0.447757593302936,
+     "tests": {
+      "entry_date": {
+       "df": 830,
+       "mean": 0.012997528983860461,
+       "n": 41451,
+       "n_clusters": 831,
+       "p": 0.14788558683450315,
+       "se": 0.008973775451274469,
+       "t": 1.4483902627644347
+      },
+      "entry_month": {
+       "df": 40,
+       "mean": 0.012997528983860461,
+       "n": 41451,
+       "n_clusters": 41,
+       "p": 0.28288851534038895,
+       "se": 0.011940746686945775,
+       "t": 1.0885021954338931
+      },
+      "issuer": {
+       "df": 2781,
+       "mean": 0.012997528983860461,
+       "n": 41451,
+       "n_clusters": 2782,
+       "p": 0.22322257705879178,
+       "se": 0.010668791438515719,
+       "t": 1.2182756649396762
+      }
+     }
+    }
+   }
+  }
+ },
+ "rule14_checks": [
+  {
+   "detail": "match",
+   "item": "Rule 14 Groups",
+   "ok": true
+  },
+  {
+   "detail": "match",
+   "item": "Rule 14 Primary outcome",
+   "ok": true
+  },
+  {
+   "detail": "match",
+   "item": "Rule 14 Secondary outcome",
+   "ok": true
+  },
+  {
+   "detail": "match",
+   "item": "Rule 14 Cluster return",
+   "ok": true
+  },
+  {
+   "detail": "match",
+   "item": "Rule 14 Windows",
+   "ok": true
+  },
+  {
+   "detail": "match",
+   "item": "Rule 14 Test",
+   "ok": true
+  },
+  {
+   "detail": "match",
+   "item": "Rule 14 Standard errors",
+   "ok": true
+  },
+  {
+   "detail": "match",
+   "item": "Rule 14 p-values",
+   "ok": true
+  },
+  {
+   "detail": "match",
+   "item": "Rule 14 Descriptive extras",
+   "ok": true
+  },
+  {
+   "detail": "match",
+   "item": "Rule 14 Periods",
+   "ok": true
+  },
+  {
+   "detail": "match",
+   "item": "Rule 14 Caveat",
+   "ok": true
+  }
+ ],
+ "script": "backtest.py",
+ "script_sha256": "c39a44bd3df82246725cb46063d3d5ceac7db9fd1f4c6dd022bee208e16b818d",
+ "t_strong": "12"
+}

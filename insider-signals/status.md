@@ -2,7 +2,7 @@
 
 _Snapshot updated at the end of each working session. See `logs/RUN_LOG.md` for full history._
 
-**Last updated:** 2026-12-07
+**Last updated:** 2026-12-08
 **Fellow:** Gomathy S.
 **Module:** `insider-signals/`, which contributes the `insider-signal-agent` recipe.
 
@@ -53,7 +53,7 @@ Lifecycle: `DRAFT → SPECIFIED → RUNNABLE-SAMPLE → RUNNABLE-LIVE → VERIFI
 - ~~AGENT decisions~~ (2026-12-05: no notes without a model; AI notes out of scope for v1; G5 = `--no-llm` run + seeded 25-link sample on sec.gov via `link_check.py`; attestation named `logs/attestations/insider-signal-agent-<run_id>.md`; status stays DRAFT).
 - ~~G5 link sample and gate decision~~ (2026-12-06: 25 of 25 sampled filing links resolve on sec.gov; G5 cleared).
 - ~~G6 attestation for run `isa-20261206T070023Z`~~ (2026-12-07: self-attestation recorded; G6 cleared; signal report written, no returns).
-- Next: Rule 14 backtest. Disclose the 2026-12-07 price exposure (one buy) with its results.
+- ~~Rule 14 backtest~~ (2026-12-08: `backtest.py`, 43 tests, 24 of 24 planted bugs caught; run once on the study period; no Holm-adjusted p < 0.05 in either family of 9; report `reports/backtest_rule14.md` (`9078d148…77c43e`) carries the survivorship caveat, both coverage figures, the T_strong limitation and the 2026-12-07 price-exposure deviation; `logs/RUN_LOG.md#2026-12-08`).
 
 ## Open decisions / blockers
 

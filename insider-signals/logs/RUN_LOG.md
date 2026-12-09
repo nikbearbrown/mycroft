@@ -5,6 +5,50 @@ Newest entries at top.
 
 ---
 
+## 2026-12-08 — Rule 14 backtest: run once on the study period
+
+**Requested by:** Gomathy S. · **Recipe:** insider-signal-agent v0.1.0 (DRAFT)
+
+**Run:** `python backtest.py` (venv), 2026-12-08T19:37:42Z → exit 0, once. Gate checks 10 of 10 pass; Rule 14 vs code
+11 of 11; `PRE_REGISTRATION.md` `65c31795…2557c` (= the copy SIGNALS used); `enriched_buys.csv` `bd5fdf25…aaafd`;
+`clusters.json` `77aaf3c8…e1d316`; `backtest.py` `c39a44bd…`. Eligible buys recomputed: 50,446 (= clusters.json).
+Every stored abnormal return = stock − SPY (within 2e-8).
+- Outputs: `reports/backtest_rule14.md` SHA-256 `9078d148f48e4339728d9b6cb5424c6e97da6cec2d336ff48dd143d07d77c43e`;
+  `logs/backtest_rule14.json` SHA-256 `b87ee1ae2c2f56d572b22b4075fee1ea9eb9b5b2b5276dd69419103d5bd8a3bd`.
+- Counts (21d, combined): STRONG 518 clusters, 444 closed, 74 unpriced; WATCH 3,823 / 3,282 / 541; all eligible buys
+  50,446 / 43,733 / 6,709 (4 not closed). At 63d, not closed: STRONG 28, WATCH 188, buys 2,286.
+- Results (mean abnormal return, SE clustered by entry date):
+  - 21d combined: STRONG +0.84% (p 0.2486), WATCH +0.54% (p 0.1028), all eligible buys −0.05% (p 0.8672).
+  - 63d combined: STRONG −0.42% (p 0.7870), WATCH +0.89% (p 0.1365), all eligible buys +1.30% (p 0.1479).
+  - **No Holm-adjusted p is below 0.05 in either family.** The smallest are 0.3436 (21d, WATCH, 2024 Q3 – 2026 Q3)
+    and 0.2240 (63d, same cell).
+  - Medians are negative in 17 of 18 main cells (the exception: STRONG, 2023 Q2 – 2024 Q2, 21d, +1.81%).
+- Every table carries the survivorship statement, both coverage figures, the T_strong limitation and the
+  2026-12-07 price-exposure deviation.
+- Nothing was changed after the results were seen.
+
+## 2026-12-08 — Rule 14 backtest built (`backtest.py`); implementation choices confirmed before any return was seen
+
+**Confirmed by:** Gomathy S., 2026-12-08T19:37:35Z, before the real run. No return had been read, computed or viewed for the backtest.
+The only prior exposure is the 2026-12-07 deviation (one buy's prices).
+
+- `backtest.py` SHA-256 `c39a44bd3df82246725cb46063d3d5ceac7db9fd1f4c6dd022bee208e16b818d`; `tests/test_backtest.py` SHA-256 `285eb749261860c8cf99ff37494853c8e33ff4cc577117bd33c87ca4524a3264`
+  (43 tests on synthetic data). Suite **265, all pass**. `--check-rule14`: 11 of 11 Rule 14 rows match the code.
+- Planted bugs: **24 of 24 fail the tests** (CR1 factor, unclustered SE, Holm monotonicity / Bonferroni / family
+  size / wrong p, one-sided p, normal instead of t, not-closed windows, all signal-date filings, unpriced filled
+  with 0, median, share positive, cluster period, entry-month key, caveats, each halting check). The first pass
+  caught 23 of 24; entry month = entry date was missed, so a test was added.
+- **Choices Rule 14 leaves open, fixed now** (no rule changed):
+  1. p from the t distribution with G − 1 df; CR1 SE with factor G/(G − 1).
+  2. Holm on the main (entry-date) p-values only: one family of 9 per window, size fixed at 9. Sensitivity
+     p-values (entry month, issuer) unadjusted.
+  3. `series_ends_before_exit` (priced, series ends before the exit) is "not closed": excluded and counted,
+     like `not_yet_closed`.
+  4. A cluster's return uses only the completing filing's eligible buys as listed in `clusters.json`.
+  5. Outputs `reports/backtest_rule14.md` and `logs/backtest_rule14.json`; the script refuses to run if either exists.
+
+---
+
 ## 2026-12-07 — Decision (Gomathy S.): the recipe's `attestation` field stays `null` until VERIFIED; the G6 per-run record is linked from `last_gate` → RUN_LOG and status.md.
 
 ---
