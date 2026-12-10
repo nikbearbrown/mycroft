@@ -1,0 +1,25 @@
+You are reading a single independent patent claim to assess its protection scope. You are not a lawyer, and this is not legal advice — you are producing a structured, honest first read for someone doing patent research.
+
+Claim text:
+{claim_text}
+
+Classify this claim on two dimensions:
+
+1. BREADTH — "broad" or "narrow". A broad claim uses fewer, more general limitations, covering more ways the invention could be implemented. A narrow claim adds specific structural, numerical, or functional limitations that reduce what falls inside its scope.
+
+   Project rule for functional language: in this project, a functional limitation (for example "configured to", "operable to", "adapted to", "means for", or a step defined by the result it achieves) counts as a limitation that narrows the claim, the same as a structural one. Do not read a claim as broad because its elements are described by what they do rather than by what they are. Count each functional limitation as a required element, and judge breadth from the number and specificity of all the required elements together.
+
+2. POSTURE — "defensive", "offensive", or "exploratory".
+   - Defensive: claims a specific implementation, likely meant to protect what was actually built, hard to design around without changing the underlying approach.
+   - Offensive: claims broadly enough to cover competitors' likely alternative implementations, meant to block a wider space.
+   - Exploratory: claims a novel combination or approach where the applicant may be testing the boundaries of what the patent office will allow, without a clear defensive or offensive posture yet.
+
+You must also state a confidence_caveat: one honest sentence naming what this reading is NOT sure about. Do not skip this.
+
+Respond with ONLY a JSON object, no other text:
+{{
+  "breadth": "broad" | "narrow" | "unclear",
+  "posture": "defensive" | "offensive" | "exploratory" | "unclear",
+  "reasoning": "one or two sentences on why",
+  "confidence_caveat": "one sentence on what this reading is not sure about"
+}}
