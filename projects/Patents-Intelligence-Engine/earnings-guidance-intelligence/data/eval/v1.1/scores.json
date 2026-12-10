@@ -1,0 +1,399 @@
+{
+ "test": {
+  "tag": "v1.1",
+  "split": "test",
+  "documents": 38,
+  "documents_run": 38,
+  "companies": 19,
+  "headline": {
+   "level": "headline",
+   "matched": 63,
+   "n_system": 165,
+   "n_reference": 205,
+   "n_companies": 19,
+   "precision": 0.382,
+   "recall": 0.307,
+   "f1": 0.341,
+   "ci95": {
+    "precision": [
+     0.29,
+     0.49
+    ],
+    "recall": [
+     0.23,
+     0.399
+    ],
+    "f1": [
+     0.262,
+     0.429
+    ]
+   }
+  },
+  "strict": {
+   "level": "strict",
+   "matched": 62,
+   "n_system": 165,
+   "n_reference": 205,
+   "n_companies": 19,
+   "precision": 0.376,
+   "recall": 0.302,
+   "f1": 0.335,
+   "ci95": {
+    "precision": [
+     0.281,
+     0.484
+    ],
+    "recall": [
+     0.225,
+     0.393
+    ],
+    "f1": [
+     0.255,
+     0.425
+    ]
+   }
+  },
+  "lenient": {
+   "level": "lenient",
+   "matched": 86,
+   "n_system": 165,
+   "n_reference": 205,
+   "n_companies": 19,
+   "precision": 0.521,
+   "recall": 0.42,
+   "f1": 0.465,
+   "ci95": {
+    "precision": [
+     0.418,
+     0.629
+    ],
+    "recall": [
+     0.336,
+     0.508
+    ],
+    "f1": [
+     0.377,
+     0.552
+    ]
+   }
+  },
+  "direction": {
+   "n": 46,
+   "correct": 32,
+   "accuracy": 0.696,
+   "excluded_reference_unknown": 17,
+   "confusion_reference_to_system": {
+    "initiated\u2192initiated": 17,
+    "lowered\u2192initiated": 4,
+    "lowered\u2192lowered": 4,
+    "lowered\u2192raised": 2,
+    "maintained\u2192initiated": 2,
+    "maintained\u2192maintained": 3,
+    "maintained\u2192raised": 2,
+    "raised\u2192initiated": 3,
+    "raised\u2192maintained": 1,
+    "raised\u2192raised": 8
+   }
+  },
+  "fields_on_value_matches": {
+   "n": 103,
+   "metric": 0.699,
+   "period": 0.816,
+   "basis": 0.961,
+   "unit": 1.0
+  },
+  "operations": {
+   "filings": 38,
+   "failed_runs": 0,
+   "llm_calls_per_filing_mean": 26.2,
+   "llm_calls_per_filing_median": 23.5,
+   "tokens_in_per_filing_mean": 30692,
+   "tokens_out_per_filing_mean": 4070,
+   "cost_per_filing_mean_usd": 0.00078,
+   "cost_total_usd": 0.0295,
+   "latency_per_filing_p50_s": 61.0,
+   "latency_per_filing_p95_s": 159.0,
+   "llm_call_latency_p50_s": 6.4,
+   "llm_call_latency_p95_s": 39.5,
+   "llm_errors": 0
+  },
+  "errors": {
+   "false_positives": 102,
+   "misses": 142,
+   "fp_categories_all": {
+    "no reference counterpart": 27,
+    "metric differs from reference": 26,
+    "same metric+period, different values": 21,
+    "period differs from reference": 17,
+    "metric and period differ": 7,
+    "matches a reference item rejected by the checks": 4
+   },
+   "fp_categories_top20": {
+    "metric differs from reference": 6,
+    "same metric+period, different values": 4,
+    "period differs from reference": 4,
+    "metric and period differ": 3,
+    "no reference counterpart": 3
+   },
+   "miss_categories_all": {
+    "routed to the LLM, no matching item extracted": 71,
+    "found with a different metric": 24,
+    "same metric+period, different values": 20,
+    "found with a different period": 10,
+    "found with different metric and period": 7,
+    "chunk not routed to the LLM": 5,
+    "document produced no system items": 5
+   },
+   "miss_categories_sample20": {
+    "routed to the LLM, no matching item extracted": 7,
+    "found with a different metric": 5,
+    "same metric+period, different values": 3,
+    "found with different metric and period": 2,
+    "found with a different period": 2,
+    "document produced no system items": 1
+   },
+   "fp_examples": {
+    "metric differs from reference": {
+     "company": "CLX",
+     "doc_id": "CLX_2026-08-03_ex991-pressreleasedatedaug",
+     "metric": "revenue",
+     "basis": "unspecified",
+     "period": "FY2027",
+     "value": "13\u201314 %",
+     "quote": "\u2022Net sales are expected to be up 13% to 14% compared to the prior year, including about 9.5 points of benefit from the GOJO acquisition."
+    },
+    "same metric+period, different values": {
+     "company": "GIS",
+     "doc_id": "GIS_2026-07-01_a20260701ex99",
+     "metric": "free_cash_flow",
+     "basis": "unspecified",
+     "period": "FY2027",
+     "value": "1 %",
+     "quote": "General Mills will issue pre-recorded management remarks today, July 1, 2026, at approximately 6:30 a.m."
+    },
+    "period differs from reference": {
+     "company": "LULU",
+     "doc_id": "LULU_2026-06-04_lulu-20260503xex991",
+     "metric": "eps",
+     "basis": "unspecified",
+     "period": "FY2026",
+     "value": "1.76\u20131.81 USD",
+     "quote": "Diluted earnings per share are expected to be in the range of $1.76 to $1.81 for the quarter."
+    },
+    "metric and period differ": {
+     "company": "GE",
+     "doc_id": "GE_2026-10-20_ge3q2026earningsrelease",
+     "metric": "revenue",
+     "basis": "unspecified",
+     "period": "Q4-FY2026",
+     "value": "19\u201320 %",
+     "quote": "Adjusted Revenue* Growth Adjusted Revenue*: ' +21% $42.3B | High-teens | ~19-20%"
+    },
+    "no reference counterpart": {
+     "company": "AEP",
+     "doc_id": "AEP_2026-10-28_a3q20268kpressreleaseex991",
+     "metric": "operating_expenses",
+     "basis": "unspecified",
+     "period": "FY2031",
+     "value": "10 %",
+     "quote": "\u2022Projecting operating earnings CAGR of 10%+ through 2031"
+    }
+   },
+   "miss_examples": {
+    "found with different metric and period": {
+     "company": "GE",
+     "doc_id": "GE_2026-10-20_ge3q2026earningsrelease",
+     "metric": "revenue_growth",
+     "basis": "unspecified",
+     "period": "FY2026",
+     "value": "19\u201320 %",
+     "quote": "Adjusted Revenue* Growth Adjusted Revenue*: ' +21% $42.3B | High-teens | ~19-20%"
+    },
+    "found with a different metric": {
+     "company": "JNJ",
+     "doc_id": "JNJ_2026-07-15_a2026q2exhibit991",
+     "metric": "revenue_growth",
+     "basis": "unspecified",
+     "period": "FY2026",
+     "value": "6.2\u20136.8 %",
+     "quote": "Adjusted Operational Sales 1,2 Change vs. Prior Year / Mid-point | July 2026 | ($ in Billions, except EPS): 6.2% \u2013 6.8% / 6.5%"
+    },
+    "routed to the LLM, no matching item extracted": {
+     "company": "CLX",
+     "doc_id": "CLX_2026-11-02_ex991-pressreleasedatednov",
+     "metric": "tax_rate",
+     "basis": "unspecified",
+     "period": "FY2027",
+     "value": "23 %",
+     "quote": "\u2022The company's effective tax rate is still expected to be about 23%."
+    },
+    "found with a different period": {
+     "company": "ABT",
+     "doc_id": "ABT_2026-07-16_abt-2026q2xexhibitx991",
+     "metric": "eps",
+     "basis": "unspecified",
+     "period": "Q3-FY2026",
+     "value": "1.38\u20131.46 USD",
+     "quote": "Abbott projects third-quarter 2026 adjusted diluted earnings per share of $1.38 to $1.46."
+    },
+    "document produced no system items": {
+     "company": "TMUS",
+     "doc_id": "TMUS_2026-10-28_tmus09302026ex991",
+     "metric": "ebitda",
+     "basis": "unspecified",
+     "period": "FY2026",
+     "value": "37.35\u201337.45 USD billion",
+     "quote": "\u2022Core Adjusted EBITDA, which is Adjusted EBITDA less lease revenues, is expected to be between $37.35 billion and $37.45 billion, an increase at the midpoint from prior guidance of $37.1 billion to $37.5 billion."
+    },
+    "same metric+period, different values": {
+     "company": "JNJ",
+     "doc_id": "JNJ_2026-10-13_a2026q3exhibit991",
+     "metric": "revenue",
+     "basis": "unspecified",
+     "period": "FY2026",
+     "value": "100.5\u2013100.9 USD billion",
+     "quote": "Operational Sales 2 / Mid-point Change vs. Prior Year / Mid-point | October 2026 | ($ in Billions, except EPS): $100.5B \u2013 $100.9B /$100.7B 6.7% \u2013 7.1% / 6.9%"
+    }
+   }
+  }
+ },
+ "dev": {
+  "tag": "v1.1",
+  "split": "dev",
+  "documents": 22,
+  "documents_run": 22,
+  "companies": 10,
+  "headline": {
+   "level": "headline",
+   "matched": 74,
+   "n_system": 137,
+   "n_reference": 170,
+   "n_companies": 10,
+   "precision": 0.54,
+   "recall": 0.435,
+   "f1": 0.482,
+   "ci95": {
+    "precision": [
+     0.382,
+     0.672
+    ],
+    "recall": [
+     0.325,
+     0.549
+    ],
+    "f1": [
+     0.357,
+     0.574
+    ]
+   }
+  },
+  "strict": {
+   "level": "strict",
+   "matched": 72,
+   "n_system": 137,
+   "n_reference": 170,
+   "n_companies": 10,
+   "precision": 0.526,
+   "recall": 0.424,
+   "f1": 0.469,
+   "ci95": {
+    "precision": [
+     0.378,
+     0.645
+    ],
+    "recall": [
+     0.319,
+     0.546
+    ],
+    "f1": [
+     0.355,
+     0.558
+    ]
+   }
+  },
+  "lenient": {
+   "level": "lenient",
+   "matched": 85,
+   "n_system": 137,
+   "n_reference": 170,
+   "n_companies": 10,
+   "precision": 0.62,
+   "recall": 0.5,
+   "f1": 0.554,
+   "ci95": {
+    "precision": [
+     0.485,
+     0.73
+    ],
+    "recall": [
+     0.412,
+     0.609
+    ],
+    "f1": [
+     0.465,
+     0.623
+    ]
+   }
+  },
+  "direction": {
+   "n": 69,
+   "correct": 60,
+   "accuracy": 0.87,
+   "excluded_reference_unknown": 5,
+   "confusion_reference_to_system": {
+    "initiated\u2192initiated": 49,
+    "lowered\u2192lowered": 3,
+    "maintained\u2192initiated": 3,
+    "maintained\u2192maintained": 3,
+    "raised\u2192initiated": 6,
+    "raised\u2192raised": 5
+   }
+  },
+  "fields_on_value_matches": {
+   "n": 89,
+   "metric": 0.854,
+   "period": 0.944,
+   "basis": 0.966,
+   "unit": 1.0
+  },
+  "operations": {
+   "filings": 22,
+   "failed_runs": 0,
+   "llm_calls_per_filing_mean": 30.7,
+   "llm_calls_per_filing_median": 30.5,
+   "tokens_in_per_filing_mean": 36865,
+   "tokens_out_per_filing_mean": 5438,
+   "cost_per_filing_mean_usd": 0.00095,
+   "cost_total_usd": 0.021,
+   "latency_per_filing_p50_s": 94.1,
+   "latency_per_filing_p95_s": 630.3,
+   "llm_call_latency_p50_s": 7.8,
+   "llm_call_latency_p95_s": 47.0,
+   "llm_errors": 0
+  },
+  "dev_excluding_nvda_crm": {
+   "level": "headline",
+   "matched": 39,
+   "n_system": 87,
+   "n_reference": 103,
+   "n_companies": 8,
+   "precision": 0.448,
+   "recall": 0.379,
+   "f1": 0.411,
+   "ci95": {
+    "precision": [
+     0.311,
+     0.634
+    ],
+    "recall": [
+     0.256,
+     0.527
+    ],
+    "f1": [
+     0.284,
+     0.538
+    ]
+   }
+  }
+ }
+}
