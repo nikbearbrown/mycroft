@@ -4,7 +4,7 @@
 
 # Week 5 — the reader checked again, on fresh filings
 
-**The set:** the 15 debt-relevant filings of Week 5's fresh labelled triage set (`manifests/triage_labels_w5.json`), announcing 27 instruments (new 21, exit 5, amend 1). Labelled by Claude (Opus), reading each filing (model judgment, P8), not reviewed by a human; delegated by Om Mali, on 2026-11-13, after the P50-P52 reader fixes were written and before any method was run on these filings.
+**The set:** the 15 debt-relevant filings of Week 5's fresh labelled triage set (`manifests/triage_labels_w5.json`), announcing 27 instruments (new 21, exit 5, amend 1). Labelled by Claude (Opus), reading each filing (model judgment, P8), reviewed by Om Mali (statement recorded 2026-12-10, logs/RUN_LOG.md), on 2026-11-13, after the P50-P52 reader fixes were written and before any method was run on these filings.
 
 | Method | Fields right | Coupon | Maturity | Principal | Action | Instruments found | Extra |
 |---|---|---|---|---|---|---|---|
@@ -60,7 +60,7 @@ Values with the sign read from the source: 11; copies dropped: 24 then, 3 now; s
 
 The reader reads **157 of 167 fields** right (94%); B1 reads 135 of 160 (84%). The check (the reader beats B1 on field accuracy, DESIGN.md §11) **passes**.
 
-**The set:** the 24 debt-relevant filings of Week 3's labelled triage set, announcing 66 instruments (new 62, amend 3, exit 1). Labelled by Claude (Opus), reading each filing (model judgment, P8), not reviewed by a human, on 2026-11-07, before any method was run on them.
+**The set:** the 24 debt-relevant filings of Week 3's labelled triage set, announcing 66 instruments (new 62, amend 3, exit 1). Labelled by Claude (Opus), reading each filing (model judgment, P8), reviewed by Om Mali (statement recorded 2026-12-10, logs/RUN_LOG.md), on 2026-11-07, before any method was run on them.
 
 **A machine check of that truth:** of the 51 new bonds it labels with a coupon and a year, **51** appear in the company's next 10-Q/10-K XBRL (the answer key) with the same coupon and year, and where the key states a face amount in the same currency the labelled principal agrees on **19 of 19**. Loans, amendments, exits and values left blank are checked only by the reading.
 

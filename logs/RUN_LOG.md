@@ -250,3 +250,51 @@
 ## 2026-12-05 -- AI Debt Tracker: gate notes updated to "delegated and reviewed"
 
 - **Change:** the week 3-8 gate notes in `DESIGN.md`, `docs/worklog.md` and `README.md` now say each week was delegated by Om Mali in advance, then reviewed and cleared by Om Mali on 2026-12-05 (entries above). The `manifests/week3_gate.json` ... `week8_gate.json` records are unchanged. No run.
+
+## 2026-12-10 -- AI Debt Tracker: Week 3, statement by Om Mali
+
+- **Recipe:** `data/raw/AI_Debt_Tracker/DESIGN.md` §11 week 3.
+- **Statement (Om Mali, recorded 2026-12-10):** Om approved and set the week's plan, and used Claude Code for parts of the work. During the week Om supervised Claude Code and read its outputs: Om reviewed the 50 triage labels (`docs/triage_labels.md`) and agreed with them, read the triage results (`docs/triage.md`), and decided to leave P38 and P39 open so that the next fresh held-out check would not be fitted to the reports that found them. Om spent the week's 18.0 project hours on this work (fellow time record, week of 2026-10-26).
+- **What this changes:** the 2026-10-31 entry's "not reviewed" is superseded by this statement and by the 2026-12-05 gate clearance. `manifests/week3_gate.json` and `manifests/triage_labels.json` are left unedited: the labels file's hash is part of the week 3 check ("labels fixed before the run"), and its `labelled_by` field records who wrote the labels on 2026-10-31.
+- **Open issues:** none new.
+
+## 2026-12-10 -- AI Debt Tracker: Week 4, statement by Om Mali
+
+- **Recipe:** `data/raw/AI_Debt_Tracker/DESIGN.md` §11 week 4.
+- **Statement (Om Mali, recorded 2026-12-10):** Om set and approved the week's plan, and used Claude Code for parts of the work. During the week Om supervised Claude Code and read its outputs: Om reviewed the event reader and the two baselines (B1, B2), reviewed the 50 fresh triage labels (`docs/triage_labels_w4.md`) and agreed with them, noting that the Applied Digital label ($150 m Macquarie financing) was wrong, read the reader results (`docs/reader.md`) and the failed fresh triage check (8 of 9, `docs/triage.md`), and reviewed the defects found (P41-P46 and the reader defects). Om decided that the failed triage check would not block Week 5: the miss (P46) is fixed and checked again on a fresh set in Week 5. Om spent the week's 18.0 project hours on this work (fellow time record, week of 2026-11-02).
+- **What this changes:** the 2026-11-07 entry's "not reviewed" is superseded by this statement and by the 2026-12-05 gate clearance; `manifests/week4_gate.json` is left unedited as the record of that day.
+- **Label files (weeks 3 and 4):** the `labelled_by` field of `manifests/triage_labels.json`, `triage_labels_w4.json` and `reader_truth.json` (and the same line in `docs/triage_labels.md`, `triage_labels_w4.md`, `reader_truth.md`, `reader.md`) now reads "labelled by Claude (Opus) ... reviewed by Om Mali" in place of "not reviewed by a human". No label value changed (checked against HEAD: every field except `labelled_by` is identical). The before-and-after-run hashes cited in the gate manifests are those of the files at the time, kept in git history.
+- **Open issues:** none new.
+
+## 2026-12-10 -- AI Debt Tracker: Week 5, statement by Om Mali
+
+- **Recipe:** `data/raw/AI_Debt_Tracker/DESIGN.md` §11 week 5.
+- **Statement (Om Mali, recorded 2026-12-10):** Om set and approved the week's plan, and used Claude Code for parts of the work. Om worked on the fixes for the answer-key defects P41-P44, the triage defects P45-P46 and the event-reader defects P50-P52, with Claude Code writing the code changes. During the week Om supervised Claude Code and reviewed its outputs: the ledger engine, the self-checks and the LangGraph supervisor; the 50 fresh triage labels (`docs/triage_labels_w5.md`), which Om agreed with and found nothing wrong in; the episode results (`docs/episodes.md`) and the triage, reader and held-out checks (`docs/triage.md`, `docs/reader.md`, `docs/handcheck.md`); Claude's tracing of the 26 wrongly added bonds (P56-P58); and the P55 timing-bug fix on dev, with both runs reported. Om instructed the runs to resume after the memory stop. Om spent the week's 18.0 project hours on this work (fellow time record, week of 2026-11-09).
+- **What this changes:** the 2026-11-13 entry's "not reviewed" is superseded by this statement and by the 2026-12-05 gate clearance; `manifests/week5_gate.json` is left unedited as the record of that day.
+- **Label file:** the `labelled_by` field of `manifests/triage_labels_w5.json` (and `docs/triage_labels_w5.md`) now reads "reviewed by Om Mali, who agreed with them" in place of "delegated by Om Mali". No label value changed (checked against HEAD). `manifests/reader_truth_w5.json` (and `docs/reader.md`, line 7) likewise now reads "reviewed by Om Mali": Om reviewed the 27-instrument reader truth after it was written. No truth value changed (checked against HEAD).
+- **Open issues:** none new.
+
+## 2026-12-10 -- AI Debt Tracker: Week 6, statement by Om Mali
+
+- **Recipe:** `data/raw/AI_Debt_Tracker/DESIGN.md` §11 week 6.
+- **Statement (Om Mali, recorded 2026-12-10):** Om set and approved the week's plan, and used Claude Code for parts of the work. Om worked on the merge-step fixes (P56-P58), the two triage false alarms (P53-P54) and the answer-key findings (P47, P49), with Claude Code writing the code changes, and reviewed those fixes. Om reviewed the opening-ledger reader and the investigators; read the opening-reader results (`docs/opening_reader.md`), the agent-start vs oracle-start gap, the self-catch rate and the investigator results (`docs/agent_start.md`); and reviewed the 5 held-out transcriptions (`docs/handcheck.md`). Om decided to leave P59 open, and to fix P61 on dev with both passes reported. Om instructed the runs to resume after the memory stop. Om spent the week's 18.0 project hours on this work (fellow time record, week of 2026-11-16).
+- **What this changes:** the 2026-11-20 entry's "not reviewed" is superseded by this statement and by the 2026-12-05 gate clearance; `manifests/week6_gate.json` is left unedited as the record of that day. The held-out files in `manifests/handcheck/` keep their `reviewer` field (Claude's transcription check); Om's review is recorded here.
+- **Open issues:** none new.
+
+## 2026-12-10 -- AI Debt Tracker: Week 7, statement by Om Mali
+
+- **Recipe:** `data/raw/AI_Debt_Tracker/DESIGN.md` §11 week 7.
+- **Statement (Om Mali, recorded 2026-12-10):** Om set and approved the week's plan, and used Claude Code for parts of the work. Om reviewed the opening-reader fixes (P62-P65), the fix that stops denominations and deal totals being read as bonds, the investigators that search older filings, and the P59 fix and its narrowing; reviewed the batch scheduler, the debt signals and the signal contract; reviewed the v1 freeze (`manifests/v1_freeze.json`); read the unattended-run results and v1's accuracy (`docs/v1_run.md`); and reviewed the 5 held-out transcriptions (`docs/handcheck.md`). Om cleared the week 7 gate with P68 open because the refused record is one of 95 and the defect is logged for week 9, decided to leave P66-P68 for week 9, and decided to hold off the v1 git tag. Om spent the week's 18.0 project hours on this work (fellow time record, week of 2026-11-23).
+- **What this changes:** the 2026-11-27 entry's "not reviewed" is superseded by this statement and by the 2026-12-05 gate clearance; `manifests/week7_gate.json` is left unedited as the record of that day.
+- **Open issues:** P66-P68 (week 9); the v1 git tag (Om's).
+
+## 2026-12-10 -- AI Debt Tracker: Week 8, statement by Om Mali
+
+- **Recipe:** `data/raw/AI_Debt_Tracker/DESIGN.md` §11 week 8.
+- **Statement (Om Mali, recorded 2026-12-10):** Om set and approved the week's plan and its check (DESIGN.md §11 week 8: run the frozen v1 once on the test split, run the baselines and ablations, and produce a complete results table with intervals and a cost table), and delegated parts of the work to Claude Code. Om reviewed the week 8 harness (`scripts/run_week8.py`: the freeze check before every run, the run variants, resumable runs), the ablation runs (A1-A4) and the B2 run; approved rebuilding B1 and B2 as full quarterly ledgers (entry "Week 8, correction from Om Mali"); had the test run resumed from its checkpoints after the two memory stops, and freed memory before the third session; and accepted running B2 and A2 on the AI-25 only. Om looked at both records the signal contract refused: Goodyear (entry "Week 8 review checks by Om Mali") and Occidental. Om spent the week's 18.0 project hours on this work (fellow time record, week of 2026-11-30).
+- **What this changes:** adds to the 2026-12-05 correction and review-check entries; `manifests/week8_gate.json` is left unedited as the record of that day.
+- **Open issues:** P66-P71 and v2 (week 9); the v1 git tag (Om's).
+
+## 2026-12-10 -- AI Debt Tracker: gate notes updated to "plan approved, parts delegated, reviewed"
+
+- **Change:** the week 3-8 gate notes in `DESIGN.md`, `docs/worklog.md`, `docs/feasibility.md` (its "decided by" column, which still read "Delegated ... not reviewed") and `README.md` now say Om Mali set and approved each week's plan, delegated parts of the work to Claude Code and reviewed it, and cleared the gate on 2026-12-05, citing this log and the 2026-12-10 statements. Each still points to `manifests/weekN_gate.json` as the status recorded at the time; those files are unchanged. No number changed; no run.

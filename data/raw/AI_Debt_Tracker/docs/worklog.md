@@ -32,7 +32,7 @@ investigators (+0.1 points) and the exhibits (+0.4) change nothing the interval 
 GPU. The signal contract held for 398 of 400 records; Goodyear's and Occidental's opening totals were summed from the
 wrong balance-sheet lines (P70) and repayments took them below zero (P68).
 
-**Delegated and reviewed.** Om delegated the week before it began, then reviewed and cleared by Om Mali on 2026-12-05 (`logs/RUN_LOG.md`);
+**Delegated and reviewed.** Om set and approved the plan; parts of the work were delegated to Claude Code and reviewed by Om, who cleared the gate on 2026-12-05 (`logs/RUN_LOG.md`, statements 2026-12-10);
 `manifests/week8_gate.json` keeps the DELEGATED status of the time. P69, P70, P68 are week 9's fixes, made on dev only, with the test split run once more as v2.
 
 ---
@@ -78,7 +78,7 @@ filings. Self-catch: 15 of 47 wrong episodes flagged (32%).
 results stand, but the frozen hash no longer matches; the freeze manifest records the amendment. Ollama was run limited
 to one model and one slot and stopped after the run.
 
-**Gate (P4):** Om delegated the week in advance, then reviewed and cleared by Om Mali on 2026-12-05 (`logs/RUN_LOG.md`), with P68 open;
+**Gate (P4):** Om set and approved the plan; parts of the work were delegated to Claude Code and reviewed by Om, who cleared the gate on 2026-12-05 (`logs/RUN_LOG.md`, statements 2026-12-10), with P68 open;
 `manifests/week7_gate.json` keeps the DELEGATED status of the time. Git and the v1 tag are Om's.
 
 ---
@@ -126,7 +126,7 @@ where the report holds about 40, in two quarters), Snowflake and Super Micro (co
 "resume it", and the jobs were restarted one at a time with Ollama limited to one model and one slot. The 73 readings
 saved before the stop were reused. The model server was stopped once the runs finished.
 
-**Gate (P4):** Om delegated the week in advance, then reviewed and cleared by Om Mali on 2026-12-05 (`logs/RUN_LOG.md`);
+**Gate (P4):** Om set and approved the plan; parts of the work were delegated to Claude Code and reviewed by Om, who cleared the gate on 2026-12-05 (`logs/RUN_LOG.md`, statements 2026-12-10);
 `manifests/week6_gate.json` keeps the DELEGATED status of the time. Git is Om's.
 
 ---
@@ -170,7 +170,7 @@ existing notes read from a prospectus (P56), launch announcements with no coupon
 install first went to a mistyped directory outside the repo (the shell dropped the backslashes in the path); it was
 reinstalled correctly and the two stray folders are left for Om to delete.
 
-**Gate (P4):** Om delegated the week in advance, then reviewed and cleared by Om Mali on 2026-12-05 (`logs/RUN_LOG.md`);
+**Gate (P4):** Om set and approved the plan; parts of the work were delegated to Claude Code and reviewed by Om, who cleared the gate on 2026-12-05 (`logs/RUN_LOG.md`, statements 2026-12-10);
 `manifests/week5_gate.json` keeps the DELEGATED status of the time. Git is Om's.
 
 ---
@@ -208,7 +208,7 @@ with the same coupon and year). **Reader 157 of 167 fields (94%), B1 84% — the
 The reader is not more accurate than asking the model; it is traceable. Of 24 copies the grounding check refused,
 8 were currency signs the model rewrote (€ → $), the rest the word "null" written as text (bookkeeping, fixed).
 
-**Gate (P4):** Om delegated the week in advance, then reviewed and cleared by Om Mali on 2026-12-05 (`logs/RUN_LOG.md`);
+**Gate (P4):** Om set and approved the plan; parts of the work were delegated to Claude Code and reviewed by Om, who cleared the gate on 2026-12-05 (`logs/RUN_LOG.md`, statements 2026-12-10);
 `manifests/week4_gate.json` keeps the DELEGATED status of the time and records the failed fresh triage check.
 Git is Om's.
 
@@ -253,7 +253,7 @@ inside "escalates 20%" — now P40, fixed. 8 of the model's 21 keeps quoted text
 so the Week 4 reader must re-ground every fact. Two rule weaknesses seen while labelling (`Item1.01`
 without a space; a prospectus cover with blanks) were deliberately not fixed against the labelled set.
 
-**Gate (P4):** Om delegated the week in advance, then reviewed and cleared by Om Mali on 2026-12-05 (`logs/RUN_LOG.md`);
+**Gate (P4):** Om set and approved the plan; parts of the work were delegated to Claude Code and reviewed by Om, who cleared the gate on 2026-12-05 (`logs/RUN_LOG.md`, statements 2026-12-10);
 `manifests/week3_gate.json` keeps the DELEGATED status of the time. Git is Om's.
 
 ---

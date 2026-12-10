@@ -1,6 +1,6 @@
 {
  "about": "Week 4 event-reader truth: what each of the 24 debt-relevant filings of Week 3's labelled triage set announces, instrument by instrument, read from the documents the reader reads (main document and EX-99 press releases). See scripts/reader_eval.py.",
- "labelled_by": "Claude (Opus), reading each filing (model judgment, P8), not reviewed by a human",
+ "labelled_by": "Claude (Opus), reading each filing (model judgment, P8), reviewed by Om Mali (statement recorded 2026-12-10, logs/RUN_LOG.md)",
  "labelled_on": "2026-11-07",
  "rules": "One entry per instrument (each tranche). principal = that instrument's amount (a facility: its commitment; a termination: the facility size); coupon = fixed annual rate, null if floating or blank; maturity = year. A value left blank in a preliminary prospectus is null. Debt named only in a use of proceeds is not an event of the filing. 'optional' = disclosed in passing (another subsidiary's deal, a sub-facility): counted only if a method reports it.",
  "filings": [
