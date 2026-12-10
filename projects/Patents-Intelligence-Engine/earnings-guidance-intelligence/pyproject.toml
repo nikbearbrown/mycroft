@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ecis"
+version = "0.1.0"
+description = "Earnings Call Intelligence Signals"
+readme = "README.md"
+requires-python = ">=3.11"
+
+# Optional features. Code imports these lazily and degrades if they are absent.
+#   pip install -e ".[ml]"        gradient-boosted revision models + SHAP explanations
+#   pip install -e ".[postgres]"  DB_BACKEND=postgres (ecis/db/postgres.py, ecis/db/pool.py)
+#   pip install -e ".[all]"
+[project.optional-dependencies]
+ml = [
+    "xgboost>=2.0",       # prediction/models.py, guidance_models/revision_models.py
+    "lightgbm>=4.0",      # guidance_models/revision_models.py (macOS needs: brew install libomp)
+    "catboost>=1.2",      # guidance_models/revision_models.py
+    "shap>=0.45",         # reliability/shap_explain.py
+]
+postgres = [
+    "psycopg2-binary>=2.9",  # provides the `psycopg2` module; use psycopg2 (source build) in production images if preferred
+]
+all = ["ecis[ml,postgres]"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ecis = ["config/*.yaml", "config/*.json"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

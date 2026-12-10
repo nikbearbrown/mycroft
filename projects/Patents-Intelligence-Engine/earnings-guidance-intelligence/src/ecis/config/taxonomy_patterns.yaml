@@ -1,0 +1,22 @@
+# Release-language patterns for the keyword reader (regex, case-insensitive).
+# taxonomy.yaml holds exact call-speech phrases; earnings releases put words in
+# between ("Raises midpoint of full year FY27 revenue guidance"), so these allow
+# up to 8 intervening words before guidance / outlook / forecast.
+
+raised:
+  - '\b(?:rais(?:e|es|ed|ing)|increas(?:e|es|ed|ing)|lift(?:s|ed|ing)?|boost(?:s|ed|ing)?|upgrad(?:e|es|ed|ing)|improv(?:e|es|ed|ing))\b(?:\W+\w+){0,8}?\W+(?:guidance|outlook|forecast)\b'
+  - '\b(?:guidance|outlook|forecast)\b(?:\W+\w+){0,4}?\W+(?:raised|increased|lifted)\b'
+  - '\brais(?:e|es|ed|ing)\s+(?:the\s+)?(?:low|high)\s+end\b'
+
+lowered:
+  - '\b(?:lower(?:s|ed|ing)?|reduc(?:e|es|ed|ing)|cut(?:s|ting)?|decreas(?:e|es|ed|ing)|trim(?:s|med|ming)?|downgrad(?:e|es|ed|ing)|revis(?:e|es|ed|ing)\s+down(?:ward)?)\b(?:\W+\w+){0,8}?\W+(?:guidance|outlook|forecast)\b'
+  - '\b(?:guidance|outlook|forecast)\b(?:\W+\w+){0,4}?\W+(?:lowered|reduced|cut)\b'
+
+maintained:
+  - '\b(?:maintain(?:s|ed|ing)?|reaffirm(?:s|ed|ing)?|reiterat(?:e|es|ed|ing)|confirm(?:s|ed|ing)?)\b(?:\W+\w+){0,8}?\W+(?:guidance|outlook|forecast)\b'
+  - '\b(?:guidance|outlook|forecast)\b(?:\W+\w+){0,4}?\W+(?:unchanged|reaffirmed|reiterated|maintained)\b'
+
+initiated:
+  - '\b(?:initiat(?:e|es|ed|ing)|introduc(?:e|es|ed|ing)|issu(?:e|es|ed|ing)|establish(?:es|ed|ing)?)\b(?:\W+\w+){0,8}?\W+(?:guidance|outlook|forecast)\b'
+  - '\boutlook\s+for\s+the\s+(?:first|second|third|fourth)\s+quarter\b'
+  - '\b(?:is|are)\s+expected\s+to\s+be\b[^.\n]{0,40}?(?:\$|\d)'
