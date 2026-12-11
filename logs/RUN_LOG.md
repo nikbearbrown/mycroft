@@ -335,3 +335,43 @@
 - **Run 4** (`week9/dev_v2/`, current; run 3 archived as `run3_p73_before_offering_rule/`): 95 of 95, 0 crashes, 1.7 min, Ollama started for the run (investigators call the model) and stopped after it. `score-dev` -> `docs/v2_dev.md`: L1 recall 96.2%, precision 93.7% (unchanged by this rule); 13 episodes switched (Meta 2024-12-31 no longer); L2 precision 88.8% (v1) -> 79.8% (run 3: 72.4%), matches unchanged; the remaining L2 drop is Meta 2024-09-30's single notes, graded against a key of offerings.
 - **Noted, not fixed:** Meta's opening ledgers (v1 and v2) also hold six "other" lines from the stockholders' equity table ("Net income", "Balances at beginning of period"); they are not bonds and not in the total. Logged as P74 in DESIGN.md (open).
 - **Open:** the v1 tag; the v2 freeze and its approval; the v2 test run; the week 9 gate.
+
+## 2026-12-10 -- AI Debt Tracker: Week 9, v2 frozen and the v2 test run approved by Om Mali
+
+- **Recipe:** `data/raw/AI_Debt_Tracker/DESIGN.md` §9.5 and §11 week 9. Parts delegated to Claude Code.
+- **Done by Om Mali:** tagged `v1` on 06ef1e3 (before week 9) and committed the week 9 work as d10552d.
+- **Freeze:** `scripts/run_week9.py freeze` -> `manifests/v2_freeze.json`: 53 files, tree `66e86502d9dc136b…`; 4 changed since v1 (`eval/grader.py`, changed in week 7 after the v1 freeze; `opening.py`, `checks.py`, `engine.py`) and 5 new. Model `qwen3:4b`, digest `359d7dd4bcdab3d8…`, the same as v1's. `check`: no file changed, model the same.
+- **Gate decision (Om Mali, 2026-12-10):** the v2 test run is approved; recorded as `test_run_approved_by` in `manifests/v2_freeze.json`. The run is v2's single run on the 400 test episodes, into `week9/test_v2/`, reusing v1's triage and readings and v1's opening model answers where the tables are the same. Ollama started for the run.
+- **Open:** the run's result, its grading against v1 on test, the classification of test failures, the v2 tag, the week 9 gate.
+
+## 2026-12-10 -- AI Debt Tracker: Week 9, v2 run once on the test split
+
+- **Recipe:** `data/raw/AI_Debt_Tracker/DESIGN.md` §9.5, v2 as frozen in `manifests/v2_freeze.json` (approved by Om Mali, entry above). Run by Claude Code.
+- **Command:** `scripts/run_week9.py test` (4 workers) -> `week9/test_v2/` in the data folder. Copied 2,648 triage results and readings from `week8/test_v1/`; all 400 opening model answers reused (tables unchanged).
+- **Result:** 400 of 400 episodes, 0 crashes, 30.6 min (v1: 3.1 h, mostly model calls now cached); 400 signal files; sector quarters 12, invalid 0. P73 took bonds from the annual report in 20 episodes (8 companies). Ollama started for the run and stopped after it.
+- **Not yet done:** grading v2 against v1 and B0 on test (needs a score-test step, not written yet), the classification of test failures, Om's review, the v2 tag, the week 9 gate.
+
+## 2026-12-11 -- AI Debt Tracker: Week 9, v2 graded on the test split
+
+- **Recipe:** `data/raw/AI_Debt_Tracker/DESIGN.md` §9.5, §9.6. Delegated to Claude Code at Om Mali's request; for Om's review.
+- **Code:** `scripts/week9_report.py` `score_test` (new; not in the v2 freeze, reads saved records only), run as `python scripts/week9_report.py score-test` -> `docs/v2_test.md`, `week9/test_v2/grades.json`, `week9/test_v2/failures.json` (data folder). Grades with Week 8's `week8_report.grade`; v1, B0 and B1 regrade to Week 8's figures exactly (73.8%, 91.6%, 95.7%).
+- **Result:** L1 recall v2 79.1% (75.0-83.1) vs v1 73.8%, paired +5.3 points (+2.3 to +9.0); precision 89.1% vs 91.0%, paired -2.0 (-4.3 to -0.3). AI-25 92.7% (v2 - B0 +3.6, -0.6 to +8.3); generalisation set 75.9% (v2 - B0 -16.3, -21.4 to -11.9). Totals within 2% 135 of 358 (v1 133). Contract refused 0 (v1 2). Seven companies matched more bonds, none fewer.
+- **Found, for Om:** the precision drop is mostly P73 at Hertz (+59 extra bonds): its 10-K lists its vehicle-financing and asset-backed notes, which the key does not hold. Whether they are in scope is a human decision; not changed.
+- **Docs:** DESIGN.md (§9.3 paragraph, P73 row, §17), README, worklog.
+- **Open:** Om's review of `docs/v2_test.md`, the v2 tag, the week 9 gate.
+
+## 2026-12-11 -- AI Debt Tracker: Week 9, test report reviewed and the Hertz scope decided by Om Mali
+
+- **Recipe:** `data/raw/AI_Debt_Tracker/DESIGN.md` §9.5, §9.6, P73.
+- **Review (Om Mali, 2026-12-11):** Om reviewed `docs/v2_test.md` and found it good.
+- **Decision (Om Mali, 2026-12-11), option A:** Hertz's vehicle-financing and asset-backed (securitisation) notes, taken by P73 from its 10-K, are out of the tracker's scope, as in the answer key (week 1: securitisation series outside the universe). The precision drop they cause is a scope mismatch, not a reading error.
+- **Recorded:** new defect P75 in DESIGN.md (open, for v3: P73 should skip securitisation series when it copies an annual report's bonds). v2's test result stands as run; no code under the v2 freeze changed. One paragraph added to `docs/v2_test.md` (via `scripts/week9_report.py`, regenerated); worklog updated.
+- **Open:** the v2 tag, the week 9 gate.
+
+## 2026-12-11 -- AI Debt Tracker: Week 9 gate CLEARED by Om Mali
+
+- **Gate:** week 9 check, `data/raw/AI_Debt_Tracker/manifests/week9_gate.json` -- v1 and v2 results both recorded; the `debt_signals` MCP server answers its four tools with bounded output (DESIGN.md §11).
+- **Cleared by:** Om Mali, 2026-12-11, after reviewing the code changes and `docs/v2_dev.md` (2026-12-10), Meta's P73 result against its 10-K (2026-12-10) and `docs/v2_test.md` (2026-12-11). Parts of the work were delegated to Claude Code and reviewed by Om.
+- **Measured:** v1 `docs/test_results.md`; v2 on dev `docs/v2_dev.md` (96.2% vs v1 85.8%); v2 once on test `docs/v2_test.md` (79.1% vs v1 73.8%, paired +5.3, +2.3 to +9.0; precision 89.1% vs 91.0%); failures classified by code; `debt_signals` largest answer 2.8 KB. 211 tests pass; conformance passes. Condition: met.
+- **Decisions in the record:** P69 label year left unread; P73 fixed in v2, not when the latest report lists offerings; v2 test run approved; Hertz's securitisation notes out of scope (P75, v3).
+- **Carried forward:** v2 below B0 on the generalisation set (opening-ledger misses); P75, P74, P66, P67, P71 open; the v2 tag (owner's).

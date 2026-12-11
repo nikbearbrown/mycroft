@@ -4,6 +4,28 @@ Newest first.
 
 ---
 
+## 2026-12-11 — Week 9: v2 frozen and run once on the test split; gate cleared
+
+**Frozen and approved.** Om tagged v1 and committed the week's work, then approved the v2 test run; `run_week9.py freeze`
+wrote `manifests/v2_freeze.json` (53 files; the model digest the same as v1's) with Om's approval in it.
+
+**v2 on test.** `docs/v2_test.md`. 400 of 400 episodes, 0 crashes, 30.6 minutes (v1's triage and readings reused).
+**L1 recall 79.1%** against v1's 73.8% (paired +5.3 points, +2.3 to +9.0); precision 89.1% (v1 91.0%, −2.0 points).
+AI-25 92.7%, level with carry-forward; the generalisation set 75.9%, still 16 points below it. The gain is seven
+companies (Gilead and Carnival from the reader fixes, Oracle and Intel from P73); none lost bonds. The precision drop
+is mostly Hertz: P73 took its annual report's vehicle-financing notes, which the key does not hold. The biggest
+failure class is still bonds in the start report missing from the opening ledger (626, v1 749). Scored by a new
+`score_test` in `scripts/week9_report.py` (not in the freeze); v1, B0 and B1 regrade to Week 8's numbers exactly.
+
+**Delegated and reviewed.** Om delegated the freeze, the run and the scoring to Claude Code; Om's review of the test
+report is next, with the v2 tag and the week 9 gate.
+
+**Reviewed; Hertz decided.** Om reviewed `docs/v2_test.md` and found it good. Om decided that Hertz's
+vehicle-financing (securitisation) notes are out of scope, as in the answer key: P75, for v3; v2's result stands.
+Om cleared the week 9 gate (`manifests/week9_gate.json`). Next: the v2 tag, made by Om when committing.
+
+---
+
 ## 2026-12-10 — Week 9 (in progress): dev fixes, P73, v2 on dev, the signal server
 
 **What changed.** The four week 9 fixes, made on dev only: P69's column half (a due year printed in its own column is

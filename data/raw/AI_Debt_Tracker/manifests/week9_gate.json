@@ -1,0 +1,27 @@
+{
+ "gate": "Week 9 check: v1 and v2 results both recorded; the debt_signals MCP server answers the four tools with bounded output (DESIGN.md §11, §9.5, §9.6, P4)",
+ "status": "CLEARED",
+ "cleared_by": "Om Mali",
+ "date": "2026-12-11",
+ "delegation": "Om Mali set the week's plan and delegated parts of the work to Claude Code (the dev fixes, the runs, the scoring code, the MCP server and the drafts of the records), and reviewed everything it did. Om reviewed the code changes and docs/v2_dev.md (2026-12-10), checked Meta's P73 result against Meta's 2023 10-K (2026-12-10), approved the v2 freeze and its single test run (2026-12-10), and reviewed docs/v2_test.md (2026-12-11).",
+ "decisions": [
+  "P69, the year in a bond's row label: left unread (option A), since a lone year can be a series year (Mastercard) -- Om Mali, 2026-12-10",
+  "P73, bonds taken from the annual report when the quarterly report does not list them: fixed in v2 -- Om Mali, 2026-12-10",
+  "P73 does not switch when the latest report already lists offerings (Meta 2024-12-31 had listed $18.5 bn twice) -- Om Mali, 2026-12-10",
+  "the v2 test run approved, recorded as test_run_approved_by in manifests/v2_freeze.json -- Om Mali, 2026-12-10",
+  "Hertz's vehicle-financing and asset-backed (securitisation) notes are out of the tracker's scope, as in the answer key; logged as P75 for v3, v2's test result stands (option A) -- Om Mali, 2026-12-11"
+ ],
+ "handoff_condition": "v1 and v2 results both recorded on the test split; every remaining failure classified (§9.6); fixes made on dev only; the debt_signals MCP server answers company_debt, maturity_wall, sector_index and unannounced with bounded output",
+ "measured": "v1: docs/test_results.md (week 8). v2 on dev: docs/v2_dev.md -- 95 of 95, 0 crashes, L1 recall 96.2% vs v1 85.8% and B0 90.9%. v2 frozen (manifests/v2_freeze.json: 53 files, model digest the same as v1's) and run once on the test split: docs/v2_test.md -- 400 of 400, 0 crashes, L1 recall 79.1% vs v1 73.8% (paired +5.3 points, +2.3 to +9.0), precision 89.1% vs 91.0%; AI-25 92.7% (v2 - B0 +3.6, -0.6 to +8.3); generalisation set 75.9% (v2 - B0 -16.3, -21.4 to -11.9); signal contract 400 of 400 valid (v1 398). Failures classified by code for v1 and v2 on dev and test (week9/dev_v2/failures.json, week9/test_v2/failures.json, data folder). debt_signals: four tools over stdio on week 8's test run, largest answer 2.8 KB (summary first, pages of 20, refused records not served); 7 tests. Tests: 211 passed; conformance: all conform. Condition: met",
+ "dev_iteration": "Fixes made and measured on dev only (P68, P69 column half, P70, P72, P73); the test split was opened once, for v2 as frozen. The scoring code for test (scripts/week9_report.py score_test) was written after the run, is not in the freeze, and only reads saved records; it regrades v1, B0 and B1 to week 8's figures exactly.",
+ "basis": "Every grade is code against the answer key; the failure classes are computed by code. Model decisions by qwen3:4b are flagged per record. The readings of Meta's and Hertz's reports behind the two P73 decisions are human judgments by Om Mali.",
+ "carried_forward": [
+  "v2 is still below carry-forward (B0) on the generalisation set: 626 bonds in the start report missing from the opening ledger is the largest failure class",
+  "P75: P73 copies securitisation notes from the annual report (Hertz) -- open, for v3",
+  "P74: rows of the stockholders' equity table kept as 'other' lines (Meta) -- open",
+  "P69: the year in a row label left unread, by decision",
+  "P66, P67, P71 -- open",
+  "P73 does not recover bonds issued between the annual report and the window",
+  "the v2 git tag, the owner's to make when committing"
+ ]
+}

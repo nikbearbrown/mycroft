@@ -1,9 +1,13 @@
-"""Week 9 report: v2 against v1 and B0 on the dev split (`docs/v2_dev.md`), graded the way Week 7 graded v1.
+"""Week 9 reports: v2 against v1 and B0 on the dev split (`docs/v2_dev.md`) and on the test split (`docs/v2_test.md`).
 
   score_dev   grades `$AI_DEBT_DATA/week9/dev_v2/` (v2, this week's code) and `$AI_DEBT_DATA/week7/v1/` (v1, as run in
               Week 7) on the same 95 AI-25 dev episodes against the answer key, with B0 rebuilt from the same opening
               report; the opening readings on their own (the same reports, graded against their own key records); the
               signal contract; the self-checks. Paired 95% bootstrap intervals on the same episodes (§9.5).
+  score_test  grades v2's single test run (`$AI_DEBT_DATA/week9/test_v2/`) with Week 8's grading (`week8_report.grade`)
+              against v1's test run and Week 8's B0 and B1 on the same 400 episodes, overall, AI-25 and generalisation
+              set; classifies v2's and v1's failures (§9.6). Run: `python scripts/week9_report.py score-test`. This
+              script is not in the v2 freeze: it only reads the run's saved records.
 
 Every number in the written report comes from these files; nothing is typed by hand.
 """
@@ -61,12 +65,12 @@ def opening_grades(cache: Path, rec, only: set | None = None) -> dict:
             "with_due_year": years, "year_from_column": col, "p70_replaced": p70}
 
 
-def changed_totals(rec) -> list[dict]:
+def changed_totals(rec, v1: Path = V1, v2: Path = V2) -> list[dict]:
     """Every opening report whose chosen total differs between v1 and v2, graded against the key where it can be."""
     from opening_eval import grade_reading
     out = []
-    for p in sorted((V2 / "opening").glob("*.json")):
-        b, q = json.loads(p.read_text(encoding="utf-8")), V1 / "opening" / p.name
+    for p in sorted((v2 / "opening").glob("*.json")):
+        b, q = json.loads(p.read_text(encoding="utf-8")), v1 / "opening" / p.name
         if not q.exists():
             continue
         a = json.loads(q.read_text(encoding="utf-8"))
@@ -352,3 +356,189 @@ def write(runs, grades, sums, op1, op2, cc, sc, summary, n, fails):
           "  not read.",
           ""]
     (ROOT / "docs" / "v2_dev.md").write_text("\n".join(L), encoding="utf-8")
+
+
+# ------------------------------------------------------------------------------------ the test split
+T1, T2, W8 = D / "week8" / "test_v1", D / "week9" / "test_v2", D / "week8"
+TNAMES = {"v2": "**v2** (Week 9, run once)", "v1": "v1 (Week 8, as run)", "b0": "B0 carry forward",
+          "b1": "B1 regex, applied naively"}
+
+
+def score_test() -> int:
+    import week8_report as w8
+    man = w8.manifest()
+    runs = {"v2": load(T2 / "episodes"), "v1": load(T1 / "episodes"), "b0": load(W8 / "b0"), "b1": load(W8 / "b1")}
+    if len(runs["v2"]) < len(man):
+        print(f"v2 holds {len(runs['v2'])} of {len(man)} test episodes: run `run_week9.py test` first")
+        return 2
+    rec = Records({int(e["cik"]) for e in man.values()})
+    grades = w8.grade(runs, man, rec)
+    (T2 / "grades.json").write_text(json.dumps(grades, default=str), encoding="utf-8")
+    same = {q.name for q in (T1 / "opening").glob("*.json")}
+    op1, op2 = opening_grades(T1, rec), opening_grades(T2, rec, same)
+    op2["annual_new"] = sum(q.name not in same for q in (T2 / "opening").glob("*.json"))
+    op2["changed"] = changed_totals(rec, T1, T2)
+    fails = {k: classify(runs[k], grades[k], man, rec) for k in ("v2", "v1")}
+    (T2 / "failures.json").write_text(json.dumps(fails, indent=1), encoding="utf-8")
+    cc = {k: contract_and_checks(runs[k]) for k in ("v2", "v1")}
+    sc = {k: _selfcatch(runs[k], grades[k]) for k in ("v2", "v1")}
+    summary = json.loads((T2 / "run_summary.json").read_text(encoding="utf-8"))
+    frz = json.loads((ROOT / "manifests" / "v2_freeze.json").read_text(encoding="utf-8"))
+    write_test(w8, runs, grades, man, op1, op2, cc, sc, summary, frz, fails)
+    print(json.dumps({k: {kk: vv for kk, vv in summarise(list(g.values())).get("l1", {}).items()
+                          if kk in ("recall", "precision", "episodes")} for k, g in grades.items()}, indent=1,
+                     default=str))
+    return 0
+
+
+def _companies(runs, grades, eps) -> list[dict]:
+    """Per company, L1 bonds matched and extra (counted against precision) by v1 and v2 on the same episodes, where
+    either differs; largest change first."""
+    out = {}
+    for ep in eps:
+        a, b = grades["v1"].get(ep, {}), grades["v2"].get(ep, {})
+        if "l1" not in a or "l1" not in b:
+            continue
+        r = runs["v2"][ep]
+        c = out.setdefault(r["company"], {"company": r["company"], "universe": r["universe"], "truth": 0, "v1": 0,
+                                          "v2": 0, "x1": 0, "x2": 0, "p73": 0})
+        c["truth"] += b["l1"]["truth"]
+        c["v1"] += a["l1"]["matched"]
+        c["v2"] += b["l1"]["matched"]
+        c["x1"] += a["l1"]["extra"]
+        c["x2"] += b["l1"]["extra"]
+        c["p73"] += bool(r.get("opening_bonds_from"))
+    return sorted((c for c in out.values() if c["v1"] != c["v2"] or c["x1"] != c["x2"]),
+                  key=lambda c: (-abs(c["v2"] - c["v1"]) - abs(c["x2"] - c["x1"]), c["company"]))
+
+
+def _table(w8, keys, grades, eps) -> list[str]:
+    L = [w8.HEAD]
+    for k in keys:
+        g = {ep: x for ep, x in grades[k].items() if ep in eps}
+        if g:
+            L.append(w8._row(TNAMES[k], summarise(list(g.values())), g))
+    return L
+
+
+def write_test(w8, runs, grades, man, op1, op2, cc, sc, summary, frz, fails):
+    ai25 = {ep for ep, e in man.items() if e["universe"] == "ai25"}
+    gen = {ep for ep, e in man.items() if e["universe"] == "gen"}
+    alle = set(man)
+    p73 = sorted(f"{r['company']} {r['quarter_end']}" for r in runs["v2"].values() if r.get("opening_bonds_from"))
+    o1, o2 = op1["summary"].get("l1", {}), op2["summary"].get("l1", {})
+    comp = _companies(runs, grades, alle)
+    up, down = [c for c in comp if c["v2"] > c["v1"]], [c for c in comp if c["v2"] < c["v1"]]
+    more = [c for c in comp if c["x2"] > c["x1"]]
+    ch = op2["changed"]
+    graded = [c for c in ch if c["e1"] is not None]
+    better = sum(abs(c["e2"]) < abs(c["e1"]) for c in graded)
+    worse = sum(abs(c["e2"]) > abs(c["e1"]) for c in graded)
+    within = lambda x: abs(x) <= 2  # noqa: E731
+    fixed = sum(within(c["e2"]) and not within(c["e1"]) for c in graded)
+    broken = sum(within(c["e1"]) and not within(c["e2"]) for c in graded)
+    L = ["# v2 on the test split — Week 9's improvement round, measured once",
+         "",
+         "> Generated by `python scripts/week9_report.py score-test`. v2 is the code frozen in",
+         f"> `manifests/v2_freeze.json` (tree `{frz['tree_sha256'][:16]}…`, {len(frz['files'])} files, model",
+         f"> {frz['model']['name']} with the same digest as v1), run once on the test split after Om Mali approved the",
+         "> run. v1 and the baselines are Week 8's runs, graded here again with the same grader on the same 400",
+         "> episodes. Model judgments are flagged in every record (P8).",
+         "",
+         "## How v2 was run",
+         "",
+         f"{summary['completed']} of {summary['episodes']} episodes, {len(summary['crashes'])} crashes, "
+         f"{summary['wall_seconds'] / 60:.1f} minutes, {summary.get('workers')} workers. As on dev, v1's triage",
+         "decisions and readings were copied in (that code did not change) and every opening report was re-read with",
+         "v2's code, reusing v1's model answer where code offered the model the same tables; the investigators ran",
+         "live. So the difference below is the code's, apart from the investigators' run-to-run variance.",
+         f"For P73, {op2['annual_new']} annual reports v1 never opened were read; the bonds came from the annual report",
+         f"in {len(p73)} episode(s): {', '.join(p73) or 'none'}.",
+         "",
+         "## Results",
+         "",
+         "### All test episodes (AI-25 and the generalisation set)",
+         "", *_table(w8, ["v2", "v1", "b0", "b1"], grades, alle), "",
+         "### AI-25 only",
+         "", *_table(w8, ["v2", "v1", "b0", "b1"], grades, ai25), "",
+         "### The generalisation set only (75 companies outside AI, never seen in development)",
+         "", *_table(w8, ["v2", "v1", "b0", "b1"], grades, gen), "",
+         "Intervals are 95% bootstrap over episodes. 'Principal right' is over the bonds matched.",
+         "",
+         "### Paired differences (same episodes, 95% bootstrap)",
+         "",
+         "| Comparison | All | AI-25 | Generalisation set |",
+         "|---|---|---|---|",
+         *[f"| {name} | " + " | ".join(w8.paired(a, b, grades, eps) or "—" for eps in (alle, ai25, gen)) + " |"
+           for a, b, name in (("v2", "v1", "v2 − v1"), ("v2", "b0", "v2 − B0"), ("v2", "b1", "v2 − B1"))],
+         "",
+         "## Where the change came from",
+         "",
+         f"L1 bonds per company where v1 and v2 differ: {len(up)} companies matched more, {len(down)} fewer; "
+         f"{len(more)} listed more bonds the key does not hold (extra, counted against precision).",
+         "",
+         "| Company | Set | Key's bonds (all quarters) | Matched v1 → v2 | Extra v1 → v2 | P73 episodes |",
+         "|---|---|---|---|---|---|",
+         *[f"| {c['company']} | {'AI-25' if c['universe'] == 'ai25' else 'generalisation'} | {c['truth']} | "
+           f"{c['v1']} → {c['v2']} ({c['v2'] - c['v1']:+d}) | {c['x1']} → {c['x2']} ({c['x2'] - c['x1']:+d}) | "
+           f"{c['p73'] or ''} |" for c in comp],
+         "",
+         "P73's extra bonds are bonds of the annual report's debt table that the key does not hold. Most are Hertz's",
+         "vehicle-financing and asset-backed notes: real debt, but securitisation series, which the key leaves out by",
+         "design. Om Mali decided on 2026-12-11 that they are out of the tracker's scope too, so this part of the",
+         "precision drop is a scope mismatch, not a reading error; P73 skipping such series is P75, for v3 (v2's",
+         "result stands as run).",
+         "",
+         "### The opening readings on their own",
+         "",
+         "The same report files for both (the annual reports read for P73 are not in this table).",
+         "",
+         "| Code | Reports | L1 recall | L1 precision | Total debt within 2% | Instruments with a due year |",
+         "|---|---|---|---|---|---|",
+         f"| v1 | {op1['reports']} | {pct(o1['recall']) if o1 else '—'} | {pct(o1['precision']) if o1 else '—'} | "
+         f"{op1['total_ok']} of {op1['total_graded']} | {op1['with_due_year']} |",
+         f"| **v2** | {op2['reports']} | {pct(o2['recall']) if o2 else '—'} | {pct(o2['precision']) if o2 else '—'} | "
+         f"{op2['total_ok']} of {op2['total_graded']} | {op2['with_due_year']} ({op2['year_from_column']} from a "
+         f"maturity column, P69) |",
+         "",
+         f"{len(ch)} opening totals changed (P70 replaced {op2['p70_replaced']}; the rest are P72's header-date and "
+         f"subtotal rules). Of the {len(graded)} the key can grade, {better} moved closer to the key and {worse} "
+         f"further; {fixed} came inside 2% and {broken} left it. The full list is in `week9/test_v2/grades.json` "
+         "and the opening files (data folder).",
+         "",
+         "## Signal contract and self-checks",
+         "",
+         "| Run | Records refused by the contract | Totals withheld below zero (P68) | Loan repayments capped (P68) | "
+         "Self-catch (wrong episodes flagged) |",
+         "|---|---|---|---|---|",
+         *[f"| {TNAMES[k]} | {len(cc[k]['invalid'])} | {len(cc[k]['withheld_below_zero'])} | "
+           f"{cc[k]['repayments_capped']} | {sc[k]['caught']} of {sc[k]['wrong']} |" for k in ("v2", "v1")],
+         "",
+         "## Remaining failures, classified (§9.6)",
+         "",
+         "Each failure is put in one class by code (first match wins); the §9.6 entry it falls under is beside it.",
+         "The classes say where in the pipeline a failure arose, not why — that is a human reading of the episodes",
+         "listed in `week9/test_v2/failures.json` (data folder).",
+         "",
+         "| Class (code) | §9.6 entry | v1 items | v2 items | v2 episodes |",
+         "|---|---|---|---|---|",
+         *[f"| {k} | {TAXONOMY[k]} | {fails['v1'][k]['items']} | {fails['v2'][k]['items']} | "
+           f"{len(fails['v2'][k]['episodes'])} |" for k in TAXONOMY],
+         "",
+         "## Limits",
+         "",
+         "- This is v2's single run on the test split. The fixes were found on dev; nothing here was tuned on test.",
+         "- v1's numbers are Week 8's run graded again; the investigators' answers differ run to run, so a small",
+         "  part of any v2 − v1 difference is that variance, not the code.",
+         "- B0 and B1 are Week 8's baseline runs, unchanged.",
+         "- P69 reads a due year from a maturity column only, not a lone year in a row label (decided by Om Mali on",
+         "  2026-12-10). P73 does not recover bonds issued between the annual report and the window.",
+         "- Open defects not addressed in v2: P66, P67, P71, P74, and P75 (found by this run) (DESIGN.md).",
+         ""]
+    (ROOT / "docs" / "v2_test.md").write_text("\n".join(L), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    import sys
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "score-test"
+    sys.exit(score_test() if cmd == "score-test" else score_dev() if cmd == "score-dev" else 2)
