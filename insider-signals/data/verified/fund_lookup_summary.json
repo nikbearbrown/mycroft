@@ -1,0 +1,28 @@
+{
+  "csv": "fund_lookup.csv",
+  "csv_sha256": "ee8262ad1cd94bf87c2fab0d5a83c91f7e5e777364ced55082ae366d965ae6a7",
+  "generated_at": "2026-12-06T01:17:53.345Z",
+  "is_fund_false": 3497,
+  "is_fund_true": 508,
+  "is_fund_unknown": 0,
+  "issuers": 4005,
+  "lookup_ok": 4005,
+  "lookup_unknown": 0,
+  "name_patterns": [
+    "\\bFUNDS?\\b",
+    "\\bBDC\\b|BUSINESS DEVELOPMENT",
+    "\\b(?:DIRECT|SECURED|SPECIALTY|STRATEGIC|MIDDLE MARKET|PRIVATE|SENIOR)\\s+(?:LENDING|CREDIT)\\b",
+    "SENIOR LOAN|FLOATING RATE|MUNICIPAL|TARGET TERM|\\bCLOSED[- ]END"
+  ],
+  "rate_requests_per_second": 1.0,
+  "request_log": "data/raw/fund_lookup/request_log.jsonl",
+  "request_log_lines": 4050,
+  "schedule_12_ciks": [
+    "0000017313"
+  ],
+  "script": "fund_lookup.py",
+  "script_sha256": "eb375c4d8a78ad2e03f9c8e1b4fd1bd181c4fdb14486c494e63920d02ea09aad",
+  "study_start": "2023-04-01",
+  "user_agent_set": true,
+  "workers": 1
+}
