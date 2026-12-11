@@ -298,3 +298,40 @@
 ## 2026-12-10 -- AI Debt Tracker: gate notes updated to "plan approved, parts delegated, reviewed"
 
 - **Change:** the week 3-8 gate notes in `DESIGN.md`, `docs/worklog.md`, `docs/feasibility.md` (its "decided by" column, which still read "Delegated ... not reviewed") and `README.md` now say Om Mali set and approved each week's plan, delegated parts of the work to Claude Code and reviewed it, and cleared the gate on 2026-12-05, citing this log and the 2026-12-10 statements. Each still points to `manifests/weekN_gate.json` as the status recorded at the time; those files are unchanged. No number changed; no run.
+
+## 2026-12-10 -- AI Debt Tracker: Week 9, dev fixes, v2 on dev, debt_signals server (awaiting review)
+
+- **Recipe:** `data/raw/AI_Debt_Tracker/DESIGN.md` §11 week 9. Work requested by Om Mali; parts delegated to Claude Code. Om's review of it is pending: nothing below is a gate decision.
+- **Code (v1-frozen files, so v2):** `graph/nodes/opening.py` (P69 maturity column, P72 dates in figures and unlabelled total rows, P70 `check_total`), `ledger/engine.py` (P68 repayment cap, a total below zero withheld), `ledger/checks.py` (`no_negative_total`). New: `mcp_servers/signals_core.py`, `mcp_servers/debt_signals.py`, `scripts/run_week9.py`, `scripts/week9_report.py`, `tests/test_week9.py`, `tests/test_debt_signals.py`. Tests: 206 passed.
+- **Dev run:** `run_week9.py dev-openings` then `dev 4` -> `$AI_DEBT_DATA/week9/dev_v2/`: 95 of 95 episodes, 0 crashes, 2.8 min (v1's triage and readings copied in; openings re-read with v2's code, reusing v1's model answers where the tables were the same). Two earlier opening re-reads, made before two reader bugs were fixed, are kept beside it (`opening_try1_before_unlabelled_fix`, `opening_try2_before_column0_fix`).
+- **Scored:** `run_week9.py score-dev` -> `docs/v2_dev.md`, `week9/dev_v2/failures.json`. L1 recall 85.8%, precision 93.8%, the same as v1 (paired +0.0); total within 2% 32 of 79 (v1 32, B0 40); signal contract 95 of 95 valid (v1 94). Opening readings: due years 610 -> 725 (115 from a maturity column); 6 opening totals changed (IBM 3, closer to the key, 2 still outside 2%; Core Scientific 3, by P70, not graded). B0 rebuilt from Week 6's agent-start openings as in Weeks 7-8 (v1's TeraWulf opening is a 10-Q/A the key does not hold).
+- **Failure classes (§9.6, code):** 70 of 107 missed bonds are in three episodes whose start report itemises no bonds (Oracle, Intel, Cipher Mining) -> new defect **P73** (no walk-back for annual-only itemisers); 9 opening misses; 4 new bonds not added; of 47 wrong totals, 24 began with an opening total outside 2%.
+- **New defects:** P72 (fixed in v2), P73 (open). P69's row-label half not done (no dev case; a label year can be a series year, per the 2026-12-05 review); for Om to decide.
+- **debt_signals server:** four tools answered over stdio on `week8/test_v1`; largest answer over all 400 records 2.8 KB; the two refused records are reported as refused, with no number.
+- **Not done:** the v2 freeze (`run_week9.py freeze`), the v2 test run, the v1 tag, the week 9 gate. The test split was not opened for any fix; one aggregate count on its openings (yearless bond-like instruments) was read when sizing P69.
+- **Open issues:** P66, P67, P71, P73; P69 label half.
+
+## 2026-12-10 -- AI Debt Tracker: Week 9, review and two decisions by Om Mali
+
+- **Recipe:** `data/raw/AI_Debt_Tracker/DESIGN.md` §11 week 9.
+- **Review (Om Mali, 2026-12-10):** Om reviewed the week 9 code changes (P68, P69 column half, P70, P72, the `debt_signals` server) and `docs/v2_dev.md` as generated before P73, and found them good.
+- **Decision 1, P69 row-label half:** leave as it is (option A). A due year is read from the label only when the label says so ("due 2026") or from a maturity column; a lone year in a label is not read, since it can be a series year (Mastercard). P69 stays partly open by decision.
+- **Decision 2, P73:** fix it now, in v2, measured on dev only, before the v2 freeze.
+- **Not a gate decision:** the week 9 gate, the v2 freeze approval and the v2 test run are still open.
+
+## 2026-12-10 -- AI Debt Tracker: Week 9, P73 fixed and v2 re-run on dev
+
+- **Recipe:** `data/raw/AI_Debt_Tracker/DESIGN.md` §11 week 9, P73 (Om Mali's decision, entry above). Parts delegated to Claude Code.
+- **Correction to the entry "Week 9, dev fixes, v2 on dev" above:** "70 of 107 missed bonds" should read **70 of 83** (583 L1 bonds, 500 matched; the 107 was a summing error). Also corrected in DESIGN.md and the worklog.
+- **Code:** `graph/nodes/opening.py` `prefer_itemised` (P73: a quarterly opening listing under half the last annual report's bonds takes the annual bonds and keeps the latest loans and total); `scripts/run_week9.py` `choose_annual` and `with_annual` (reads the last 10-K before the latest report, cached like any opening). Tests: 210 passed.
+- **Run 2** (`week9/dev_v2/run2_p73_before_double_sweep_fix/`, archived): 95 of 95, 0 crashes, 8.1 min, 22 annual reports read with the model. L1 recall 96.2%, but Dell 2024-12-31 and Oracle 2025-03-31 totals got worse: annual bonds due in 2024 were swept and subtracted from a latest total that already excluded them. Fixed: with the latest total, such bonds are dropped, not subtracted (a bond due late in the latest report's year and still owed is then kept in error; due years cannot tell).
+- **Run 3** (`week9/dev_v2/`, current): 95 of 95, 0 crashes, 2.0 min. `score-dev` -> `docs/v2_dev.md`: L1 recall 96.2% (v1 85.8%, B0 90.9%), precision 93.7%; paired v2 - B0 +5.3 points (+3.0 to +7.9); missed bonds 83 -> 22; totals within 2% 32 of 79 (v1 32); 14 episodes took their bonds from the annual report; signal contract 95 of 95. L2 precision 88.8% -> 72.4% (Meta's two episodes now hold the 10-K's single notes against a key of offerings; matches unchanged): for Om to check. The first pre-P73 run is archived as `run1_before_p73/`.
+- **Open:** Om's review of P73's results; the v1 tag; the v2 freeze and its approval; the v2 test run; the week 9 gate.
+
+## 2026-12-10 -- AI Debt Tracker: Week 9, Meta check by Om Mali and the P73 offering rule
+
+- **Check (Om Mali, 2026-12-10):** Om compared Meta's P73 result with Meta's 2023 10-K and found it good: the 9 notes v2 took (2027-2063) are the 10-K's own list, and they make up the August 2022 ($10.0bn) and May 2023 ($8.5bn) offerings. So in Meta 2024-12-31, which already held those offerings, the switch listed $18.5bn twice.
+- **Decision (Om Mali):** P73 does not switch when the latest report lists offerings. Code: `prefer_itemised` in `graph/nodes/opening.py`; one new test (211 passed).
+- **Run 4** (`week9/dev_v2/`, current; run 3 archived as `run3_p73_before_offering_rule/`): 95 of 95, 0 crashes, 1.7 min, Ollama started for the run (investigators call the model) and stopped after it. `score-dev` -> `docs/v2_dev.md`: L1 recall 96.2%, precision 93.7% (unchanged by this rule); 13 episodes switched (Meta 2024-12-31 no longer); L2 precision 88.8% (v1) -> 79.8% (run 3: 72.4%), matches unchanged; the remaining L2 drop is Meta 2024-09-30's single notes, graded against a key of offerings.
+- **Noted, not fixed:** Meta's opening ledgers (v1 and v2) also hold six "other" lines from the stockholders' equity table ("Net income", "Balances at beginning of period"); they are not bonds and not in the total. Logged as P74 in DESIGN.md (open).
+- **Open:** the v1 tag; the v2 freeze and its approval; the v2 test run; the week 9 gate.

@@ -4,6 +4,40 @@ Newest first.
 
 ---
 
+## 2026-12-10 — Week 9 (in progress): dev fixes, P73, v2 on dev, the signal server
+
+**What changed.** The four week 9 fixes, made on dev only: P69's column half (a due year printed in its own column is
+read by code), P72 (found while fixing P69: IBM's header dates are in figures, `6/30/2024`, so v1 read the prior
+year-end column), P70 (a total under half of the bonds read is replaced by their sum, both kept) and P68 (a loan
+repayment cannot take more than the loans held; a total below zero is withheld and flagged). Then P73 (below). 20
+new tests; 210 pass.
+
+**Failures classified (§9.6), then P73.** With the first four fixes, L1 on dev was the same as v1's (85.8%): they
+change records the dev grader does not reach (IBM is graded on totals; Core Scientific's replaced totals have no key
+total). Classifying what was left showed 70 of the 83 missed bonds at companies whose quarterly report does not list
+bonds one by one (Oracle, Intel, Cipher Mining): v1 never walks back to the annual report, as B0 does. Om decided to
+fix it now (P73): a quarterly opening listing under half the annual report's bonds takes its bonds from the annual
+report and keeps the latest total. The first P73 run subtracted Dell's and Oracle's 2024 notes a second time (the
+latest total already left them out); fixed. Om then checked Meta's 2023 10-K: in Meta 2024-12-31 the switch listed
+the 10-K's notes beside the offerings that hold them ($18.5 bn twice), so a latest report that lists offerings is no
+longer switched. Every earlier run is archived.
+
+**v2 on dev.** `docs/v2_dev.md`. 95 of 95 episodes, 0 crashes. **L1 recall 96.2%** (v1 85.8%, B0 90.9%; paired
+v2 − B0 +5.3 points, +3.0 to +7.9), precision 93.7%; missed bonds 83 → 22 of 583. Meta 2024-09-30 now lists the 10-K's single notes against a key of offerings (Om checked them), so L2 precision
+is 79.8% (v1 88.8%) with the same matches. The signal contract holds for 95 of 95 (v1: 94). Dev is where all this was tuned; the test split,
+run once as v2, is the real measurement.
+
+**The `debt_signals` server.** Four read-only tools (`company_debt`, `maturity_wall`, `sector_index`, `unannounced`),
+summary first, pages of 20; a record the contract refused is reported as refused, never as a number. Checked over
+stdio on Week 8's test run: the largest answer is 2.8 KB.
+
+**Delegated and reviewed.** Om set the week's plan, delegated parts of the work to Claude Code, and reviewed the
+code changes and the dev report (2026-12-10). Om decided to leave a lone year in a bond's label unread (it can be a
+series year) and to fix P73 in v2. Om checked Meta's P73 results against its 10-K. Next: the v1 tag, the v2 freeze approval and the test
+run.
+
+---
+
 ## 2026-12-04 — Week 8: the test split, run once
 
 **What ran.** `scripts/run_week8.py` checks the frozen tree before every run (48 files, 0 changed; the grader amendment

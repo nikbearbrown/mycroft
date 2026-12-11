@@ -11,10 +11,13 @@ runs on local models only (Ollama on an 8 GB laptop GPU) — no paid APIs.
 
 ## Status
 
+**Week 9 in progress — 2026-12-10.** The week's fixes were made and measured on dev only: P69's column half (a due year in its own column, read by code), P72 (header dates in figures), P70 (a total checked against the bonds read), P68 (a repayment capped at the loans held; a negative total withheld and flagged) and P73 (bonds taken from the annual report when the quarterly report does not list them, found by classifying the remaining failures). On the 95 dev episodes v2's L1 recall is **96.2%** against v1's 85.8% and carry-forward's 90.9% (paired v2 − B0 +5.3 points, +3.0 to +7.9), precision 93.7%, and the signal contract holds for 95 of 95 ([`docs/v2_dev.md`](docs/v2_dev.md)). These are dev numbers, where the fixes were made; the test run as v2 is the measurement. The read-only `debt_signals` MCP server answers its four tools with bounded output. Om Mali set the plan, delegated parts of the work to Claude Code and reviewed the code and the dev report; Om decided to leave a lone year in a bond's label unread and to fix P73 in v2. The v2 freeze approval and the v2 test run come next.
+
 **Week 8 complete — 2026-12-04.** The test split was opened for the first time and v1 ran on it **once**, exactly as frozen: **400 of 400 episodes, 0 crashes**, 276 minutes over three sessions (two stopped by the system for low memory and resumed from checkpoints). The complete results table — B0, B1, B2, v1 and ablations A1–A4, with paired bootstrap intervals and the cost table — is in [`docs/test_results.md`](docs/test_results.md). **v1 does not beat the floor on test:** L1 recall **73.8%** against carry-forward (B0) **91.6%** and regex (B1) **95.7%**, paired −17.8 and −21.9 points; precision 91.0% (B0 92.6%). Started from B0's opening ledger (A4), the same run reaches 95.7%: the loss is the opening ledger, and 483 of the 801 bonds it costs are opening bonds read without a due year (P69). On the AI-25 v1 is level with B0 (82.9% vs 89.2%, interval crosses zero); on the 75-company generalisation set it is far behind (71.6% vs 92.2%). The investigators (A1) and the exhibits (A2) change no grade the interval can show; parallelism on one GPU buys 1.11× (A3). The signal contract held for 398 of 400 records; the two refused are wrong opening totals (P70) taken below zero (P68). Om Mali set and approved each week's plan for Weeks 3 to 8, delegated parts of the work to Claude Code and reviewed it, and cleared each gate on 2026-12-05 (`logs/RUN_LOG.md`; `manifests/week3_gate.json` … `week8_gate.json` keep the status of the time); the v1 git tag is not made.
 
 **Week 7 — 2026-11-27.** The tracker is frozen as **v1** (`manifests/v1_freeze.json`: 48 files hashed, the model digest, the settings; the git tag is the owner's to make) and ran the whole dev window unattended through the new batch scheduler: **95 of 95 episodes, 0 crashes, 70 minutes**, four companies at a time on one model slot, every decision made fresh. It now computes the §4.2 signals per company-quarter and for the sector, checked against a draft signal contract (`contracts/signals_v1.schema.json`): **94 of 95** company-quarter records and 12 of 12 sector records validate. The one refused record is a real defect: TeraWulf's total debt went below zero because three loan repayments were subtracted past what was owed (P68, open) — so the contract half of the week 7 check is **not met**. v1 accuracy on the 45 L1 episodes: recall **85.8%**, precision 93.8% (Week 6's agent start 90.1%, 95.5%; paired differences not shown either way); total debt within 2% on **32 of 79** (was 26). The opening-ledger reader's fixes (P62–P64) lift its recall on the same 94 reports from 89.7% to 96.8% and its total debt within 2% from 37 to 52 of 76; denominations and deal totals no longer become questions (P65); investigators now search 12 years of older filings and found 5 repaid bonds the opening ledger did not hold. A fresh held-out hand-check agrees on **5 of 5** reports, after P59 was fixed and narrowed. Om Mali set and approved each week's plan for Weeks 3 to 7, delegated parts of the work to Claude Code and reviewed it, and cleared each gate on 2026-12-05 (`logs/RUN_LOG.md`); transcriptions and labels are Claude's model judgment, reviewed by Om Mali. Weeks 1–2 gates: `manifests/week1_gate.json`, `manifests/week2_gate.json`.
 
+- [`docs/v2_dev.md`](docs/v2_dev.md) — week 9: v2's fixes measured on dev beside v1 and B0, the changed opening totals, and the remaining failures by class (§9.6).
 - [`docs/test_results.md`](docs/test_results.md) — the test split, run once: v1 against B0, B1, B2 and the ablations; where v1 loses recall; cost; the Week 8 check.
 - [`docs/v1_run.md`](docs/v1_run.md) — v1 unattended over the dev window: the Week 7 check, accuracy against Week 6 and B0, the opening reader, investigators, signals, cost.
 - [`docs/agent_start.md`](docs/agent_start.md) — agent start vs oracle start, the merge fixes, investigators, self-catch; the Week 6 check.
@@ -238,6 +241,19 @@ uv run python scripts/run_week8.py run a2 3                     # main documents
 uv run python scripts/run_week8.py run a3seq 1                  # A3 timing: 4 companies, one at a time ...
 uv run python scripts/run_week8.py run a3par 4                  # ... and four at a time
 uv run python scripts/run_week8.py score                        # -> docs/test_results.md
+```
+
+## Reproducing Week 9
+
+```powershell
+$env:PYTHONPATH = "src;scripts"
+uv run python scripts/run_week9.py dev-openings                 # re-read the dev opening reports with v2's code -> $AI_DEBT_DATA/week9/dev_v2/
+uv run python scripts/run_week9.py dev 4                        # v2 on the 95 dev episodes (v1's triage and readings reused)
+uv run python scripts/run_week9.py score-dev                    # -> docs/v2_dev.md (v2 beside v1 and B0, failure classes)
+uv run python scripts/run_week9.py freeze                       # -> manifests/v2_freeze.json (a person then sets test_run_approved_by)
+uv run python scripts/run_week9.py check                        # the tree against the v2 freeze
+uv run python scripts/run_week9.py test 3                       # v2 once on the test split; refuses without the approval
+uv run python -m ai_debt_tracker.mcp_servers.debt_signals       # the read-only signal server (stdio); AI_DEBT_SIGNALS_RUN picks the run
 ```
 
 ## Reproducing the feasibility numbers (Week 0)

@@ -165,6 +165,10 @@ def apply_events(opening: list[dict], events: list[dict], quarter_end: str) -> d
     log, questions, rejected = [], [], []
     added_usd = removed_usd = 0.0
     foreign = 0
+    # P68 (Week 9): loans are not itemised bond by bond, so a loan repayment moves total debt — but never by more than
+    # the loans held: the opening report's loans and facilities, plus loans drawn in the window (TeraWulf, Week 7:
+    # three 8-Ks reported $183.5 m of repayments, some of them amounts paid to date, against a $72.3 m term loan)
+    loans_held = sum(i.get("amount_usd") or 0.0 for i in opening if i.get("kind") == "facility")
     priced = {e.get("accession") for e in events if e.get("action") in NEW and e.get("coupon_pct") is not None
               and e.get("maturity_year")}
     for n, e in enumerate(events):
@@ -234,6 +238,7 @@ def apply_events(opening: list[dict], events: list[dict], quarter_end: str) -> d
                           "commitment_not_drawn": not drawn, "drawn": drawn, "model_judgment": True})
             if drawn and e.get("principal"):
                 added_usd += _usd(e["principal"], e.get("currency")) or 0.0
+                loans_held += _usd(e["principal"], e.get("currency")) or 0.0
                 foreign += _usd(e["principal"], e.get("currency")) is None
                 log.append({"change": "loan drawn (in total debt)", "id": f"fac-{n}", "amount": e["principal"], **stamp})
             else:
@@ -241,9 +246,18 @@ def apply_events(opening: list[dict], events: list[dict], quarter_end: str) -> d
         elif act in EXIT and e.get("kind") in LOAN_KINDS:
             # a loan repaid: loans are not itemised bond by bond, so it moves total debt and nothing else
             if e.get("principal"):
-                removed_usd += _usd(e["principal"], e.get("currency")) or 0.0
-                foreign += _usd(e["principal"], e.get("currency")) is None
-                log.append({"change": "loan repaid (total debt)", "id": None, "amount": e["principal"], **stamp})
+                usd = _usd(e["principal"], e.get("currency"))
+                foreign += usd is None
+                take = min(usd or 0.0, loans_held)
+                removed_usd += take
+                loans_held -= take
+                log.append({"change": "loan repaid (total debt)", "id": None, "amount": e["principal"],
+                            "applied_usd": take, **stamp})
+                if usd and take < usd:
+                    questions.append({"type": "repayment_above_loans_held", "event": e, "applied_usd": take,
+                                      "question": "A loan repayment larger than the loans the ledger holds: is it an "
+                                                  "amount paid to date, or a loan the opening report did not list? "
+                                                  "(P68)"})
             else:
                 log.append({"change": "loan repaid, amount not read (recorded only)", "id": None, **stamp})
         elif act in EXIT:
@@ -332,12 +346,18 @@ def closing_ledger(opening: list[dict], opening_totals: dict, events: list[dict]
     out = [i for i in res["instruments"] if i["status"] == "outstanding"]
     totals = dict(opening_totals)
     swept_usd = sum(i.get("amount_usd") or 0.0 for i in swept)
-    if "total_debt" in totals:
+    below_zero = None
+    if totals.get("total_debt") is not None:
         totals["total_debt"] = totals["total_debt"] - swept_usd + res["added_usd"] - res["removed_usd"]
+        if totals["total_debt"] < 0:
+            # P68 (Week 9): a total below zero is a defect in the ledger, not a number to publish: it is withheld
+            # (null) and the self-checks flag it (`no_negative_total`)
+            below_zero, totals["total_debt"] = totals["total_debt"], None
     return {"instruments": out, "totals": totals,
             "meta": {"merged_events": merged, "after_quarter": later, "launches_folded": folded, "amendments": used,
                      "swept": len(swept), "swept_usd": swept_usd, "added_usd": res["added_usd"],
                      "removed_usd": res["removed_usd"], "log": res["log"],
                      "questions": res["questions"],
                      "rejected": res["rejected"], "repaid": [i for i in res["instruments"] if i["status"] == "repaid"],
-                     "foreign_changes_not_in_total": res["foreign_changes_not_in_total"]}}
+                     "foreign_changes_not_in_total": res["foreign_changes_not_in_total"],
+                     "total_below_zero": below_zero}}

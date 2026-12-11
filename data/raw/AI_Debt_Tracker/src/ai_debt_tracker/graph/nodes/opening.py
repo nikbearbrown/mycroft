@@ -24,6 +24,11 @@ with "Principal" names the amount (P63, Snowflake); total debt comes from a row 
 from the balance sheet's debt lines summed by code (P64). Cash and cash equivalents are read from the balance sheet for
 the signals.
 
+Week 9 (found on dev; v2): a due year printed in its own column under a header that names the maturity is read by code
+when the label states none (P69; IBM: "3.4% | 2024 | $1"); header dates in figures ("6/30/2024") name the period-end
+column like dates in words (P72; IBM's amounts had been read from the prior year-end column); and the chosen total is
+checked against the bonds read — under half of them, it is replaced by their sum, with both recorded (P70).
+
 `rules` is the same reader without the model: the best-scoring table, every row whose label has a coupon or a
 maturity, and the first amount cell. It is the comparison that says what the model's pointing adds.
 
@@ -63,8 +68,12 @@ SCALE = {"thousands": 1e3, "millions": 1e6, "billions": 1e9}
 NUMBER = re.compile(r"^\(?\s*[$€£]?\s*\(?\s*(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)\s*\)?$")
 DASH = re.compile(r"^\s*[$€£]?\s*[—–-]+\s*$")
 DATE_HEAD = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2},?\s+(20\d\d)", re.I)
+NUM_DATE = re.compile(r"(?<![\d/])(\d{1,2})/\d{1,2}/(20\d\d)(?![\d/])")     # P72 (Week 9): "6/30/2024" (IBM)
 MONTHS = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov",
                                       "dec"), 1)}
+# P69 (Week 9): a column whose header names the maturity ("Maturities", "Maturity Date", "Due") holds each row's due year
+MATURITY_HEAD = re.compile(r"^\s*(?:year\s+of\s+)?(?:maturit(?:y|ies)|due)(?:\s+(?:date|dates|year))?\s*$", re.I)
+P70_SHARE = 0.5          # P70 (Week 9): a chosen total under half of the bonds read is not the total
 MAX_TABLES, MAX_ROWS = 4, 120
 KINDS = ["notes", "convertible_notes", "term_loan", "revolving_facility", "commercial_paper", "finance_lease", "other"]
 
@@ -135,6 +144,13 @@ def candidate_tables(doc, k: int = MAX_TABLES) -> list:
     return [t for s, _, t in scored[:k] if s >= 2]
 
 
+def _dates(cell: str) -> list[tuple[int, int]]:
+    """(year, month) of every date a header cell names, in words ('June 30, 2024') or in figures ('6/30/2024', P72)."""
+    out = [(int(m.group(2)), MONTHS[m.group(1).lower()[:3]]) for m in DATE_HEAD.finditer(cell)]
+    out += [(int(m.group(2)), int(m.group(1))) for m in NUM_DATE.finditer(cell) if 1 <= int(m.group(1)) <= 12]
+    return out
+
+
 def period_columns(table, period_end: str) -> tuple[int, int] | None:
     """(position of the period-end date among the header's dates, number of dates), when the header names dates
     ("Apr 27, 2025 | Jan 26, 2025") or, in a 10-K, bare years ("2025 | 2024"). The amount for the period end is then
@@ -142,7 +158,7 @@ def period_columns(table, period_end: str) -> tuple[int, int] | None:
     shift it."""
     y, mo = int(period_end[:4]), int(period_end[5:7])
     for r in table.rows[:4]:
-        dates = [(int(m.group(2)), MONTHS[m.group(1).lower()[:3]]) for c in r for m in DATE_HEAD.finditer(c)]
+        dates = [d for c in r for d in _dates(c)]
         if not dates:
             years = [int(c.strip()) for c in r if _is_year(c)]
             dates = [(yy, mo) for yy in years] if len(years) >= 2 else []
@@ -157,12 +173,36 @@ def period_columns(table, period_end: str) -> tuple[int, int] | None:
 def _dated(cell: str, period_end: str) -> bool:
     """A header cell that names the period end ('Principal Outstanding as of January 31, 2025')."""
     y, mo = int(period_end[:4]), int(period_end[5:7])
-    return any((int(m.group(2)) == y and abs(MONTHS[m.group(1).lower()[:3]] - mo) <= 1)
-               for m in DATE_HEAD.finditer(cell))
+    return any(dy == y and abs(dm - mo) <= 1 for dy, dm in _dates(cell))
 
 
-def parse_row(row: list[str], amount_cell: int, units: float, period_end: str) -> dict | None:
-    """One instrument from one table row: code reads every value from the row's own words."""
+def maturity_column(table, row: list[str]) -> int | None:
+    """P69 (Week 9): the cell of a data row that sits under a header naming the maturity (IBM: Maturities | 6/30/2024
+    | 12/31/2023 above 3.4% | 2024 | $1 | $5,003). The header must have one cell per data cell, so the column is
+    settled by code, not guessed. None when no such header exists."""
+    if table is None:
+        return None
+    for h in table.rows[:5]:
+        if h is row or len(h) != len(row):
+            continue
+        k = next((k for k, c in enumerate(h) if k > 0 and MATURITY_HEAD.match(c)), None)
+        if k is not None:
+            return k
+    return None
+
+
+def year_in_cell(cell: str) -> int | None:
+    """One due year from a maturity cell: '2024', 'May 2029', '5/15/2029'. A range ('2025-2030') is a series, not
+    one maturity, so it gives None, as the label parser treats it (P43)."""
+    if re.search(r"(19|20)\d\d\s*(?:[–-]|to|through)\s*(19|20)\d\d", cell):
+        return None
+    years = {int(y) for y in re.findall(r"(?<!\d)((?:19|20)\d\d)(?!\d)", cell)}
+    return years.pop() if len(years) == 1 else None
+
+
+def parse_row(row: list[str], amount_cell: int, units: float, period_end: str, table=None) -> dict | None:
+    """One instrument from one table row: code reads every value from the row's own words. With `table`, a due year
+    the label does not state is read from the row's maturity column (P69)."""
     if amount_cell is None or amount_cell >= len(row) or amount_cell < 1:
         return None
     amt = cell_amount(row[amount_cell])
@@ -176,6 +216,12 @@ def parse_row(row: list[str], amount_cell: int, units: float, period_end: str) -
     text = " ".join([row[0]] + extra)
     year, month = int(period_end[:4]), int(period_end[:4] + period_end[5:7])
     pm = P._parse_text(text, year, month)
+    year_from = None
+    if pm.maturity_year is None and not pm.offering:
+        k = maturity_column(table, row)
+        y = year_in_cell(row[k]) if k is not None and k != amount_cell else None
+        if y and y >= year:                      # a bond outstanding at the period end is not due before its year
+            pm.maturity_year, year_from = y, f"maturity column c{k} (P69)"
     usd = amt * units
     cur = pm.currency or "USD"
     principal = usd if cur == "USD" else None
@@ -185,9 +231,12 @@ def parse_row(row: list[str], amount_cell: int, units: float, period_end: str) -
     kind = "offering" if pm.offering else "bond" if (pm.maturity_year and pm.kind in (None, "notes", "convertible")) \
         else "facility" if pm.kind in ("revolver", "term_loan", "delayed_draw", "credit_facility", "commercial_paper") \
         else "other"
-    return {"kind": kind, "currency": cur, "principal": principal, "coupon_pct": pm.rate,
-            "maturity_year": pm.maturity_year, "floating": pm.floating, "issued": None, "amount_usd": usd,
-            "label": row[0], "parsed_kind": pm.kind}
+    out = {"kind": kind, "currency": cur, "principal": principal, "coupon_pct": pm.rate,
+           "maturity_year": pm.maturity_year, "floating": pm.floating, "issued": None, "amount_usd": usd,
+           "label": row[0], "parsed_kind": pm.kind}
+    if year_from:
+        out["maturity_year_from"] = year_from
+    return out
 
 
 def _kind(parsed: dict, said: str | None) -> str:
@@ -260,8 +309,18 @@ def _dedupe(insts: list[dict]) -> list[dict]:
     return out
 
 
+def _unlabelled(r: list[str]) -> bool:
+    """A subtotal row printed without a label: its first cell is an amount (P72; IBM: '$56,531 | $56,546')."""
+    return bool(r) and not _is_year(r[0]) and cell_amount(r[0]) is not None
+
+
+def _first(*cols):
+    """The first column that is an answer: 0 is one (an unlabelled row's first cell, P72), None is not."""
+    return next((c for c in cols if c is not None), None)
+
+
 def _total(t, r, col, units) -> float | None:
-    if col is None or col >= len(r) or col < 1:
+    if col is None or col >= len(r) or col < (0 if _unlabelled(r) else 1):
         return None
     a = cell_amount(r[col])
     return a * units if a else None
@@ -272,7 +331,8 @@ def code_column(table, row: list[str], period_end: str) -> int | None:
     one cell shorter than the row that names Total columns (Micron: Current | Long-Term | Total per date) gives the
     Total column of the period-end date; otherwise header dates give the position among the row's last amounts.
     None when the header says neither."""
-    cells = sorted(set(amount_cells(row) + [k for k, c in enumerate(row) if k > 0 and c.strip().startswith("(")]))
+    cells = sorted(set(amount_cells(row) + [k for k, c in enumerate(row) if k > 0 and c.strip().startswith("(")]
+                       + ([0] if _unlabelled(row) else [])))
     pc = period_columns(table, period_end)
     for h in table.rows[:5]:
         tot = [k + 1 for k, c in enumerate(h) if c.strip().lower() == "total"]
@@ -359,6 +419,67 @@ def choose_total(read: dict | None, label: str | None, doc, period_end: str) -> 
     return (read or {}), None
 
 
+def check_total(totals: dict, insts: list[dict], source) -> tuple[dict, dict | None]:
+    """P70 (Week 9): the chosen total checked against the bonds read. When it is under half of the bonds read with a
+    coupon and a due year (Week 8: Goodyear's balance-sheet sum, $499 m, against $7.1 bn of bonds), it is not the
+    company's total debt: the bonds' sum is used instead, and the record says so with both numbers. A total at or
+    above that share stands (the bonds are a floor, not the whole debt). Returns (totals, totals_source)."""
+    t = (totals or {}).get("total_debt")
+    keyed = sum(i["amount_usd"] or 0.0 for i in insts
+                if i["kind"] == "bond" and i.get("coupon_pct") is not None and i.get("maturity_year"))
+    if t is None or not keyed or t >= P70_SHARE * keyed:
+        return totals, source
+    return ({**totals, "total_debt": keyed},
+            {"basis": "bonds read (P70): the chosen total was under half of the bonds read with a coupon and a due "
+                      "year", "replaced_total": t, "replaced_source": source})
+
+
+P73_SHARE = 0.5          # P73 (Week 9): a quarterly report listing under half the annual report's bonds is not itemised
+
+
+def prefer_itemised(latest: dict, annual: dict | None, quarter_end: str | None = None) -> dict:
+    """P73 (Week 9): some companies list their bonds one by one only in the annual report (Oracle, Intel, Cipher
+    Mining); their quarterly report gives a total and a few lines. When the latest report's reading holds under half
+    the bonds of the last annual report before it, the opening ledger takes its bonds from the annual report (the
+    engine's maturity sweep then drops those due before the quarter end, as B0 does) and keeps the latest report's
+    loans and total — the most recent figure — or the annual report's total when the latest has none. Bonds issued
+    between the two reports are not recovered here. The reading records both reports and the counts.
+
+    When the total is the latest report's, an annual-report bond due by the latest report's year that the engine's
+    sweep would remove at `quarter_end` is dropped here instead: the latest total already left it out (dev: Dell's
+    and Oracle's 2024 notes were swept and subtracted a second time). A bond due late in that year and still owed at
+    the latest report is then wrongly kept in the total — the due year alone cannot tell the two apart.
+
+    A latest report that lists offerings is left as it is: its offerings hold the annual report's notes (dev: Meta
+    2024-12-31 listed $18.5 bn twice before this rule; Om Mali checked Meta's 10-K, 2026-12-10)."""
+    if not annual:
+        return latest
+    bonds = lambda r: [i for i in r.get("instruments") or [] if i.get("kind") == "bond"]  # noqa: E731
+    lb, ab = bonds(latest), bonds(annual)
+    if not ab or len(lb) >= P73_SHARE * len(ab):
+        return latest
+    if any(i.get("kind") == "offering" for i in latest.get("instruments") or []):
+        # the latest report lists its debt by offering (Meta: August 2022, May 2023, August 2024 notes): it is
+        # itemised already, and the annual report's single notes are the same debt — taking them would list it twice
+        return latest
+    use_latest_total = (latest.get("totals") or {}).get("total_debt") is not None
+    others = [i for i in latest.get("instruments") or [] if i.get("kind") != "bond"]
+    dropped = []
+    if use_latest_total and quarter_end and latest.get("period"):
+        ly, qy = int(latest["period"][:4]), int(quarter_end[:4])
+        dropped = [i for i in ab if i.get("maturity_year") and i["maturity_year"] <= ly and i["maturity_year"] < qy]
+        ab = [i for i in ab if i not in dropped]
+    return latest | {
+        "instruments": [i | {"from_report": annual.get("adsh")} for i in ab] + others,
+        "totals": latest.get("totals") if use_latest_total else (annual.get("totals") or {}),
+        "error": None,
+        "bonds_from": {"adsh": annual.get("adsh"), "form": annual.get("form"), "period": annual.get("period"),
+                       "latest_bonds": len(lb), "annual_bonds": len(ab), "latest_error": latest.get("error"),
+                       "total_from": "latest report" if use_latest_total else "annual report",
+                       "dropped_due_by_latest": len(dropped),
+                       "why": "P73: the latest report lists under half the annual report's bonds"}}
+
+
 def read_rules(doc, period_end: str) -> dict:
     """The comparison: no model. Best table; rows with a coupon or a maturity; the period-end date column if the
     header names dates, else the first amount cell; total debt from the first row labelled 'total debt'."""
@@ -383,7 +504,7 @@ def read_rules(doc, period_end: str) -> dict:
             continue
         if instrument_row(r) and (V.RATE.search(r[0]) or P.DUE_YEAR.search(r[0]) or P.YEAR.search(r[0])
                                   or any(_is_year(c) for c in r[1:col])):
-            p = parse_row(r, col, units, period_end)
+            p = parse_row(r, col, units, period_end, table=t)
             if p:
                 p["kind"] = _kind(p, None)
                 p["source"] = {"table": t.id, "row": f"{t.id}.r{i}", "cell": col}
@@ -391,7 +512,9 @@ def read_rules(doc, period_end: str) -> dict:
     # total debt: a row labelled net or carrying first (the key's total is the balance sheet's), else the first
     pick = next(((lab, v) for net, lab, v in totals if net), None) or ((totals[0][1], totals[0][2]) if totals else None)
     tot, basis = choose_total({"total_debt": pick[1]} if pick else None, pick[0] if pick else None, doc, period_end)
-    out = {"instruments": _dedupe(insts), "totals": tot, "tables": [t.id], "model_judgment": False,
+    insts = _dedupe(insts)
+    tot, basis = check_total(tot, insts, basis)
+    out = {"instruments": insts, "totals": tot, "tables": [t.id], "model_judgment": False,
            "cash": balance_sheet_cash(doc, period_end)}
     if basis:
         out["totals_source"] = basis
@@ -405,7 +528,7 @@ def keyed_rows(table, period_end: str, units: float) -> list[dict]:
         if not (instrument_row(r) and V.RATE.search(r[0]) and (P.DUE_YEAR.search(r[0]) or P.YEAR.search(r[0]))):
             continue
         cells = amount_cells(r)
-        p = parse_row(r, code_column(table, r, period_end) or cells[0], units, period_end)
+        p = parse_row(r, code_column(table, r, period_end) or cells[0], units, period_end, table=table)
         if p and p["coupon_pct"] is not None and p["maturity_year"]:
             p["kind"] = _kind(p, None)
             p["source"] = {"table": table.id, "row": f"{table.id}.r{i}", "cell": code_column(table, r, period_end)
@@ -439,7 +562,7 @@ def read_opening(doc, form: str, period_end: str, model: str = "qwen3:4b", host:
             continue
         t, r = hit
         col = code_column(t, r, period_end) or a.get("amount_column")     # the header settles it when it can
-        p = parse_row(r, col, table_units(t, doc), period_end)
+        p = parse_row(r, col, table_units(t, doc), period_end, table=t)
         if p is None:
             refused.append({"row": a.get("row"), "why": "no amount in that column (or zero)"})
             continue
@@ -469,12 +592,14 @@ def read_opening(doc, form: str, period_end: str, model: str = "qwen3:4b", host:
     td = ans.get("total_debt") or {}
     if td.get("row") in rows:
         t, r = rows[td["row"]]
-        v = _total(t, r, code_column(t, r, period_end) or td.get("amount_column"), table_units(t, doc))
+        v = _total(t, r, _first(code_column(t, r, period_end), td.get("amount_column")), table_units(t, doc))
         if v:
             read_total, label = {"total_debt": v}, r[0]
             totals_source = {"row": td["row"], "cell": td.get("amount_column"), "label": r[0][:80]}
     totals, bs = choose_total(read_total, label, doc, period_end)
-    out = {"instruments": _dedupe(insts), "totals": totals, "tables": [t.id for t in tables], "refused": refused,
+    insts = _dedupe(insts)
+    totals, bs = check_total(totals, insts, bs or totals_source)
+    out = {"instruments": insts, "totals": totals, "tables": [t.id for t in tables], "refused": refused,
            "added_by_code": len(added), "model_judgment": True, "seconds": round(time.time() - t0, 2),
            "cash": balance_sheet_cash(doc, period_end), "raw": (raw or "")[:40000]}
     if bs or totals_source:

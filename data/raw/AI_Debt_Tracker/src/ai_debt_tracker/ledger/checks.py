@@ -7,6 +7,7 @@ the events that made it, so they run the same in a backtest and in live mode.
   cited            every applied change names its filing and the passages it was read from (§7.1 rule 3)
   no_negative      no instrument has a negative principal
   exits_known      every repayment or redemption matched an instrument in the ledger
+  no_negative_total total debt did not fall below zero (P68, Week 9: such a total is withheld by the engine)
   no_duplicates    no two outstanding bonds share a match key (currency, coupon, maturity year)
   new_after_quarter a bond added this quarter matures after the quarter's own year (one due sooner is
                    probably a misread year, or a bond repaid already)
@@ -41,6 +42,9 @@ def run_checks(ledger: dict, quarter_end: str, opening_total: float | None = Non
           "negative principal")
     check("exits_known", [q["question"] for q in meta.get("questions", []) if q["type"] == "exit_of_unknown"],
           "repayments that match no instrument in the ledger")
+    below = meta.get("total_below_zero")
+    check("no_negative_total", [f"total debt came to ${below / 1e6:,.1f} m; withheld (P68)"] if below is not None
+          else [], "total debt below zero")
     keys = Counter((i.get("currency") or "USD", round(i["coupon_pct"], 3), i["maturity_year"])
                    for i in ledger["instruments"]
                    if i.get("kind") == "bond" and i.get("coupon_pct") is not None and i.get("maturity_year"))
