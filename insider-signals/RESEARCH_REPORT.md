@@ -222,6 +222,85 @@ None of the following was tested. Each is a **hypothesis** that would need its o
 
 The findings attributed to these papers above come from their abstracts; the full texts were not read for this report.
 
+## 9. Insiders vs. politicians: comparison with `congressional-signals/`
+
+The repository has a sibling module, `congressional-signals/`, that applies the same STRONG / WATCH / SKIP idea to members of Congress. This section compares the two studies using **only that module's committed recipe, status and reports**:
+
+| File | Commit |
+|---|---|
+| `congressional-signals/recipes/congressional-signal-agent.md` | `d587f82` |
+| `congressional-signals/status.md` | `d587f82` |
+| `congressional-signals/reports/signal_report_20260630_163745.md` | `d587f82` |
+| `congressional-signals/reports/backtest_report.md` | `4088e5c` |
+
+No congressional data was pulled and nothing was recomputed. Every congressional number below is copied from one of those files. The module has no pre-registration file in git, and its code, data, RUN_LOG, `RESEARCH_REPORT.md` and `PAPER_DRAFT.md` were not read.
+
+### 9.1 Design
+
+| | This study (insiders) | `congressional-signals/` (politicians) |
+|---|---|---|
+| Who trades | corporate insiders: officers, directors, 10% owners | members of Congress (recipe, Purpose) |
+| Data source | SEC Insider Transactions Data Sets: official bulk files, downloaded with hashes recorded (G1) | capitoltrades.com, a third-party site, scraped with Selenium; "no API, JS-rendered" (recipe, Source Inventory) |
+| Prices | Yahoo Finance via `yfinance` | Yahoo Finance via `yfinance` (recipe) |
+| Filing delay | Form 4 deadline of two business days (recipe, Look-ahead Rule). Rule 3 excludes buys filed more than 30 days after the trade. Entry is the first trading day **after** the filing date. | Entry is at the **disclosure date** (`backtest_report.md`). The files read do not state the reporting deadline or any rule on late disclosures, and none was added from outside sources. |
+| Unit of signal | a cluster per issuer (CIK) | a decision per ticker (recipe, Purpose) |
+| Cluster definition | ≥ 2 distinct insiders (owner sets merged) filing within 30 calendar days of the anchor filing (Rule 13) | politicians buying the same ticker "within 30 days" (`signal_report_…md` notes) |
+| STRONG rule | score ≥ T_strong (90th percentile, 12) and > 0; ≥ 3 insiders, or ≥ 2 including a CEO/CFO; no 10b5-1 plan or unknown member. Score = Σ role weight × size factor (Rule 13). | "Entry-time tiering: cluster_size × max BCR (no look-ahead)" (`backtest_report.md`). The recipe's purpose names "cross-party cluster buys in sectors under active legislative oversight". The files read do not define BCR or the STRONG threshold. |
+| Return measure | abnormal return = stock − SPY over identical dates; 21 trading days primary, 63 secondary (Rule 7) | alpha = return − SPY over the identical window; 30-day hold from disclosure (`backtest_report.md`). Trading or calendar days is not stated. |
+| Pre-registration | `PRE_REGISTRATION.md`, Rules 1–14, registered 2026-11-04 to 2026-12-05 before any return was viewed; one amendment, before any return was viewed | none committed. The recipe has an open `[TODO: DEFINE] Statistical significance threshold for STRONG (t-test / bootstrap)`, which status.md says "blocks VERIFIED" |
+| Statistical test | two-sided tests of mean = 0; SEs clustered by entry date (entry month and issuer as sensitivities); Holm over two families of 9 | none reported. The backtest gives means and win rates only, with no SE, p-value or multiple-testing adjustment |
+| Gates | G1 ingest · G2 parse + conformance · G3 enrich (≥ 80% in-scope coverage) · G4 signals + pre-registration check · G5 agent + link sample · G6 attestation. All cleared and logged by a named human. | G1 conformance (columns present) · G2 GIGO promote (priced coverage ≥ 60%) · G3 cluster detect · G4 score · G5 research · G6 attest (recipe, Phase Gates) |
+| Lifecycle status | DRAFT (0 open TODOs; G6 cleared as a self-attestation) | RUNNABLE-LIVE per status.md, "Not yet VERIFIED: awaiting human attestation gate (G6)". The gate decisions behind that status are in its RUN_LOG, which was not read. |
+| Price coverage | 81.96% of in-scope buys; 78.98% of all buys | "4,166 priced (45%)" of 9,211 trades (status.md) |
+
+### 9.2 Results the congressional module has committed
+
+**Signal run** (`reports/signal_report_20260630_163745.md`, `d587f82`):
+- 9,211 trades, 4,166 priced; tiers STRONG 33, WATCH 352, SKIP 40.
+- Every STRONG signal is marked "Signal state: DRAFT".
+- Each signal's alpha and win rate rest on n = 1 to 5 trades. These are not tests.
+
+**Backtest** (`reports/backtest_report.md`, `4088e5c`). Mean 30-day return minus SPY, by tier, copied as reported:
+
+| Tier | n | Alpha | Win% |
+|---|---|---|---|
+| STRONG | 815 | +0.23% | 50.3% |
+| WATCH | 1212 | +0.54% | 50.6% |
+| SKIP | 132 | -0.04% | 44.7% |
+| SOLO | 3003 | -0.05% | 44.9% |
+| ALL BUYS | 5162 | +0.13% | 47.1% |
+
+The report states:
+- "Alpha ordering STRONG ≥ WATCH ≥ SKIP holds: False".
+- Caveats: "Small n on STRONG; in-sample; equal-weight, no transaction costs or slippage", amounts given as ranges, "Correlation, not proven causation".
+
+**Is it comparable? Not as a test result.** The congressional backtest reports no standard errors, p-values or multiple-testing adjustment. It also differs from this study in four ways:
+- The rules were not pre-registered.
+- The window is 30 days, against 21 and 63 trading days here.
+- It enters at the disclosure date, against the first trading day after filing here.
+- Its unit is a qualifying buy within a tier: STRONG n = 815 there, while its signal report lists 33 STRONG signals.
+
+So its figures cannot be set against the means, p-values and Holm-adjusted p-values in section 5. The two studies can only be compared by design (9.1) and descriptively.
+
+**A descriptive observation (judgment, not a tested finding).** In both studies, the tier labeled STRONG does not show a higher mean market-adjusted return than WATCH:
+- Congressional backtest: STRONG +0.23%, WATCH +0.54%.
+- Here, 21 days combined: STRONG +0.84%, WATCH +0.54%, but at 63 days STRONG −0.42%, WATCH +0.89%. None of these differences is significant (section 5).
+
+Neither study tested STRONG against WATCH directly.
+
+Some figures in the module's committed files don't fully agree with each other; they are copied here as reported and were not investigated.
+
+### 9.3 What the comparison shows and doesn't show
+
+- **Shows:** two pipelines in the same framework that ask the same kind of question about different traders. Neither has evidence that its STRONG tier beats a market benchmark:
+  - This study pre-registered the test and found no Holm-adjusted p < 0.05.
+  - The congressional study reports small positive mean alphas without a test, and says its tier ordering does not hold.
+- **Doesn't show:** whether insiders or politicians are better informed. The two studies cover different periods, sources, windows, entry rules and units, and only one of them reports statistical tests.
+- **What a fair comparison would need** (hypothesis, not done):
+  - the same pre-registered windows, entry rule, benchmark and tests;
+  - the same unit of analysis;
+  - congressional data from the official disclosure records rather than a third-party site.
+
 ---
 
-*All results in sections 5–6 are copied from `reports/backtest_rule14.md` without change. Section 8 and the readings in section 6 are judgments (P8), labeled as such.*
+*All results in sections 5–6 are copied from `reports/backtest_rule14.md` without change. Section 8, the readings in section 6 and the observations in section 9 are judgments (P8), labeled as such. Congressional figures in section 9 are copied from that module's committed files, cited by commit; nothing was recomputed.*

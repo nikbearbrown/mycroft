@@ -5,6 +5,12 @@ Newest entries at top.
 
 ---
 
+## 2026-12-11 — Research report section 9 (insiders vs. politicians)
+
+- Gomathy S. requested; `RESEARCH_REPORT.md` §9 compares design with `congressional-signals/` from its committed recipe, status and reports only (cited by commit `d587f82`, `4088e5c`); no data pulled, nothing computed, no result changed.
+
+---
+
 ## 2026-12-09 — Edge-case tests; `server.py` (read-only MCP tools) built; research report links checked
 
 **Requested by:** Gomathy S. · **Recipe:** insider-signal-agent v0.1.0 (DRAFT). No real-data run; no return computed.
