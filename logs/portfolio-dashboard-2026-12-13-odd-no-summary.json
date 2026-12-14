@@ -1,0 +1,63 @@
+{
+ "workflow": "Portfolio Dashboard",
+ "run_id": "portfolio-dashboard-2026-12-13-odd-no-summary",
+ "mode": "sample",
+ "steps_completed": [
+  1,
+  2,
+  6
+ ],
+ "records_seen": 5,
+ "rejects": [
+  {
+   "stage": "step 3",
+   "field": "summary",
+   "reason": "a field the node reads is not there"
+  }
+ ],
+ "duplicates": [],
+ "flags": [],
+ "stop_conditions": [
+  {
+   "condition": "credentials, keys, database destinations, emails or tokens hardcoded",
+   "triggered": false,
+   "evidence": "scanned 17 files for key/secret/token/password assignments: none found"
+  },
+  {
+   "condition": "live calls, writes, notifications, trades or publication without approval",
+   "triggered": false,
+   "evidence": "envelope mode 'sample', live_calls_approved False; no approval record; every handoff in the step-5 log has approved_for_live_action n/a (step 5 did not run)"
+  },
+  {
+   "condition": "required local source data missing and no approved live path",
+   "triggered": false,
+   "evidence": "step 2 ingested 1 document(s) for set 'odd-no-summary' with 0 reject(s)"
+  },
+  {
+   "condition": "outputs omit provenance or make unsupported analytical claims",
+   "triggered": false,
+   "evidence": "no page was written for this set"
+  }
+ ],
+ "todo_items": [
+  "[TODO: DEV] step: Ingest declared inputs: scripts/ingest/portfolio-dashboard-ingest-inputs.py",
+  "[TODO: DEV] step: Validate data shape: scripts/gigo/portfolio-dashboard-validate-data-shape.py",
+  "[TODO: DEV] step: Transform and quality check: scripts/gigo/portfolio-dashboard-transform-quality-check.py",
+  "[TODO: DEV] step: Run approved tools: scripts/tools/portfolio-dashboard-run-approved-tools.py",
+  "[TODO: DEV] step: Produce human report: scripts/tools/portfolio-dashboard-produce-human-report.py"
+ ],
+ "source_files": [
+  "data/raw/portfolio-dashboard/sample/odd-no-summary/portfolio-summary.json"
+ ],
+ "gate_decisions": [],
+ "generated_at": "2026-12-13T12:00:00+00:00",
+ "raw_output_paths": [
+  "data/raw/portfolio-dashboard/sample/odd-no-summary/portfolio-summary.json",
+  "data/raw/portfolio-dashboard/ingest/odd-no-summary/ingested.json",
+  "data/raw/portfolio-dashboard/ingest/source-check.json"
+ ],
+ "verified_output_paths": [
+  "data/verified/portfolio-dashboard/odd-no-summary/validated.json"
+ ],
+ "report_path": "reports/generated/portfolio-dashboard-2026-12-13-odd-no-summary.md"
+}

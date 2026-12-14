@@ -1,0 +1,42 @@
+{
+ "recipe": "portfolio-dashboard",
+ "fixture_set": "odd-empty",
+ "schema_version": "1",
+ "record_count": 0,
+ "promoted_count": 0,
+ "rejected_count": 0,
+ "required_fields_present": true,
+ "required_fields": [
+  "stocks[].ticker",
+  "stocks[].shares",
+  "stocks[].buyPrice",
+  "stocks[].currentPrice",
+  "stocks[].currentValue",
+  "stocks[].gainLoss",
+  "stocks[].gainLossPct",
+  "summary.totalCurrentValue",
+  "summary.totalCostBasis",
+  "summary.totalGainLoss",
+  "summary.totalReturn",
+  "summary.lastUpdatedFormatted"
+ ],
+ "missing_fields": [],
+ "parse_errors": [],
+ "notes": [
+  "the stocks list is empty: the node answers with its own No Data page; step 4 reports it"
+ ],
+ "document": {
+  "stocks": [],
+  "summary": {
+   "totalStocks": 5,
+   "totalCurrentValue": "65098.13",
+   "totalCostBasis": "53800.00",
+   "totalGainLoss": "11298.13",
+   "totalReturn": "21.00",
+   "lastUpdated": "2026-10-10T00:00:00.000Z",
+   "lastUpdatedFormatted": "10/10/2026, 12:00:00 AM"
+  },
+  "_fixture_note": "Invented sample for a Mycroft run. Not market data, not a real portfolio."
+ },
+ "rejects": []
+}

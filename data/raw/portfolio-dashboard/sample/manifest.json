@@ -1,0 +1,90 @@
+{
+ "recipe": "portfolio-dashboard",
+ "note": "Invented sample for a Mycroft run. Not market data, not a real portfolio.",
+ "files": {
+  "clean/portfolio-summary.json": {
+   "sha256": "7c5c4bd26f5c7964127349fe9ca2d1d10b6747f75b191abc563b8d0bad26e6d9",
+   "set": "clean",
+   "kind": "derived",
+   "from": "data/verified/portfolio-price-fetcher/clean/validated.json through the fetcher's step-5 port",
+   "exercises": "what the fetcher hands the dashboard for its set clean"
+  },
+  "odd-empty/portfolio-summary.json": {
+   "sha256": "39e1eb173c561af6db77836fcb0cf7828fbe7bd0a9a49522f8957927f86d3059",
+   "set": "odd-empty",
+   "kind": "invented",
+   "from": "the derived clean set, changed in one way",
+   "exercises": "an empty stocks list: the workflow's own No Data page"
+  },
+  "odd-no-summary/portfolio-summary.json": {
+   "sha256": "e17d5e8c631db8fa018e6b11ffda03ea44c672762ad9f59be6451c9398c3d25e",
+   "set": "odd-no-summary",
+   "kind": "invented",
+   "from": "the derived clean set, changed in one way",
+   "exercises": "no summary object: the workflow reads summary.totalCurrentValue and throws"
+  },
+  "odd-price-text/portfolio-summary.json": {
+   "sha256": "8ce946de971646525f039838565a722e704051be9ef2f31463d2c1812acd9bca",
+   "set": "odd-price-text",
+   "kind": "invented",
+   "from": "the derived clean set, changed in one way",
+   "exercises": "one holding whose price, value and gain are the text N/A while the summary is untouched"
+  },
+  "odd-ticker-quote/portfolio-summary.json": {
+   "sha256": "7d98ef6c67256afa34f85b22fde46462448d03d27051572e5be7871c3123c2e6",
+   "set": "odd-ticker-quote",
+   "kind": "invented",
+   "from": "the derived clean set, changed in one way",
+   "exercises": "a ticker containing an apostrophe, which the workflow wraps in single quotes inside the chart's script"
+  },
+  "odd-ticker-script-close/portfolio-summary.json": {
+   "sha256": "46ea8ec18152222dd8b6ab2eb4656acafb245731ce3296f21f599f751c028f00",
+   "set": "odd-ticker-script-close",
+   "kind": "invented",
+   "from": "the derived clean set, changed in one way",
+   "exercises": "a ticker containing a closing script tag (no payload), which the workflow concatenates into the page and into the script"
+  },
+  "odd-ticker-tag/portfolio-summary.json": {
+   "sha256": "72cf6571b29c3d97c65b1279a02cf11d254710b90f695ff17b71c1209743025d",
+   "set": "odd-ticker-tag",
+   "kind": "invented",
+   "from": "the derived clean set, changed in one way",
+   "exercises": "a ticker containing an HTML tag, which the workflow concatenates into the table unescaped"
+  },
+  "odd-total-mismatch/portfolio-summary.json": {
+   "sha256": "56af97c0f552ca6816ac54f2946167b0b28c9cda469b4052e4f5bf36da17d14d",
+   "set": "odd-total-mismatch",
+   "kind": "invented",
+   "from": "the derived clean set, changed in one way",
+   "exercises": "a summary total that is not the sum of the holdings (65098.13 in the holdings, 70000.00 in the summary)"
+  },
+  "quality-duplicate/portfolio-summary.json": {
+   "sha256": "7c5c4bd26f5c7964127349fe9ca2d1d10b6747f75b191abc563b8d0bad26e6d9",
+   "set": "quality-duplicate",
+   "kind": "derived",
+   "from": "data/verified/portfolio-price-fetcher/quality-duplicate/validated.json through the fetcher's step-5 port",
+   "exercises": "what the fetcher hands the dashboard for its set quality-duplicate"
+  },
+  "quality-far/portfolio-summary.json": {
+   "sha256": "105b9302d7878897aa999e78ca0e6f3869b61f1e1bae2ef9f3b3d32974a77c96",
+   "set": "quality-far",
+   "kind": "derived",
+   "from": "data/verified/portfolio-price-fetcher/quality-far/validated.json through the fetcher's step-5 port",
+   "exercises": "what the fetcher hands the dashboard for its set quality-far"
+  },
+  "quality-missing/portfolio-summary.json": {
+   "sha256": "84a2fc77cb6880600e475e064056061132cae2d1cc21c9016f4b3972c047b37d",
+   "set": "quality-missing",
+   "kind": "derived",
+   "from": "data/verified/portfolio-price-fetcher/quality-missing/validated.json through the fetcher's step-5 port",
+   "exercises": "what the fetcher hands the dashboard for its set quality-missing"
+  },
+  "quality-move/portfolio-summary.json": {
+   "sha256": "288185dea81d3981faef71401f28e1953758c6adb864b6b0bac6af31ae2c57cb",
+   "set": "quality-move",
+   "kind": "derived",
+   "from": "data/verified/portfolio-price-fetcher/quality-move/validated.json through the fetcher's step-5 port",
+   "exercises": "what the fetcher hands the dashboard for its set quality-move"
+  }
+ }
+}

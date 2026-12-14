@@ -1,0 +1,35 @@
+{
+ "recipe": "portfolio-dashboard",
+ "fixture_set": "odd-no-summary",
+ "schema_version": "1",
+ "record_count": 5,
+ "promoted_count": 0,
+ "rejected_count": 1,
+ "required_fields_present": false,
+ "required_fields": [
+  "stocks[].ticker",
+  "stocks[].shares",
+  "stocks[].buyPrice",
+  "stocks[].currentPrice",
+  "stocks[].currentValue",
+  "stocks[].gainLoss",
+  "stocks[].gainLossPct",
+  "summary.totalCurrentValue",
+  "summary.totalCostBasis",
+  "summary.totalGainLoss",
+  "summary.totalReturn",
+  "summary.lastUpdatedFormatted"
+ ],
+ "missing_fields": [
+  "summary"
+ ],
+ "parse_errors": [],
+ "notes": [],
+ "document": null,
+ "rejects": [
+  {
+   "field": "summary",
+   "reason": "a field the node reads is not there"
+  }
+ ]
+}
