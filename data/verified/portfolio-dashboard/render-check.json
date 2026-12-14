@@ -1,0 +1,424 @@
+{
+ "recipe": "portfolio-dashboard",
+ "node_version": "v26.5.0",
+ "note": "structure only; no browser; Chart.js not loaded",
+ "sets": [
+  {
+   "set": "clean",
+   "holdings": 5,
+   "page": "6986 characters",
+   "no_data_page": false,
+   "table_rows": 5,
+   "table_rows_vs_holdings": "equal",
+   "elements_not_in_control": {},
+   "elements_missing_vs_control": {},
+   "script_blocks": [
+    "src https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js",
+    "inline 1270 characters"
+   ],
+   "chart_script_characters": 1270,
+   "control_chart_script_characters": 1270,
+   "chart_script_parses": true,
+   "chart_script_error": null,
+   "chart_labels": [
+    "NVDA",
+    "MSFT",
+    "GOOGL",
+    "META",
+    "AMD"
+   ],
+   "chart_values": [
+    "25228.125",
+    "12360",
+    "6640",
+    "14750",
+    "6120"
+   ],
+   "chart_labels_vs_holdings": "equal",
+   "nan_cells": 0,
+   "nan_chart_values": 0,
+   "ticker_cells_vs_input": [],
+   "card_value_vs_holdings": {
+    "value_shown": "65,098.13",
+    "sum_of_holdings": "65,098.125",
+    "agree": true
+   }
+  },
+  {
+   "set": "odd-empty",
+   "holdings": 0,
+   "page": "198 characters",
+   "no_data_page": true,
+   "table_rows": 0,
+   "table_rows_vs_holdings": "equal",
+   "elements_not_in_control": {},
+   "elements_missing_vs_control": {},
+   "script_blocks": [],
+   "chart_script_characters": null,
+   "control_chart_script_characters": null,
+   "chart_script_parses": null,
+   "chart_script_error": "no inline script holds the chart code",
+   "chart_labels": null,
+   "chart_values": null,
+   "chart_labels_vs_holdings": null,
+   "nan_cells": 0,
+   "nan_chart_values": null,
+   "ticker_cells_vs_input": []
+  },
+  {
+   "set": "odd-no-summary",
+   "holdings": 5,
+   "page": "none: the original throws",
+   "throws": "Cannot read properties of undefined (reading 'totalCurrentValue')"
+  },
+  {
+   "set": "odd-price-text",
+   "holdings": 5,
+   "page": "6975 characters",
+   "no_data_page": false,
+   "table_rows": 5,
+   "table_rows_vs_holdings": "equal",
+   "elements_not_in_control": {},
+   "elements_missing_vs_control": {},
+   "script_blocks": [
+    "src https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js",
+    "inline 1269 characters"
+   ],
+   "chart_script_characters": 1269,
+   "control_chart_script_characters": 1269,
+   "chart_script_parses": true,
+   "chart_script_error": null,
+   "chart_labels": [
+    "NVDA",
+    "MSFT",
+    "GOOGL",
+    "META",
+    "AMD"
+   ],
+   "chart_values": [
+    "25228.125",
+    "12360",
+    "6640",
+    "14750",
+    "NaN"
+   ],
+   "chart_labels_vs_holdings": "equal",
+   "nan_cells": 3,
+   "nan_chart_values": 1,
+   "ticker_cells_vs_input": [],
+   "card_value_vs_holdings": {
+    "value_shown": "65,098.13",
+    "sum_of_holdings": "NaN",
+    "agree": false
+   }
+  },
+  {
+   "set": "odd-ticker-quote",
+   "holdings": 5,
+   "page": "6988 characters",
+   "no_data_page": false,
+   "table_rows": 5,
+   "table_rows_vs_holdings": "equal",
+   "elements_not_in_control": {},
+   "elements_missing_vs_control": {},
+   "script_blocks": [
+    "src https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js",
+    "inline 1271 characters"
+   ],
+   "chart_script_characters": 1271,
+   "control_chart_script_characters": 1270,
+   "chart_script_parses": false,
+   "chart_script_error": "SyntaxError: Unexpected identifier 'D'",
+   "chart_labels": null,
+   "chart_values": null,
+   "chart_labels_vs_holdings": null,
+   "nan_cells": 0,
+   "nan_chart_values": null,
+   "ticker_cells_vs_input": [],
+   "card_value_vs_holdings": {
+    "value_shown": "65,098.13",
+    "sum_of_holdings": "65,098.125",
+    "agree": true
+   }
+  },
+  {
+   "set": "odd-ticker-script-close",
+   "holdings": 5,
+   "page": "7004 characters",
+   "no_data_page": false,
+   "table_rows": 5,
+   "table_rows_vs_holdings": "equal",
+   "elements_not_in_control": {},
+   "elements_missing_vs_control": {},
+   "script_blocks": [
+    "src https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js",
+    "inline 145 characters"
+   ],
+   "chart_script_characters": 145,
+   "control_chart_script_characters": 1270,
+   "chart_script_parses": false,
+   "chart_script_error": "SyntaxError: Invalid or unexpected token",
+   "chart_labels": null,
+   "chart_values": null,
+   "chart_labels_vs_holdings": null,
+   "nan_cells": 0,
+   "nan_chart_values": null,
+   "ticker_cells_vs_input": [
+    "NVDA"
+   ],
+   "card_value_vs_holdings": {
+    "value_shown": "65,098.13",
+    "sum_of_holdings": "65,098.125",
+    "agree": true
+   }
+  },
+  {
+   "set": "odd-ticker-tag",
+   "holdings": 5,
+   "page": "7000 characters",
+   "no_data_page": false,
+   "table_rows": 5,
+   "table_rows_vs_holdings": "equal",
+   "elements_not_in_control": {
+    "b": 1
+   },
+   "elements_missing_vs_control": {},
+   "script_blocks": [
+    "src https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js",
+    "inline 1277 characters"
+   ],
+   "chart_script_characters": 1277,
+   "control_chart_script_characters": 1270,
+   "chart_script_parses": true,
+   "chart_script_error": null,
+   "chart_labels": [
+    "NVDA",
+    "<b>MSFT</b>",
+    "GOOGL",
+    "META",
+    "AMD"
+   ],
+   "chart_values": [
+    "25228.125",
+    "12360",
+    "6640",
+    "14750",
+    "6120"
+   ],
+   "chart_labels_vs_holdings": "equal",
+   "nan_cells": 0,
+   "nan_chart_values": 0,
+   "ticker_cells_vs_input": [
+    "MSFT"
+   ],
+   "card_value_vs_holdings": {
+    "value_shown": "65,098.13",
+    "sum_of_holdings": "65,098.125",
+    "agree": true
+   }
+  },
+  {
+   "set": "odd-total-mismatch",
+   "holdings": 5,
+   "page": "6986 characters",
+   "no_data_page": false,
+   "table_rows": 5,
+   "table_rows_vs_holdings": "equal",
+   "elements_not_in_control": {},
+   "elements_missing_vs_control": {},
+   "script_blocks": [
+    "src https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js",
+    "inline 1270 characters"
+   ],
+   "chart_script_characters": 1270,
+   "control_chart_script_characters": 1270,
+   "chart_script_parses": true,
+   "chart_script_error": null,
+   "chart_labels": [
+    "NVDA",
+    "MSFT",
+    "GOOGL",
+    "META",
+    "AMD"
+   ],
+   "chart_values": [
+    "25228.125",
+    "12360",
+    "6640",
+    "14750",
+    "6120"
+   ],
+   "chart_labels_vs_holdings": "equal",
+   "nan_cells": 0,
+   "nan_chart_values": 0,
+   "ticker_cells_vs_input": [],
+   "card_value_vs_holdings": {
+    "value_shown": "70,000.00",
+    "sum_of_holdings": "65,098.125",
+    "agree": false
+   }
+  },
+  {
+   "set": "quality-duplicate",
+   "holdings": 5,
+   "page": "6986 characters",
+   "no_data_page": false,
+   "table_rows": 5,
+   "table_rows_vs_holdings": "equal",
+   "elements_not_in_control": {},
+   "elements_missing_vs_control": {},
+   "script_blocks": [
+    "src https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js",
+    "inline 1270 characters"
+   ],
+   "chart_script_characters": 1270,
+   "control_chart_script_characters": 1270,
+   "chart_script_parses": true,
+   "chart_script_error": null,
+   "chart_labels": [
+    "NVDA",
+    "MSFT",
+    "GOOGL",
+    "META",
+    "AMD"
+   ],
+   "chart_values": [
+    "25228.125",
+    "12360",
+    "6640",
+    "14750",
+    "6120"
+   ],
+   "chart_labels_vs_holdings": "equal",
+   "nan_cells": 0,
+   "nan_chart_values": 0,
+   "ticker_cells_vs_input": [],
+   "card_value_vs_holdings": {
+    "value_shown": "65,098.13",
+    "sum_of_holdings": "65,098.125",
+    "agree": true
+   }
+  },
+  {
+   "set": "quality-far",
+   "holdings": 5,
+   "page": "6993 characters",
+   "no_data_page": false,
+   "table_rows": 5,
+   "table_rows_vs_holdings": "equal",
+   "elements_not_in_control": {},
+   "elements_missing_vs_control": {},
+   "script_blocks": [
+    "src https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js",
+    "inline 1270 characters"
+   ],
+   "chart_script_characters": 1270,
+   "control_chart_script_characters": 1270,
+   "chart_script_parses": true,
+   "chart_script_error": null,
+   "chart_labels": [
+    "NVDA",
+    "MSFT",
+    "GOOGL",
+    "META",
+    "AMD"
+   ],
+   "chart_values": [
+    "25228.125",
+    "12360",
+    "6640",
+    "27500",
+    "6120"
+   ],
+   "chart_labels_vs_holdings": "equal",
+   "nan_cells": 0,
+   "nan_chart_values": 0,
+   "ticker_cells_vs_input": [],
+   "card_value_vs_holdings": {
+    "value_shown": "77,848.13",
+    "sum_of_holdings": "77,848.125",
+    "agree": true
+   }
+  },
+  {
+   "set": "quality-missing",
+   "holdings": 4,
+   "page": "6743 characters",
+   "no_data_page": false,
+   "table_rows": 4,
+   "table_rows_vs_holdings": "equal",
+   "elements_not_in_control": {},
+   "elements_missing_vs_control": {},
+   "script_blocks": [
+    "src https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js",
+    "inline 1259 characters"
+   ],
+   "chart_script_characters": 1259,
+   "control_chart_script_characters": 1258,
+   "chart_script_parses": true,
+   "chart_script_error": null,
+   "chart_labels": [
+    "NVDA",
+    "MSFT",
+    "GOOGL",
+    "META"
+   ],
+   "chart_values": [
+    "25228.125",
+    "12360",
+    "6640",
+    "14750"
+   ],
+   "chart_labels_vs_holdings": "equal",
+   "nan_cells": 0,
+   "nan_chart_values": 0,
+   "ticker_cells_vs_input": [],
+   "card_value_vs_holdings": {
+    "value_shown": "58,978.13",
+    "sum_of_holdings": "58,978.125",
+    "agree": true
+   }
+  },
+  {
+   "set": "quality-move",
+   "holdings": 5,
+   "page": "6992 characters",
+   "no_data_page": false,
+   "table_rows": 5,
+   "table_rows_vs_holdings": "equal",
+   "elements_not_in_control": {},
+   "elements_missing_vs_control": {},
+   "script_blocks": [
+    "src https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js",
+    "inline 1270 characters"
+   ],
+   "chart_script_characters": 1270,
+   "control_chart_script_characters": 1270,
+   "chart_script_parses": true,
+   "chart_script_error": null,
+   "chart_labels": [
+    "NVDA",
+    "MSFT",
+    "GOOGL",
+    "META",
+    "AMD"
+   ],
+   "chart_values": [
+    "25228.125",
+    "12360",
+    "6640",
+    "14750",
+    "3720"
+   ],
+   "chart_labels_vs_holdings": "equal",
+   "nan_cells": 0,
+   "nan_chart_values": 0,
+   "ticker_cells_vs_input": [],
+   "card_value_vs_holdings": {
+    "value_shown": "62,698.13",
+    "sum_of_holdings": "62,698.125",
+    "agree": true
+   }
+  }
+ ]
+}

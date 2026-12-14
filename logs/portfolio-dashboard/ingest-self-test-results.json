@@ -1,0 +1,248 @@
+{
+ "recipe": "portfolio-dashboard",
+ "script_under_test": "steps 2 and 3",
+ "cases": 33,
+ "breaks": 22,
+ "passed": 33,
+ "failed": 0,
+ "results": [
+  {
+   "case": "baseline: all 12 sets ingest",
+   "kind": "run",
+   "expected": "exit 0, 12 sets ingested",
+   "saw": "exit 0, 12 sets",
+   "result": "ok"
+  },
+  {
+   "case": "rerun is byte-identical",
+   "kind": "run",
+   "expected": "same bytes",
+   "saw": "same",
+   "result": "ok"
+  },
+  {
+   "case": "every source is named with a status; none performed",
+   "kind": "run",
+   "expected": "five rows, three approval-required, none live",
+   "saw": "{\"Webhook\": \"approval-required\", \"Call Portfolio Price Fetcher\": \"approval-required\", \"Generate HTML Dashboard (page script)\": \"approval-required\", \"Generate HTML Dashboard\": \"available\", \"Respond to Webhook\": \"skipped\"}",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: one digit changed after freezing",
+   "kind": "break",
+   "expected": "exit 1, reject names the SHA-256",
+   "saw": "exit 1",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: file not listed in the manifest",
+   "kind": "break",
+   "expected": "exit 1, 'not listed'",
+   "saw": "exit 1",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: frozen but not valid JSON",
+   "kind": "break",
+   "expected": "exit 1, 'not valid JSON'",
+   "saw": "exit 1",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: listed file missing",
+   "kind": "break",
+   "expected": "exit 1, 'missing'",
+   "saw": "exit 1",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: envelope with live_calls_approved true",
+   "kind": "break",
+   "expected": "exit 1 and a STOP line",
+   "saw": "exit 1",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: envelope with mode live",
+   "kind": "break",
+   "expected": "exit 1 and a STOP line",
+   "saw": "exit 1",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: no run envelope",
+   "kind": "break",
+   "expected": "exit 1 and a STOP line",
+   "saw": "exit 1",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: no manifest",
+   "kind": "break",
+   "expected": "exit 1, names the manifest",
+   "saw": "exit 1",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: workflow without its Respond to Webhook node",
+   "kind": "break",
+   "expected": "exit 1, names the node",
+   "saw": "exit 1",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: a set that has no folder",
+   "kind": "break",
+   "expected": "exit 2",
+   "saw": "exit 2",
+   "result": "ok"
+  },
+  {
+   "case": "step 3: the clean summary is promoted",
+   "kind": "run",
+   "expected": "promoted, 5 holdings",
+   "saw": "exit 0, 5 holdings, 0 rejects",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: a holding without gainLoss",
+   "kind": "break",
+   "expected": "rejected, names stocks[2].gainLoss",
+   "saw": "exit 1, missing ['stocks[2].gainLoss']",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: a summary without lastUpdatedFormatted",
+   "kind": "break",
+   "expected": "rejected, names the field",
+   "saw": "exit 1, missing ['summary.lastUpdatedFormatted']",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: no summary object",
+   "kind": "break",
+   "expected": "rejected, names summary",
+   "saw": "exit 1",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: currentValue is text",
+   "kind": "break",
+   "expected": "rejected as not reading as a number",
+   "saw": "exit 1, parse_errors 1",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: currentValue is null",
+   "kind": "break",
+   "expected": "rejected as not reading as a number",
+   "saw": "exit 1, parse_errors 1",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: currentValue is true",
+   "kind": "break",
+   "expected": "rejected as not reading as a number",
+   "saw": "exit 1, parse_errors 1",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: currentValue is empty text",
+   "kind": "break",
+   "expected": "rejected as not reading as a number",
+   "saw": "exit 1, parse_errors 1",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: currentValue is an empty list",
+   "kind": "break",
+   "expected": "rejected as not reading as a number",
+   "saw": "exit 1, parse_errors 1",
+   "result": "ok"
+  },
+  {
+   "case": "currentValue is text starting with a number: it reads as a number, so it is promoted",
+   "kind": "run",
+   "expected": "promoted (parseFloat reads it)",
+   "saw": "exit 0",
+   "result": "ok"
+  },
+  {
+   "case": "currentValue is numeric text: it reads as a number, so it is promoted",
+   "kind": "run",
+   "expected": "promoted (parseFloat reads it)",
+   "saw": "exit 0",
+   "result": "ok"
+  },
+  {
+   "case": "currentValue is text with a leading space: it reads as a number, so it is promoted",
+   "kind": "run",
+   "expected": "promoted (parseFloat reads it)",
+   "saw": "exit 0",
+   "result": "ok"
+  },
+  {
+   "case": "currentValue is a huge number: it reads as a number, so it is promoted",
+   "kind": "run",
+   "expected": "promoted (parseFloat reads it)",
+   "saw": "exit 0",
+   "result": "ok"
+  },
+  {
+   "case": "currentValue is Infinity: it reads as a number, so it is promoted",
+   "kind": "run",
+   "expected": "promoted (parseFloat reads it)",
+   "saw": "exit 0",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: stocks is text",
+   "kind": "break",
+   "expected": "rejected, 'not a list'",
+   "saw": "exit 1",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: a holding that is null",
+   "kind": "break",
+   "expected": "rejected, 'not an object'",
+   "saw": "exit 1",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: an empty ticker",
+   "kind": "break",
+   "expected": "rejected, 'non-empty text'",
+   "saw": "exit 1",
+   "result": "ok"
+  },
+  {
+   "case": "an empty stocks list has a shape the node handles: promoted with a note",
+   "kind": "run",
+   "expected": "promoted, one note",
+   "saw": "exit 0, notes 1",
+   "result": "ok"
+  },
+  {
+   "case": "fields the node never reads are not required (and extras are ignored)",
+   "kind": "run",
+   "expected": "promoted",
+   "saw": "exit 0",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: the document is a list",
+   "kind": "break",
+   "expected": "rejected",
+   "saw": "exit 1",
+   "result": "ok"
+  }
+ ],
+ "did_not_test": [
+  "a live run",
+  "real portfolio data",
+  "a very large document",
+  "files with a byte-order mark",
+  "a manifest that lists a file twice"
+ ]
+}

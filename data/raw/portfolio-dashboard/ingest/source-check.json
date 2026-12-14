@@ -1,0 +1,75 @@
+{
+ "recipe": "portfolio-dashboard",
+ "checked_at": "2026-12-13T00:00:00Z",
+ "mode": "sample",
+ "live_calls_approved": false,
+ "sources": [
+  {
+   "role": "trigger: a live HTTP listener that would serve the page",
+   "status": "approval-required",
+   "reason": "a listener on the network; sample mode starts none (the run envelope stands in for the request)",
+   "node": "Webhook",
+   "node_type": "n8n-nodes-base.webhook",
+   "credential_env": "none known",
+   "approval_record_present": false,
+   "approved_for_live_action": false,
+   "live_call_performed": false
+  },
+  {
+   "role": "live call to the Portfolio Price Fetcher workflow",
+   "status": "approval-required",
+   "reason": "it runs the fetcher, which calls Yahoo Finance; sample mode reads 12 frozen documents instead. The node's workflow id is the placeholder 'YOUR_WORKFLOW_1_ID', so the link to the fetcher holds by name only",
+   "node": "Call Portfolio Price Fetcher",
+   "node_type": "n8n-nodes-base.executeWorkflow",
+   "credential_env": "none known",
+   "approval_record_present": false,
+   "approved_for_live_action": false,
+   "live_call_performed": false
+  },
+  {
+   "role": "script the generated page loads when a person opens it",
+   "status": "approval-required",
+   "reason": "a request from the viewer's browser to https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js; this step never opens the page and never fetches it",
+   "node": "Generate HTML Dashboard (page script)",
+   "node_type": "script tag",
+   "url": "https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js",
+   "credential_env": "none known",
+   "approval_record_present": false,
+   "approved_for_live_action": false,
+   "live_call_performed": false
+  },
+  {
+   "role": "calculation: builds the page from the fetcher's summary",
+   "status": "available",
+   "reason": "local code, no source; run as a Python port in step 5 and checked against the original in Node",
+   "node": "Generate HTML Dashboard",
+   "node_type": "n8n-nodes-base.code",
+   "credential_env": "none known",
+   "approval_record_present": null,
+   "approved_for_live_action": false,
+   "live_call_performed": false
+  },
+  {
+   "role": "reply to the caller of the webhook",
+   "status": "skipped",
+   "reason": "nothing called the webhook in sample mode; the page is written to a file in step 5 instead",
+   "node": "Respond to Webhook",
+   "node_type": "n8n-nodes-base.respondToWebhook",
+   "credential_env": "none known",
+   "approval_record_present": null,
+   "approved_for_live_action": false,
+   "live_call_performed": false
+  }
+ ],
+ "prior_step_outputs": {
+  "step_1_provenance": {
+   "found": true,
+   "file": "logs/portfolio-dashboard-provenance-2026-10-10.json",
+   "readable": true,
+   "result": "pass",
+   "checked_at": "2026-10-10T00:00:00+00:00",
+   "approval_state": "no approval record: live mode (webhook, sub-workflow call) not approved"
+  }
+ },
+ "stops": []
+}

@@ -1,0 +1,80 @@
+{
+ "recipe": "portfolio-dashboard",
+ "set": "quality-missing",
+ "source_name": "Portfolio Price Fetcher summary {stocks, summary} (stood in for by frozen sample documents)",
+ "source_type": "sample fixtures (five derived from the fetcher's own verified records, seven invented odd hands)",
+ "fetched_at": "2026-12-13T00:00:00Z",
+ "sample_mode": true,
+ "record_count": 1,
+ "records": [
+  {
+   "file": "quality-missing/portfolio-summary.json",
+   "sha256": "84a2fc77cb6880600e475e064056061132cae2d1cc21c9016f4b3972c047b37d",
+   "kind": "derived",
+   "derived_from": "data/verified/portfolio-price-fetcher/quality-missing/validated.json through the fetcher's step-5 port",
+   "exercises": "what the fetcher hands the dashboard for its set quality-missing",
+   "body": {
+    "stocks": [
+     {
+      "ticker": "NVDA",
+      "shares": 50,
+      "buyPrice": 450,
+      "currentPrice": 504.5625,
+      "currentValue": 25228.125,
+      "costBasis": 22500,
+      "gainLoss": 2728.125,
+      "gainLossPct": "12.13"
+     },
+     {
+      "ticker": "MSFT",
+      "shares": 30,
+      "buyPrice": 350,
+      "currentPrice": 412,
+      "currentValue": 12360,
+      "costBasis": 10500,
+      "gainLoss": 1860,
+      "gainLossPct": "17.71"
+     },
+     {
+      "ticker": "GOOGL",
+      "shares": 40,
+      "buyPrice": 140,
+      "currentPrice": 166,
+      "currentValue": 6640,
+      "costBasis": 5600,
+      "gainLoss": 1040,
+      "gainLossPct": "18.57"
+     },
+     {
+      "ticker": "META",
+      "shares": 25,
+      "buyPrice": 320,
+      "currentPrice": 590,
+      "currentValue": 14750,
+      "costBasis": 8000,
+      "gainLoss": 6750,
+      "gainLossPct": "84.38"
+     }
+    ],
+    "summary": {
+     "totalStocks": 4,
+     "totalCurrentValue": "58978.13",
+     "totalCostBasis": "46600.00",
+     "totalGainLoss": "12378.13",
+     "totalReturn": "26.56",
+     "lastUpdated": "2026-10-10T00:00:00.000Z",
+     "lastUpdatedFormatted": "10/10/2026, 12:00:00 AM"
+    }
+   }
+  }
+ ],
+ "rejects": [],
+ "follows_step_1": {
+  "found": true,
+  "file": "logs/portfolio-dashboard-provenance-2026-10-10.json",
+  "readable": true,
+  "result": "pass",
+  "checked_at": "2026-10-10T00:00:00+00:00",
+  "approval_state": "no approval record: live mode (webhook, sub-workflow call) not approved"
+ }
+}

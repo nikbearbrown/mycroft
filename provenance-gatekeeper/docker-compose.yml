@@ -57,6 +57,19 @@ services:
     depends_on:
       - gatekeeper
     restart: always
+
+  dashboard:
+    build:
+      context: ./dashboard
+      args:
+        VITE_API_URL: /api
+    container_name: gatekeeper-dashboard
+    ports:
+      - "3000:80"
+    depends_on:
+      - gatekeeper
+    restart: always
+    
 volumes:
   n8n_data:
   redis_data:

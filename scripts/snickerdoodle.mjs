@@ -565,6 +565,69 @@ function scriptFlags(file) {
   return out;
 }
 
+// Gate tests that cannot do their job.
+//
+// A gate test exists to stop a run when its condition is not met. Four shapes in the recipe
+// template make that impossible, and the template copied them into 95 of 97 recipes:
+//
+//   cannot fail -- the test exits 0 whatever is on disk
+//     `... || true`                 the last alternative is unconditional success
+//     `find ... -exec cmd {} \;`    find ignores the exit status of `-exec ... \;`, so an
+//                                   invalid file still exits 0 (`-exec cmd {} +` propagates it)
+//     `X || rg "<marker>" <recipe>` the marker is part of the test's own text, and that text
+//                                   lives in the recipe being searched, so the search always
+//                                   finds it. True of ANY fixed string a test searches its
+//                                   own recipe for; only a regex that cannot match the test's
+//                                   own line (e.g. one anchored with ^) escapes it
+//
+//   cannot pass -- the test exits non-zero whatever is on disk
+//     a literal placeholder such as `[DATE]` in a path: unquoted, the shell reads `[DATE]` as
+//     ONE character from {D, A, T, E}, so it never matches the dated file the gate is about
+//
+// Both directions violate P4. A gate that always passes clears itself; a gate that always
+// fails trains people to override it. Detection is by shape from the text alone -- nothing
+// is executed, and a test that merely could be stronger is not reported.
+const PLACEHOLDER = /\[[A-Z][A-Z_]*\]/; // [DATE], [SLUG]; never a typed marker like [TODO: DEV]
+
+function gateTestDefects(test, recipeFile) {
+  const out = [];
+  if (!test) return out;
+  const t = test.trim();
+
+  if (/\|\|\s*(true|:)\s*$/.test(t) || /;\s*(true|:|exit 0)\s*$/.test(t)) {
+    out.push({ kind: 'gate-test-cannot-fail',
+      detail: 'ends in an unconditional success (`|| true`), so it exits 0 whatever is on disk' });
+  }
+
+  if (/\bfind\b[^|]*-exec\b[^|]*?(\\;|';'|";")/.test(t)) {
+    out.push({ kind: 'gate-test-cannot-fail',
+      detail: 'uses `find ... -exec ... \\;`, which ignores the command\'s exit status, so a failing file still exits 0 (`{} +` would propagate it)' });
+  }
+
+  // A search of this recipe as the LAST alternative of `||`. Earlier in a chain it cannot
+  // force success on its own, so only the final position is reported.
+  if (t.includes('||')) {
+    const last = t.split('||').pop();
+    const g = last.match(/^\s*(rg|grep)\b((?:\s+-[-\w]+)*)\s+(["'])(.*?)\3\s+["']?([^\s"']+)["']?\s*$/);
+    if (g && path.basename(g[5]) === path.basename(recipeFile)) {
+      let selfMatch = false;
+      if (/(^|\s)(-F|--fixed-strings)(\s|$)/.test(g[2])) selfMatch = t.includes(g[4]);
+      else { try { selfMatch = new RegExp(g[4]).test(t); } catch { selfMatch = false; } }
+      if (selfMatch) {
+        out.push({ kind: 'gate-test-cannot-fail',
+          detail: `falls back to searching this recipe for ${JSON.stringify(g[4])}, which the test's own text contains, so the search always succeeds` });
+      }
+    }
+  }
+
+  const ph = t.match(PLACEHOLDER);
+  if (ph) {
+    out.push({ kind: 'gate-test-cannot-pass',
+      detail: `names a path with the literal placeholder ${ph[0]}, which the shell reads as a one-character pattern, so it never matches the file the gate is about` });
+  }
+  return out;
+}
+
 // A missing script is only a defect if the recipe CLAIMS it should be there.
 //
 // SNICKERDOODLE's lifecycle settles when that is: a DEV todo closes on "script exists",
@@ -622,6 +685,9 @@ function checkRecipe(recipe) {
   for (const gate of recipe.gates.values()) {
     if (!gate.test) add('gate-without-test', `gate ${gate.gate}`, `"${gate.name}" declares no testable condition`);
     if (!gate.capacity) add('gate-without-capacity', `gate ${gate.gate}`, `"${gate.name}" names no human capacity`);
+    for (const d of gateTestDefects(gate.test, recipe.file)) {
+      add(d.kind, `gate ${gate.gate}`, `"${gate.name}" ${d.detail}`);
+    }
   }
 
   if (!recipe.steps.size) add('no-steps', 'recipe', 'declares no steps in its Step Commands table');

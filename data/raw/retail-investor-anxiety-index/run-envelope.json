@@ -1,0 +1,13 @@
+{
+  "workflow": "Retail Investor Anxiety Index",
+  "workflow_slug": "retail-investor-anxiety-index",
+  "run_id": "sample-001",
+  "mode": "sample",
+  "as_of": "2026-12-08T12:00:00+00:00",
+  "fixture_sets": [
+    "clean",
+    "defective"
+  ],
+  "live_calls_approved": false,
+  "note": "Sample mode: frozen invented fixtures, no Reddit fetch, no model call, no Supabase write."
+}

@@ -1,0 +1,93 @@
+{
+  "step": "validate-data-shape",
+  "mode": "sample",
+  "schema_version": "1",
+  "record_count": 3,
+  "required_fields_present": true,
+  "missing_fields": [
+    "company",
+    "current_price",
+    "debt_equity",
+    "market_cap_billions",
+    "pe_ratio",
+    "revenue_growth",
+    "risk_appetite",
+    "sentiment_score",
+    "ticker",
+    "time_horizon"
+  ],
+  "parse_errors": 0,
+  "contract": {
+    "source": "the workflow's Parse & Validate Input node",
+    "required_fields": [],
+    "defaults": "every field has one",
+    "rules": [
+      "revenue_growth must be between -1.0 and 20.0",
+      "sentiment_score must be 0–1",
+      "risk_appetite must be low | medium | high",
+      "pe_ratio must be positive",
+      "debt_equity must be positive"
+    ],
+    "addition": "numeric fields must be finite"
+  },
+  "accepted": [
+    {
+      "id": "q06-nothing-but-an-empty-object",
+      "source": "data/raw/what-if-simulation-agent/sample/quality-defaulted/q06-nothing-but-an-empty-object.json",
+      "request": {
+        "_invented": "Invented for the quality-check sample; no real company, ticker or number."
+      },
+      "defaulted_fields": [
+        "company",
+        "ticker",
+        "revenue_growth",
+        "sentiment_score",
+        "risk_appetite",
+        "time_horizon",
+        "current_price",
+        "pe_ratio",
+        "debt_equity",
+        "market_cap_billions"
+      ]
+    },
+    {
+      "id": "q07-name-and-ticker-only",
+      "source": "data/raw/what-if-simulation-agent/sample/quality-defaulted/q07-name-and-ticker-only.json",
+      "request": {
+        "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+        "company": "Embers Co",
+        "ticker": "EMB"
+      },
+      "defaulted_fields": [
+        "revenue_growth",
+        "sentiment_score",
+        "risk_appetite",
+        "time_horizon",
+        "current_price",
+        "pe_ratio",
+        "debt_equity",
+        "market_cap_billions"
+      ]
+    },
+    {
+      "id": "q08-risk-and-unknown-horizon-only",
+      "source": "data/raw/what-if-simulation-agent/sample/quality-defaulted/q08-risk-and-unknown-horizon-only.json",
+      "request": {
+        "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+        "risk_appetite": "high",
+        "time_horizon": "weekly"
+      },
+      "defaulted_fields": [
+        "company",
+        "ticker",
+        "revenue_growth",
+        "sentiment_score",
+        "current_price",
+        "pe_ratio",
+        "debt_equity",
+        "market_cap_billions"
+      ]
+    }
+  ],
+  "rejected": []
+}

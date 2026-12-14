@@ -1,0 +1,170 @@
+{
+ "recipe": "what-if-simulation-agent",
+ "fixture_set": "quality-defaulted",
+ "parameters": {
+  "DEFAULT_LINE": 5,
+  "PE_LINE": 150.0,
+  "DE_LINE": 5.0,
+  "GROWTH_LINE": 5.0,
+  "THRESHOLD_EDGES": {
+   "revenue_growth": [
+    0.25,
+    0.1
+   ],
+   "sentiment_score": [
+    0.65,
+    0.4
+   ]
+  },
+  "note": "ours, a judgment"
+ },
+ "record_count": 3,
+ "verified_count": 3,
+ "verified_records": [
+  {
+   "id": "q06-nothing-but-an-empty-object",
+   "source": "data/raw/what-if-simulation-agent/sample/quality-defaulted/q06-nothing-but-an-empty-object.json",
+   "company": "Unknown Company",
+   "ticker": "N/A",
+   "revenue_growth": 0.15,
+   "sentiment_score": 0.5,
+   "risk_appetite": "medium",
+   "time_horizon": "1year",
+   "current_price": 100.0,
+   "pe_ratio": 25.0,
+   "debt_equity": 0.5,
+   "market_cap_billions": 10.0,
+   "supplied_by_workflow": [
+    "company",
+    "ticker",
+    "revenue_growth",
+    "sentiment_score",
+    "risk_appetite",
+    "time_horizon",
+    "current_price",
+    "pe_ratio",
+    "debt_equity",
+    "market_cap_billions"
+   ],
+   "quality_flags": [
+    "NO_TICKER",
+    "NO_COMPANY",
+    "MANY_DEFAULTS"
+   ]
+  },
+  {
+   "id": "q07-name-and-ticker-only",
+   "source": "data/raw/what-if-simulation-agent/sample/quality-defaulted/q07-name-and-ticker-only.json",
+   "company": "Embers Co",
+   "ticker": "EMB",
+   "revenue_growth": 0.15,
+   "sentiment_score": 0.5,
+   "risk_appetite": "medium",
+   "time_horizon": "1year",
+   "current_price": 100.0,
+   "pe_ratio": 25.0,
+   "debt_equity": 0.5,
+   "market_cap_billions": 10.0,
+   "supplied_by_workflow": [
+    "revenue_growth",
+    "sentiment_score",
+    "risk_appetite",
+    "time_horizon",
+    "current_price",
+    "pe_ratio",
+    "debt_equity",
+    "market_cap_billions"
+   ],
+   "quality_flags": [
+    "MANY_DEFAULTS"
+   ]
+  },
+  {
+   "id": "q08-risk-and-unknown-horizon-only",
+   "source": "data/raw/what-if-simulation-agent/sample/quality-defaulted/q08-risk-and-unknown-horizon-only.json",
+   "company": "Unknown Company",
+   "ticker": "N/A",
+   "revenue_growth": 0.15,
+   "sentiment_score": 0.5,
+   "risk_appetite": "high",
+   "time_horizon": "1year",
+   "current_price": 100.0,
+   "pe_ratio": 25.0,
+   "debt_equity": 0.5,
+   "market_cap_billions": 10.0,
+   "supplied_by_workflow": [
+    "company",
+    "ticker",
+    "revenue_growth",
+    "sentiment_score",
+    "current_price",
+    "pe_ratio",
+    "debt_equity",
+    "market_cap_billions"
+   ],
+   "quality_flags": [
+    "NO_TICKER",
+    "NO_COMPANY",
+    "MANY_DEFAULTS",
+    "HORIZON_COERCED"
+   ]
+  }
+ ],
+ "duplicates": [],
+ "rejects": [],
+ "flags": [
+  {
+   "id": "q06-nothing-but-an-empty-object",
+   "code": "NO_TICKER",
+   "severity": "medium",
+   "detail": "the request names no ticker; the workflow supplied \"N/A\""
+  },
+  {
+   "id": "q06-nothing-but-an-empty-object",
+   "code": "NO_COMPANY",
+   "severity": "medium",
+   "detail": "the request names no company; the workflow supplied \"Unknown Company\""
+  },
+  {
+   "id": "q06-nothing-but-an-empty-object",
+   "code": "MANY_DEFAULTS",
+   "severity": "high",
+   "detail": "10 of 10 fields were supplied by the workflow (company, ticker, revenue_growth, sentiment_score, risk_appetite, time_horizon, current_price, pe_ratio, debt_equity, market_cap_billions); line: 5 or more"
+  },
+  {
+   "id": "q07-name-and-ticker-only",
+   "code": "MANY_DEFAULTS",
+   "severity": "high",
+   "detail": "8 of 10 fields were supplied by the workflow (revenue_growth, sentiment_score, risk_appetite, time_horizon, current_price, pe_ratio, debt_equity, market_cap_billions); line: 5 or more"
+  },
+  {
+   "id": "q08-risk-and-unknown-horizon-only",
+   "code": "NO_TICKER",
+   "severity": "medium",
+   "detail": "the request names no ticker; the workflow supplied \"N/A\""
+  },
+  {
+   "id": "q08-risk-and-unknown-horizon-only",
+   "code": "NO_COMPANY",
+   "severity": "medium",
+   "detail": "the request names no company; the workflow supplied \"Unknown Company\""
+  },
+  {
+   "id": "q08-risk-and-unknown-horizon-only",
+   "code": "MANY_DEFAULTS",
+   "severity": "high",
+   "detail": "8 of 10 fields were supplied by the workflow (company, ticker, revenue_growth, sentiment_score, current_price, pe_ratio, debt_equity, market_cap_billions); line: 5 or more"
+  },
+  {
+   "id": "q08-risk-and-unknown-horizon-only",
+   "code": "HORIZON_COERCED",
+   "severity": "medium",
+   "detail": "time_horizon 'weekly' is not one of 3month, 1year, 5year; the workflow used 1year"
+  }
+ ],
+ "quality_notes": [
+  "The numeric lines are ours, a judgment, not the workflow's: 5 or more defaulted fields, P/E over 150, debt/equity over 5, revenue growth over 5. A flag asks a person to look; it is not a verdict.",
+  "Every request in the sample corpus is invented. These checks say nothing about any real company.",
+  "Step 5 still reads step 3's output; this step's verified_records are written beside it for the report and the audit to cross-check."
+ ]
+}

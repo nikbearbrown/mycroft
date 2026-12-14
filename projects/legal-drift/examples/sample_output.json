@@ -1,0 +1,186 @@
+{
+  "tool_version": "0.1.0",
+  "generated_at": "2026-12-10T18:42:44+00:00",
+  "old_document": "msa_v1.txt",
+  "new_document": "msa_v2.txt",
+  "clauses": {
+    "old": 19,
+    "new": 19
+  },
+  "analysis": {
+    "model": "claude-opus-5-5",
+    "effort": "high",
+    "served_by": [
+      "claude-opus-5-5"
+    ],
+    "requests": 1,
+    "input_tokens": 4084,
+    "output_tokens": 2032
+  },
+  "summary": {
+    "total_changes": 10,
+    "by_type": {
+      "added": 1,
+      "removed": 1,
+      "modified": 7,
+      "moved": 1
+    },
+    "by_risk": {
+      "high": 5,
+      "medium": 2,
+      "low": 3
+    }
+  },
+  "changes": [
+    {
+      "change_id": "c-001",
+      "change_type": "modified",
+      "old_section": "1 Definitions",
+      "new_section": "1 Definitions",
+      "old_text": "\"Confidential Information\" means all non-public information disclosed by one party to the other, whether oral, written or electronic, including business plans, customer data, pricing and technical information, that is marked confidential or would reasonably be understood to be confidential.",
+      "new_text": "\"Confidential Information\" means non-public information disclosed by one party to the other in writing that is clearly marked \"Confidential\" at the time of disclosure.",
+      "similarity": 0.462,
+      "inline_diff": "Definitions. \"Confidential Information\" means [-all-] non-public information disclosed by one party to the [-other, whether oral, written or electronic, including business plans, customer data, pricing and technical information,-] {+other in writing+} that is {+clearly+} marked [-confidential or would reasonably be understood to be confidential.-] {+\"Confidential\" at the time of disclosure.+}",
+      "risk_level": "high",
+      "category": "confidentiality",
+      "explanation": "The definition of Confidential Information is narrowed to information disclosed in writing and clearly marked \"Confidential\" at the time of disclosure. Oral disclosures, electronic data that isn't marked, and information that is obviously confidential, such as customer data and pricing, are no longer protected. Because this is a defined term, the change weakens every confidentiality obligation in the Agreement. Customer is likely the main discloser of sensitive data to a data analytics Provider, so it bears most of the risk.",
+      "affected_party": "Customer",
+      "recommendation": "Reject the narrowing and restore the original definition. As a minimum, keep the 'reasonably understood to be confidential' limb, cover oral and electronic disclosures, and expressly include customer data."
+    },
+    {
+      "change_id": "c-002",
+      "change_type": "modified",
+      "old_section": "2 Services",
+      "new_section": "2 Services",
+      "old_text": "Provider will provide the data analytics services described in each Statement of Work (the \"Services\") using qualified personnel and in a professional and workmanlike manner consistent with industry standards.",
+      "new_text": "Provider will provide the data analytics services described in each Statement of Work (the \"Services\") using qualified personnel and in a professional and workmanlike manner, consistent with industry standards.",
+      "similarity": 0.967,
+      "inline_diff": "Services. Provider will provide the data analytics services described in each Statement of Work (the \"Services\") using qualified personnel and in a professional and workmanlike [-manner-] {+manner,+} consistent with industry standards.",
+      "risk_level": "low",
+      "category": "scope_of_services",
+      "explanation": "The only change is a comma added after 'manner'. The service standard is substantively unchanged. Some might read the comma as separating 'consistent with industry standards' from the workmanlike standard, but the meaning is effectively the same.",
+      "affected_party": "neither",
+      "recommendation": "No action needed. Optionally confirm that the industry-standards qualifier still applies to the full performance standard."
+    },
+    {
+      "change_id": "c-003",
+      "change_type": "modified",
+      "old_section": "3 Fees and Payment",
+      "new_section": "3 Fees and Payment",
+      "old_text": "Customer will pay all undisputed invoices within thirty (30) days of receipt. Fees are exclusive of taxes. Customer may dispute an invoice in good faith by written notice before the due date.",
+      "new_text": "Customer will pay all invoices within fifteen (15) days of receipt. Late payments accrue interest at 1.5% per month. Fees are exclusive of taxes.",
+      "similarity": 0.548,
+      "inline_diff": "Fees and Payment. Customer will pay all [-undisputed-] invoices within [-thirty (30)-] {+fifteen (15)+} days of receipt. {+Late payments accrue interest at 1.5% per month.+} Fees are exclusive of taxes. [-Customer may dispute an invoice in good faith by written notice before the due date.-]",
+      "risk_level": "high",
+      "category": "payment",
+      "explanation": "The payment term is halved from 30 to 15 days, and late-payment interest of 1.5% per month (about 18% a year) is added. The larger issue is that the 'undisputed' qualifier and Customer's right to dispute invoices in good faith are removed. Customer must now pay every invoice, including incorrect ones, or risk interest and possibly breach. Losing the dispute right removes an existing protection, which takes this beyond a routine payment-timing change.",
+      "affected_party": "Customer",
+      "recommendation": "Reinstate the 'undisputed invoices' language and the good-faith dispute right. Push back to 30 days and a lower interest rate that applies only to undisputed overdue amounts after written notice."
+    },
+    {
+      "change_id": "c-004",
+      "change_type": "moved",
+      "old_section": "11 Force Majeure",
+      "new_section": "4 Force Majeure",
+      "old_text": "Neither party is liable for delay or failure to perform caused by events beyond its reasonable control, including natural disasters, war, epidemic or failure of public utilities.",
+      "new_text": "Neither party is liable for delay or failure to perform caused by events beyond its reasonable control, including natural disasters, war, epidemic or failure of public utilities.",
+      "similarity": 1.0,
+      "inline_diff": null,
+      "risk_level": "low",
+      "category": "administrative",
+      "explanation": "The force majeure clause moved from Section 11 to Section 4 with identical wording. Its legal effect is unchanged.",
+      "affected_party": "neither",
+      "recommendation": "Check that cross-references to the old Section 11 have been updated throughout the Agreement."
+    },
+    {
+      "change_id": "c-005",
+      "change_type": "modified",
+      "old_section": "4.2 Termination for Convenience",
+      "new_section": "5.2 Termination for Convenience",
+      "old_text": "Either party may terminate this Agreement for convenience on thirty (30) days' written notice to the other party.",
+      "new_text": "Either party may terminate this Agreement for convenience on ninety (90) days' written notice to the other party.",
+      "similarity": 0.905,
+      "inline_diff": "Termination for Convenience. Either party may terminate this Agreement for convenience on [-thirty (30)-] {+ninety (90)+} days' written notice to the other party.",
+      "risk_level": "medium",
+      "category": "termination",
+      "explanation": "The notice period for termination for convenience rises from 30 to 90 days for both parties. The right itself is preserved, but each party is now locked in, and fees likely keep accruing, for three months after deciding to exit. Customer is typically more affected, since it is the party most likely to want flexibility to leave.",
+      "affected_party": "both",
+      "recommendation": "Decide whether 90 days suits your exit needs. If you are Customer, negotiate back to 30–60 days or seek a shorter period for Customer only."
+    },
+    {
+      "change_id": "c-006",
+      "change_type": "added",
+      "old_section": null,
+      "new_section": "6 Data Processing",
+      "old_text": null,
+      "new_text": "Provider may use aggregated and de-identified Customer data to improve its products and services, and may retain such data after termination of this Agreement.",
+      "similarity": null,
+      "inline_diff": null,
+      "risk_level": "high",
+      "category": "data_privacy",
+      "explanation": "This new clause gives Provider a right to use aggregated and de-identified Customer data for its own product improvement and to keep that data indefinitely after termination. 'De-identified' is not defined, so how well the data is anonymised is unknown, and re-identification and privacy-law compliance risks may follow. It also creates a new licence-like right over Customer's data that did not exist before. Whether this is permissible depends on the type of data involved and the privacy laws that apply, which are not known here.",
+      "affected_party": "Customer",
+      "recommendation": "Require a defined de-identification standard and a prohibition on re-identification. Limit use to internal improvement, exclude personal data unless privacy law permits it, and require deletion or return of data on termination."
+    },
+    {
+      "change_id": "c-007",
+      "change_type": "modified",
+      "old_section": "8.1 Cap",
+      "new_section": "10.1 Cap",
+      "old_text": "Except for breaches of Section 5 (Confidentiality) and a party's indemnification obligations, each party's total liability under this Agreement will not exceed the fees paid by Customer in the twelve (12) months preceding the claim.",
+      "new_text": "Except for a party's indemnification obligations, each party's total liability under this Agreement will not exceed the fees paid by Customer in the three (3) months preceding the claim.",
+      "similarity": 0.848,
+      "inline_diff": "Cap. Except for [-breaches of Section 5 (Confidentiality) and-] a party's indemnification obligations, each party's total liability under this Agreement will not exceed the fees paid by Customer in the [-twelve (12)-] {+three (3)+} months preceding the claim.",
+      "risk_level": "high",
+      "category": "liability",
+      "explanation": "The liability cap is cut from 12 to 3 months of fees, roughly 75% less recoverable exposure. Confidentiality breaches are also removed from the carve-outs, so they are now subject to this much smaller cap. Combined with the narrower Confidential Information definition and the new data-use clause, Customer's remedies for a data or confidentiality breach are sharply limited.",
+      "affected_party": "Customer",
+      "recommendation": "Restore the 12-month cap and reinstate confidentiality breaches as an uncapped exclusion. Consider a separate, higher super-cap for data breaches."
+    },
+    {
+      "change_id": "c-008",
+      "change_type": "removed",
+      "old_section": "10 Non-Solicitation",
+      "new_section": null,
+      "old_text": "During the term and for twelve (12) months afterwards, neither party will solicit for employment any employee of the other party who was directly involved in the Services.",
+      "new_text": null,
+      "similarity": null,
+      "inline_diff": null,
+      "risk_level": "medium",
+      "category": "other",
+      "explanation": "The mutual non-solicitation covenant is removed entirely. Each party can now recruit the other's personnel who worked on the Services, during the term and afterwards. This removes an existing protection for both sides, and its impact depends on how important key staff are to each party.",
+      "affected_party": "both",
+      "recommendation": "Ask why it was removed. If retaining key personnel matters to you, reinstate the clause, possibly with an exception for general job advertisements."
+    },
+    {
+      "change_id": "c-009",
+      "change_type": "modified",
+      "old_section": "12 Governing Law",
+      "new_section": "12 Governing Law",
+      "old_text": "This Agreement is governed by the laws of the State of New York. The parties submit to the exclusive jurisdiction of the state and federal courts located in New York County, New York.",
+      "new_text": "This Agreement is governed by the laws of the State of Delaware. The parties submit to the exclusive jurisdiction of the state and federal courts located in New Castle County, Delaware.",
+      "similarity": 0.882,
+      "inline_diff": "Governing Law. This Agreement is governed by the laws of the State of [-New York.-] {+Delaware.+} The parties submit to the exclusive jurisdiction of the state and federal courts located in New [-York-] {+Castle+} County, [-New York.-] {+Delaware.+}",
+      "risk_level": "high",
+      "category": "governing_law",
+      "explanation": "Governing law changes from New York to Delaware, and exclusive jurisdiction moves from New York County courts to New Castle County, Delaware. This changes the law used to interpret the Agreement and forces any litigation into Delaware. That appears to suit Provider, which is based in Wilmington, and to burden Customer, which is based in Brooklyn, with travel costs and the need for local counsel. Differences between the two states' laws could also affect how limitations and other terms are enforced.",
+      "affected_party": "Customer",
+      "recommendation": "Push back to New York law and venue, or propose a neutral venue or a defendant's-home-forum clause. Have counsel check for any material differences under Delaware law."
+    },
+    {
+      "change_id": "c-010",
+      "change_type": "modified",
+      "old_section": "13 Notices",
+      "new_section": "13 Notices",
+      "old_text": "Notices must be in writing and sent to the addresses below. Provider: 400 Market Street, Suite 12, Wilmington, DE 19801. Customer: 75 Harbor Lane, Brooklyn, NY 11201.",
+      "new_text": "Notices must be in writing and sent to the addresses below. Provider: 1200 Orange Street, Floor 3, Wilmington, DE 19801. Customer: 75 Harbor Lane, Brooklyn, NY 11201.",
+      "similarity": 0.857,
+      "inline_diff": "Notices. Notices must be in writing and sent to the addresses below. Provider: [-400 Market-] {+1200 Orange+} Street, [-Suite 12,-] {+Floor 3,+} Wilmington, DE 19801. Customer: 75 Harbor Lane, Brooklyn, NY 11201.",
+      "risk_level": "low",
+      "category": "administrative",
+      "explanation": "This updates Provider's notice address only. Notice obligations are otherwise unchanged.",
+      "affected_party": "neither",
+      "recommendation": "Confirm that the new Provider address is correct and update internal records so future notices are validly served."
+    }
+  ]
+}

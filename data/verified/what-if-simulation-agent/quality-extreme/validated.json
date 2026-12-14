@@ -1,0 +1,97 @@
+{
+  "step": "validate-data-shape",
+  "mode": "sample",
+  "schema_version": "1",
+  "record_count": 4,
+  "required_fields_present": true,
+  "missing_fields": [],
+  "parse_errors": 0,
+  "contract": {
+    "source": "the workflow's Parse & Validate Input node",
+    "required_fields": [],
+    "defaults": "every field has one",
+    "rules": [
+      "revenue_growth must be between -1.0 and 20.0",
+      "sentiment_score must be 0–1",
+      "risk_appetite must be low | medium | high",
+      "pe_ratio must be positive",
+      "debt_equity must be positive"
+    ],
+    "addition": "numeric fields must be finite"
+  },
+  "accepted": [
+    {
+      "id": "q09-pe-four-hundred",
+      "source": "data/raw/what-if-simulation-agent/sample/quality-extreme/q09-pe-four-hundred.json",
+      "request": {
+        "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+        "company": "Fathom Rail",
+        "ticker": "FTR",
+        "revenue_growth": 0.4,
+        "sentiment_score": 0.7,
+        "risk_appetite": "high",
+        "time_horizon": "1year",
+        "current_price": 212,
+        "pe_ratio": 400,
+        "debt_equity": 0.8,
+        "market_cap_billions": 25
+      },
+      "defaulted_fields": []
+    },
+    {
+      "id": "q10-growth-nineteen-and-debt-eight",
+      "source": "data/raw/what-if-simulation-agent/sample/quality-extreme/q10-growth-nineteen-and-debt-eight.json",
+      "request": {
+        "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+        "company": "Gale Harbour",
+        "ticker": "GLH",
+        "revenue_growth": 19.5,
+        "sentiment_score": 0.9,
+        "risk_appetite": "medium",
+        "time_horizon": "5year",
+        "current_price": 5.5,
+        "pe_ratio": 30,
+        "debt_equity": 8.0,
+        "market_cap_billions": 0.4
+      },
+      "defaulted_fields": []
+    },
+    {
+      "id": "q11-zeros-and-text",
+      "source": "data/raw/what-if-simulation-agent/sample/quality-extreme/q11-zeros-and-text.json",
+      "request": {
+        "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+        "company": "Hollow Peak",
+        "ticker": "HLP",
+        "revenue_growth": "0.12",
+        "sentiment_score": "0.5",
+        "risk_appetite": "low",
+        "time_horizon": "1year",
+        "current_price": 0,
+        "pe_ratio": 0,
+        "debt_equity": 0.3,
+        "market_cap_billions": 0
+      },
+      "defaulted_fields": []
+    },
+    {
+      "id": "q12-sitting-on-thresholds",
+      "source": "data/raw/what-if-simulation-agent/sample/quality-extreme/q12-sitting-on-thresholds.json",
+      "request": {
+        "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+        "company": "Ivory Basin",
+        "ticker": "IVB",
+        "revenue_growth": 0.1,
+        "sentiment_score": 0.4,
+        "risk_appetite": "medium",
+        "time_horizon": "1year",
+        "current_price": 60,
+        "pe_ratio": 28,
+        "debt_equity": 0.6,
+        "market_cap_billions": 8
+      },
+      "defaulted_fields": []
+    }
+  ],
+  "rejected": []
+}

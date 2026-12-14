@@ -1,0 +1,113 @@
+{
+ "recipe": "what-if-simulation-agent",
+ "set": "quality-extreme",
+ "source_name": "Simulation request webhook (stood in for by invented sample requests)",
+ "source_type": "sample fixtures (invented simulation requests, shaped as the workflow's webhook receives them)",
+ "fetched_at": "2026-10-17",
+ "sample_mode": true,
+ "record_count": 4,
+ "records": [
+  {
+   "file": "quality-extreme/q09-pe-four-hundred.json",
+   "sha256": "5ab7a96fd8d32c00814f4a7926ffac6ddc6366cde781d4a22ce1539249d5efbb",
+   "manifest": "quality-manifest.json",
+   "kind": "",
+   "top_level_type": "object",
+   "body": {
+    "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+    "company": "Fathom Rail",
+    "ticker": "FTR",
+    "revenue_growth": 0.4,
+    "sentiment_score": 0.7,
+    "risk_appetite": "high",
+    "time_horizon": "1year",
+    "current_price": 212,
+    "pe_ratio": 400,
+    "debt_equity": 0.8,
+    "market_cap_billions": 25
+   }
+  },
+  {
+   "file": "quality-extreme/q10-growth-nineteen-and-debt-eight.json",
+   "sha256": "765cebc90519ceb77577bb068255e41bdc263156c5618b6a79b28728e882e644",
+   "manifest": "quality-manifest.json",
+   "kind": "",
+   "top_level_type": "object",
+   "body": {
+    "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+    "company": "Gale Harbour",
+    "ticker": "GLH",
+    "revenue_growth": 19.5,
+    "sentiment_score": 0.9,
+    "risk_appetite": "medium",
+    "time_horizon": "5year",
+    "current_price": 5.5,
+    "pe_ratio": 30,
+    "debt_equity": 8.0,
+    "market_cap_billions": 0.4
+   }
+  },
+  {
+   "file": "quality-extreme/q11-zeros-and-text.json",
+   "sha256": "f6acfa2e9cabc15906d78e54a6d4c2e174b1ed188bcb027d5470ca4cbb2f5955",
+   "manifest": "quality-manifest.json",
+   "kind": "",
+   "top_level_type": "object",
+   "body": {
+    "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+    "company": "Hollow Peak",
+    "ticker": "HLP",
+    "revenue_growth": "0.12",
+    "sentiment_score": "0.5",
+    "risk_appetite": "low",
+    "time_horizon": "1year",
+    "current_price": 0,
+    "pe_ratio": 0,
+    "debt_equity": 0.3,
+    "market_cap_billions": 0
+   }
+  },
+  {
+   "file": "quality-extreme/q12-sitting-on-thresholds.json",
+   "sha256": "e3deeb6f3bd6e61adfe8f5486f5007ba6fea68dabf27d1ab129d1c9714418570",
+   "manifest": "quality-manifest.json",
+   "kind": "",
+   "top_level_type": "object",
+   "body": {
+    "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+    "company": "Ivory Basin",
+    "ticker": "IVB",
+    "revenue_growth": 0.1,
+    "sentiment_score": 0.4,
+    "risk_appetite": "medium",
+    "time_horizon": "1year",
+    "current_price": 60,
+    "pe_ratio": 28,
+    "debt_equity": 0.6,
+    "market_cap_billions": 8
+   }
+  }
+ ],
+ "rejects": [],
+ "file_ledger": {
+  "note": "File names, extensions and the top-level JSON type only. What a request means is judged by step 3 and the set by step 4; this ledger never looks inside.",
+  "files_in_folder": 4,
+  "files_by_extension": {
+   ".json": 4
+  },
+  "top_level_types": {
+   "object": 4
+  },
+  "files_not_ingested": []
+ },
+ "follows_step_1": {
+  "found": true,
+  "file": "logs/what-if-simulation-agent-provenance-2026-10-17.json",
+  "readable": true,
+  "node_table_match": true,
+  "chain_match": true,
+  "fixtures_ok": true,
+  "checked_at": "2026-10-17T12:00:00+00:00",
+  "approval_state": "none (sample mode; no live action requested)"
+ }
+}

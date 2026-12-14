@@ -1,0 +1,9 @@
+# Run-log entry, 2026-12-06: What-If Simulation Agent, steps 2, 4 and 6 and a run audit (sample mode)
+
+Written as its own file because this change does not edit any existing file, including `logs/RUN_LOG.md`. A maintainer may paste it there.
+
+- **Recipe:** `recipes/what-if-simulation-agent.md` (status DRAFT, unchanged; steps 2, 4 and 6 still carry `[TODO: DEV]` in the recipe text).
+- **Added:** the step 2, step 4 and step 6 scripts, a run audit, three self-tests, three invented quality fixture sets with their own manifest, step 2 outputs for five sets, step 3 and step 4 outputs for the new sets, step 4 outputs for the clean set, one step 5 run on `quality-duplicate`, two step 6 reports and agent logs (clean and `quality-duplicate`), five run audits and a summary, and `README-steps-2-4-6-and-run-audit.md`.
+- **Inputs:** the invented sample corpus under `data/raw/what-if-simulation-agent/sample/`; the run envelope (declared 2026-10-17, sample mode, no live calls, network or database writes).
+- **Result:** step 2 ingested 36 of 37 files over five sets (one truncated file rejected as not valid JSON); step 4 on the clean set verified 15 of 15 with 10 flags, and on `quality-duplicate` rejected both ALD requests and collapsed one repeated BFS request; the run audit made 170 comparisons over five sets, 113 agree, 0 differ, 57 not available; self-tests 38 of 38, 29 of 29 and 44 of 44 as expected; reports, logs and audits byte-identical on rerun with `--now` pinned; `node scripts/conformance.mjs` and `node scripts/manifest-check.mjs` pass.
+- **Open:** the recipe text and status fields are not edited (see the README's seams); no gate cleared, no live call made, no approval record; `snickerdoodle check what-if-simulation-agent` lists 15 new `built-not-documented` flags for the new scripts' options (rows to add are in the README).

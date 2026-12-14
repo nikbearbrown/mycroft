@@ -1,0 +1,501 @@
+{
+ "A_one_at_a_time_from_the_middle_request": {
+  "company": {
+   "distinct_confidences": 1,
+   "distinct_recommendations": [
+    "HOLD"
+   ],
+   "distinct_return_estimates": 1,
+   "distinct_scores": 1,
+   "values_tried": 3
+  },
+  "current_price": {
+   "distinct_confidences": 1,
+   "distinct_recommendations": [
+    "HOLD"
+   ],
+   "distinct_return_estimates": 1,
+   "distinct_scores": 1,
+   "values_tried": 501
+  },
+  "debt_equity": {
+   "distinct_confidences": 2,
+   "distinct_recommendations": [
+    "HOLD"
+   ],
+   "distinct_return_estimates": 1,
+   "distinct_scores": 1,
+   "values_tried": 2001
+  },
+  "market_cap_billions": {
+   "distinct_confidences": 1,
+   "distinct_recommendations": [
+    "HOLD"
+   ],
+   "distinct_return_estimates": 1,
+   "distinct_scores": 1,
+   "values_tried": 501
+  },
+  "pe_ratio": {
+   "distinct_confidences": 2,
+   "distinct_recommendations": [
+    "HOLD",
+    "SELL"
+   ],
+   "distinct_return_estimates": 2,
+   "distinct_scores": 2,
+   "values_tried": 2001
+  },
+  "revenue_growth": {
+   "distinct_confidences": 42,
+   "distinct_recommendations": [
+    "BUY",
+    "HOLD",
+    "SELL"
+   ],
+   "distinct_return_estimates": 35,
+   "distinct_scores": 153,
+   "values_tried": 2101
+  },
+  "risk_appetite": {
+   "distinct_confidences": 2,
+   "distinct_recommendations": [
+    "HOLD",
+    "SELL"
+   ],
+   "distinct_return_estimates": 2,
+   "distinct_scores": 2,
+   "values_tried": 3
+  },
+  "sentiment_score": {
+   "distinct_confidences": 18,
+   "distinct_recommendations": [
+    "HOLD",
+    "SELL"
+   ],
+   "distinct_return_estimates": 13,
+   "distinct_scores": 65,
+   "values_tried": 1001
+  },
+  "ticker": {
+   "distinct_confidences": 1,
+   "distinct_recommendations": [
+    "HOLD"
+   ],
+   "distinct_return_estimates": 1,
+   "distinct_scores": 1,
+   "values_tried": 3
+  },
+  "time_horizon": {
+   "distinct_confidences": 1,
+   "distinct_recommendations": [
+    "HOLD"
+   ],
+   "distinct_return_estimates": 3,
+   "distinct_scores": 1,
+   "values_tried": 3
+  }
+ },
+ "B_curves_at_named_points": {
+  "debt_equity": {
+   "0": {
+    "conf": 61.0,
+    "rec": "HOLD",
+    "ret": "-3%",
+    "score": 2.82
+   },
+   "0.5": {
+    "conf": 61.0,
+    "rec": "HOLD",
+    "ret": "-3%",
+    "score": 2.82
+   },
+   "0.8": {
+    "conf": 61.0,
+    "rec": "HOLD",
+    "ret": "-3%",
+    "score": 2.82
+   },
+   "1.5": {
+    "conf": 55.0,
+    "rec": "HOLD",
+    "ret": "-3%",
+    "score": 2.82
+   },
+   "20": {
+    "conf": 55.0,
+    "rec": "HOLD",
+    "ret": "-3%",
+    "score": 2.82
+   },
+   "5": {
+    "conf": 55.0,
+    "rec": "HOLD",
+    "ret": "-3%",
+    "score": 2.82
+   }
+  },
+  "pe_ratio": {
+   "0": {
+    "conf": 61.0,
+    "rec": "HOLD",
+    "ret": "-3%",
+    "score": 2.82
+   },
+   "150": {
+    "conf": 53.0,
+    "rec": "SELL",
+    "ret": "-11%",
+    "score": 2.4
+   },
+   "2000": {
+    "conf": 53.0,
+    "rec": "SELL",
+    "ret": "-11%",
+    "score": 2.4
+   },
+   "25": {
+    "conf": 61.0,
+    "rec": "HOLD",
+    "ret": "-3%",
+    "score": 2.82
+   },
+   "40": {
+    "conf": 61.0,
+    "rec": "HOLD",
+    "ret": "-3%",
+    "score": 2.82
+   },
+   "40.01": {
+    "conf": 53.0,
+    "rec": "SELL",
+    "ret": "-11%",
+    "score": 2.4
+   },
+   "400": {
+    "conf": 53.0,
+    "rec": "SELL",
+    "ret": "-11%",
+    "score": 2.4
+   },
+   "80": {
+    "conf": 53.0,
+    "rec": "SELL",
+    "ret": "-11%",
+    "score": 2.4
+   }
+  },
+  "revenue_growth": {
+   "0.0999": {
+    "conf": 50.0,
+    "rec": "SELL",
+    "ret": "-19%",
+    "score": 1.92
+   },
+   "0.1": {
+    "conf": 59.0,
+    "rec": "SELL",
+    "ret": "-4%",
+    "score": 2.76
+   },
+   "0.15": {
+    "conf": 61.0,
+    "rec": "HOLD",
+    "ret": "-3%",
+    "score": 2.82
+   },
+   "0.25": {
+    "conf": 62.0,
+    "rec": "HOLD",
+    "ret": "+4%",
+    "score": 3.24
+   },
+   "0.5": {
+    "conf": 72.0,
+    "rec": "HOLD",
+    "ret": "+10%",
+    "score": 3.54
+   },
+   "0.9": {
+    "conf": 88.0,
+    "rec": "BUY",
+    "ret": "+18%",
+    "score": 4.02
+   },
+   "1": {
+    "conf": 91.0,
+    "rec": "BUY",
+    "ret": "+20%",
+    "score": 4.11
+   },
+   "10": {
+    "conf": 91.0,
+    "rec": "BUY",
+    "ret": "+20%",
+    "score": 4.11
+   },
+   "19.5": {
+    "conf": 91.0,
+    "rec": "BUY",
+    "ret": "+20%",
+    "score": 4.11
+   },
+   "2": {
+    "conf": 91.0,
+    "rec": "BUY",
+    "ret": "+20%",
+    "score": 4.11
+   },
+   "20": {
+    "conf": 91.0,
+    "rec": "BUY",
+    "ret": "+20%",
+    "score": 4.11
+   },
+   "5": {
+    "conf": 91.0,
+    "rec": "BUY",
+    "ret": "+20%",
+    "score": 4.11
+   }
+  }
+ },
+ "C_seeded_random_requests": {
+  "can_move_recommendation": {
+   "company": 0,
+   "current_price": 0,
+   "debt_equity": 19,
+   "market_cap_billions": 0,
+   "pe_ratio": 130,
+   "revenue_growth": 300,
+   "risk_appetite": 121,
+   "sentiment_score": 260,
+   "ticker": 0,
+   "time_horizon": 0
+  },
+  "can_move_score": {
+   "company": 0,
+   "current_price": 0,
+   "debt_equity": 47,
+   "market_cap_billions": 0,
+   "pe_ratio": 269,
+   "revenue_growth": 300,
+   "risk_appetite": 194,
+   "sentiment_score": 300,
+   "ticker": 0,
+   "time_horizon": 0
+  },
+  "n": 300,
+  "ranges": "growth -0.2..1.0, sentiment 0..1, P/E 5..120, debt/equity 0..3, price 1..500, market cap 0.1..300; risk and horizon drawn from their allowed values",
+  "seed": 34
+ },
+ "D_fields_the_workflow_code_reads": {
+  "\u2696\ufe0f Sim 2 \u2014 Risk Appetite Simulator": {
+   "debt_equity": 1,
+   "pe_ratio": 1,
+   "revenue_growth": 1,
+   "risk_appetite": 1,
+   "sentiment_score": 1
+  },
+  "\ud83c\udfaf Sim 3 \u2014 Threshold Break Simulator": {
+   "revenue_growth": 1,
+   "sentiment_score": 1
+  },
+  "\ud83d\udcc8 Sim 1 \u2014 Growth vs Sentiment Tradeoff": {
+   "revenue_growth": 1,
+   "sentiment_score": 1
+  },
+  "\ud83d\udcca Build Final Response": {
+   "company": 1,
+   "current_price": 1,
+   "market_cap_billions": 1,
+   "risk_appetite": 1,
+   "ticker": 1,
+   "time_horizon": 1
+  },
+  "\ud83d\udcdd Build AI Prompt": {
+   "company": 2,
+   "current_price": 1,
+   "debt_equity": 1,
+   "market_cap_billions": 1,
+   "pe_ratio": 1,
+   "revenue_growth": 1,
+   "risk_appetite": 2,
+   "sentiment_score": 1,
+   "ticker": 1,
+   "time_horizon": 1
+  },
+  "\ud83d\udd04 Parse Groq Response": {},
+  "\ud83d\udd0d Parse & Validate Input": {
+   "company": 1,
+   "current_price": 1,
+   "debt_equity": 2,
+   "market_cap_billions": 1,
+   "pe_ratio": 2,
+   "revenue_growth": 3,
+   "risk_appetite": 2,
+   "sentiment_score": 3,
+   "ticker": 1,
+   "time_horizon": 3
+  },
+  "\ud83d\uddc4\ufe0f Prepare DB Record": {
+   "company": 1,
+   "current_price": 1,
+   "debt_equity": 1,
+   "market_cap_billions": 1,
+   "pe_ratio": 1,
+   "revenue_growth": 1,
+   "risk_appetite": 1,
+   "sentiment_score": 1,
+   "ticker": 1,
+   "time_horizon": 1
+  },
+  "\ud83e\udde0 Aggregate & Score All Simulations": {
+   "debt_equity": 2,
+   "pe_ratio": 2,
+   "revenue_growth": 2,
+   "time_horizon": 2
+  }
+ },
+ "E_declared_against_measured": {
+  "rows": {
+   "company": {
+    "declared_sim2_weight": "none",
+    "moves_recommendation_in": 0,
+    "moves_score_in": 0,
+    "of": 300
+   },
+   "current_price": {
+    "declared_sim2_weight": "none",
+    "moves_recommendation_in": 0,
+    "moves_score_in": 0,
+    "of": 300
+   },
+   "debt_equity": {
+    "declared_sim2_weight": 0.2,
+    "moves_recommendation_in": 19,
+    "moves_score_in": 47,
+    "of": 300
+   },
+   "market_cap_billions": {
+    "declared_sim2_weight": "none",
+    "moves_recommendation_in": 0,
+    "moves_score_in": 0,
+    "of": 300
+   },
+   "pe_ratio": {
+    "declared_sim2_weight": 0.25,
+    "moves_recommendation_in": 130,
+    "moves_score_in": 269,
+    "of": 300
+   },
+   "revenue_growth": {
+    "declared_sim2_weight": 0.3,
+    "moves_recommendation_in": 300,
+    "moves_score_in": 300,
+    "of": 300
+   },
+   "risk_appetite": {
+    "declared_sim2_weight": "none",
+    "moves_recommendation_in": 121,
+    "moves_score_in": 194,
+    "of": 300
+   },
+   "sentiment_score": {
+    "declared_sim2_weight": 0.25,
+    "moves_recommendation_in": 260,
+    "moves_score_in": 300,
+    "of": 300
+   },
+   "ticker": {
+    "declared_sim2_weight": "none",
+    "moves_recommendation_in": 0,
+    "moves_score_in": 0,
+    "of": 300
+   },
+   "time_horizon": {
+    "declared_sim2_weight": "none",
+    "moves_recommendation_in": 0,
+    "moves_score_in": 0,
+    "of": 300
+   }
+  },
+  "sim2_band_cuts": [
+   0.8,
+   0.55,
+   0.3
+  ],
+  "sim2_criteria": [
+   "Revenue Growth",
+   "Market Sentiment",
+   "P/E Ratio",
+   "Debt / Equity"
+  ],
+  "sim2_criterion_weights": {
+   "debt_equity": 0.2,
+   "pe_ratio": 0.25,
+   "revenue_growth": 0.3,
+   "sentiment_score": 0.25
+  },
+  "simulation_weights": {
+   "sim1": 0.45,
+   "sim2": 0.35,
+   "sim3": 0.2
+  }
+ },
+ "F_step4_counting": {
+  "leaves_out_the_five_fields_that_never_moved_the_verdict": {
+   "count": 5,
+   "defaulted": [
+    "company",
+    "ticker",
+    "time_horizon",
+    "current_price",
+    "market_cap_billions"
+   ],
+   "flagged_many_defaults": true
+  },
+  "leaves_out_the_four_numbers_that_can": {
+   "count": 4,
+   "defaulted": [
+    "revenue_growth",
+    "sentiment_score",
+    "pe_ratio",
+    "debt_equity"
+   ],
+   "flagged_many_defaults": false
+  },
+  "line": 5
+ },
+ "grouping": {
+  "company": "never",
+  "current_price": "never",
+  "debt_equity": "step",
+  "market_cap_billions": "never",
+  "pe_ratio": "step",
+  "revenue_growth": "dial",
+  "risk_appetite": "step",
+  "sentiment_score": "dial",
+  "ticker": "never",
+  "time_horizon": "never"
+ },
+ "grouping_rule": "ours: never = 0 requests where the field changed the score; dial = 10+ different scores at the middle request; step = otherwise",
+ "inputs_sha256": {
+  "data/mycroft-main/n8n-workflows/originals/n8n_Workflows/What-If_Simulation_Agent/What-If Simulation Agent.json": "c3aed9498eecca85d0d92fc439d092771250cb4fc505271a5aefeb57572a50ba",
+  "scripts/gigo/what-if-simulation-agent-transform-quality-check.py": "84efbd2942422c215f252960b7e529b480888b18f1babd8949a87a6e7e6df314",
+  "scripts/tools/what-if-simulation-agent-run-approved-tools.py": "9a56576aea333363d18d6940c0356a78c12177ddcafbcd9f61139f1c442665dd"
+ },
+ "middle_request": {
+  "company": "Test Co",
+  "current_price": 100,
+  "debt_equity": 0.5,
+  "market_cap_billions": 10,
+  "pe_ratio": 25,
+  "revenue_growth": 0.15,
+  "risk_appetite": "medium",
+  "sentiment_score": 0.5,
+  "ticker": "TST",
+  "time_horizon": "1year"
+ },
+ "procedure": "one field at a time; every other field held at the middle request (A, B) or at a seeded random valid request (C); sample mode, no live call"
+}

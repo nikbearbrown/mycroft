@@ -1,0 +1,150 @@
+{
+ "workflow": "What-If Simulation Agent",
+ "run_id": "what-if-simulation-agent-2026-12-06",
+ "mode": "sample",
+ "steps_completed": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "records_seen": 15,
+ "rejects": [],
+ "duplicates": [],
+ "flags": [
+  {
+   "id": "c01-strong-buy-on-the-thresholds",
+   "code": "THRESHOLD_EDGE",
+   "severity": "low",
+   "detail": "on a Sim 1 threshold: revenue_growth=0.25, sentiment_score=0.65; one rounding difference changes the signal"
+  },
+  {
+   "id": "c04-hold-on-both-lower-thresholds",
+   "code": "THRESHOLD_EDGE",
+   "severity": "low",
+   "detail": "on a Sim 1 threshold: revenue_growth=0.1, sentiment_score=0.4; one rounding difference changes the signal"
+  },
+  {
+   "id": "c06-empty-body-all-defaults",
+   "code": "NO_TICKER",
+   "severity": "medium",
+   "detail": "the request names no ticker; the workflow supplied \"N/A\""
+  },
+  {
+   "id": "c06-empty-body-all-defaults",
+   "code": "NO_COMPANY",
+   "severity": "medium",
+   "detail": "the request names no company; the workflow supplied \"Unknown Company\""
+  },
+  {
+   "id": "c06-empty-body-all-defaults",
+   "code": "MANY_DEFAULTS",
+   "severity": "high",
+   "detail": "10 of 10 fields were supplied by the workflow (company, ticker, revenue_growth, sentiment_score, risk_appetite, time_horizon, current_price, pe_ratio, debt_equity, market_cap_billions); line: 5 or more"
+  },
+  {
+   "id": "c08-text-numbers-and-mixed-case",
+   "code": "TEXT_NUMBER",
+   "severity": "low",
+   "detail": "sent as text: revenue_growth='0.18', sentiment_score='0.55', current_price='52.10', pe_ratio='30', debt_equity='0.9', market_cap_billions='9'"
+  },
+  {
+   "id": "c09-unknown-horizon-and-blank-name",
+   "code": "NO_TICKER",
+   "severity": "medium",
+   "detail": "the request names no ticker; the workflow supplied \"N/A\""
+  },
+  {
+   "id": "c09-unknown-horizon-and-blank-name",
+   "code": "NO_COMPANY",
+   "severity": "medium",
+   "detail": "the request names no company; the workflow supplied \"Unknown Company\""
+  },
+  {
+   "id": "c09-unknown-horizon-and-blank-name",
+   "code": "HORIZON_COERCED",
+   "severity": "medium",
+   "detail": "time_horizon 'weekly' is not one of 3month, 1year, 5year; the workflow used 1year"
+  },
+  {
+   "id": "c12-zero-values-are-values",
+   "code": "ZERO_VALUE",
+   "severity": "medium",
+   "detail": "current_price, pe_ratio, market_cap_billions is exactly 0; the workflow keeps a zero as a value"
+  }
+ ],
+ "stop_conditions": [
+  {
+   "condition": "credentials, keys, database destinations, emails or tokens hardcoded",
+   "triggered": false,
+   "evidence": "scanned 22 files (this recipe's scripts, the envelope, the recipe) for key/secret/token/password assignments: none found"
+  },
+  {
+   "condition": "live calls, writes, notifications, trades or publication without approval",
+   "triggered": false,
+   "evidence": "envelope mode 'sample', live_calls False, network False, database_writes False; no approval record at logs/gate-decisions/what-if-simulation-agent-approval.json; step 5's live handoffs 🤖 Groq — Generate Investment Insights: approved_for_live_action False, 💾 Save to PostgreSQL: approved_for_live_action False"
+  },
+  {
+   "condition": "required local source data missing and no approved live path",
+   "triggered": false,
+   "evidence": "step 3 and step 4 outputs present for set 'clean'; step 5 results present"
+  },
+  {
+   "condition": "outputs omit provenance or make unsupported analytical claims",
+   "triggered": false,
+   "evidence": "every figure below names the file it came from; findings are labelled verified or inferred; all fifteen sections are present"
+  }
+ ],
+ "todo_items": [
+  {
+   "step": 2,
+   "name": "Ingest declared inputs",
+   "text": "[TODO: DEV] marker still in the recipe text"
+  },
+  {
+   "step": 4,
+   "name": "Transform and quality check",
+   "text": "[TODO: DEV] marker still in the recipe text"
+  },
+  {
+   "step": 6,
+   "name": "Produce human report",
+   "text": "[TODO: DEV] marker still in the recipe text"
+  }
+ ],
+ "source_files": [
+  "data/mycroft-main/n8n-workflows/originals/n8n_Workflows/What-If_Simulation_Agent/What-If Simulation Agent.json",
+  "data/raw/what-if-simulation-agent/run-envelope.json",
+  "data/raw/what-if-simulation-agent/sample/clean/c01-strong-buy-on-the-thresholds.json",
+  "data/raw/what-if-simulation-agent/sample/clean/c02-growth-ignored-by-the-market.json",
+  "data/raw/what-if-simulation-agent/sample/clean/c03-bubble-risk.json",
+  "data/raw/what-if-simulation-agent/sample/clean/c04-hold-on-both-lower-thresholds.json",
+  "data/raw/what-if-simulation-agent/sample/clean/c05-both-bearish.json",
+  "data/raw/what-if-simulation-agent/sample/clean/c06-empty-body-all-defaults.json",
+  "data/raw/what-if-simulation-agent/sample/clean/c07-webhook-body-wrapper.json",
+  "data/raw/what-if-simulation-agent/sample/clean/c08-text-numbers-and-mixed-case.json",
+  "data/raw/what-if-simulation-agent/sample/clean/c09-unknown-horizon-and-blank-name.json",
+  "data/raw/what-if-simulation-agent/sample/clean/c10-rounding-ties-js-vs-python.json",
+  "data/raw/what-if-simulation-agent/sample/clean/c11-aggressive-on-its-limits.json",
+  "data/raw/what-if-simulation-agent/sample/clean/c12-zero-values-are-values.json",
+  "data/raw/what-if-simulation-agent/sample/clean/c13-another-tie-65-and-a-half.json",
+  "data/raw/what-if-simulation-agent/sample/clean/c14-low-growth-middling-sentiment.json",
+  "data/raw/what-if-simulation-agent/sample/clean/c15-medium-growth-high-sentiment.json"
+ ],
+ "gate_decisions": [],
+ "generated_at": "2026-12-06T12:00:00+00:00",
+ "raw_output_paths": [
+  "data/raw/what-if-simulation-agent/sample/clean",
+  "data/raw/what-if-simulation-agent/ingest/clean/ingested.json"
+ ],
+ "verified_output_paths": [
+  "data/verified/what-if-simulation-agent/clean/validated.json",
+  "data/verified/what-if-simulation-agent/clean/validate-audit.md",
+  "data/verified/what-if-simulation-agent/clean/quality-checked.json",
+  "data/verified/what-if-simulation-agent/clean/quality-audit.md",
+  "data/verified/what-if-simulation-agent/clean/simulation-results.json"
+ ],
+ "report_path": "reports/generated/what-if-simulation-agent-2026-12-06.md"
+}

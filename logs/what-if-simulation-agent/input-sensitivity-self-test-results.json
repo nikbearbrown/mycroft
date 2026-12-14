@@ -1,0 +1,140 @@
+{
+ "recipe": "what-if-simulation-agent",
+ "step": "input sensitivity map",
+ "checks": [
+  {
+   "section": "A committed run",
+   "ran": "the map with --no-write on the repository",
+   "saw": "exit 0; says nothing written: True",
+   "expected": "exit 0, prints a one-line summary, writes nothing",
+   "as_expected": true
+  },
+  {
+   "section": "A committed run",
+   "ran": "a fresh 300-request run into a scratch folder",
+   "saw": "exit 0; byte-identical to the committed .md and .json: True",
+   "expected": "exit 0; the committed outputs are what the script writes (idempotent)",
+   "as_expected": true
+  },
+  {
+   "section": "B invariants",
+   "ran": "the map twice on the scratch copy (40 requests)",
+   "saw": "exits 0/0; the two runs are byte-identical: True",
+   "expected": "exit 0 both; identical output (seeded, no clock)",
+   "as_expected": true
+  },
+  {
+   "section": "B invariants",
+   "ran": "which fields the map groups as never",
+   "saw": "['company', 'current_price', 'market_cap_billions', 'ticker', 'time_horizon']",
+   "expected": "exactly ['company', 'current_price', 'market_cap_billions', 'ticker', 'time_horizon']: the workflow's Sim 1, Sim 2, Sim 3 and aggregate code never read price, market cap, company or ticker, and the horizon only scales return estimates",
+   "as_expected": true
+  },
+  {
+   "section": "B invariants",
+   "ran": "the human report's wording",
+   "saw": "says 'does not say pass': True; contains a verdict word (PASS/FAIL/wrong): False",
+   "expected": "describes only; never a verdict",
+   "as_expected": true
+  },
+  {
+   "section": "B invariants",
+   "ran": "--no-write with an --out-dir",
+   "saw": "the folder was created: False",
+   "expected": "nothing is created or written",
+   "as_expected": true
+  },
+  {
+   "section": "B invariants",
+   "ran": "every file the map reads (port, step 4, workflow, recipe), hashed before the runs and after them",
+   "saw": "unchanged: True",
+   "expected": "unchanged: the map only reads its inputs",
+   "as_expected": true
+  },
+  {
+   "section": "C pe-cut",
+   "ran": "the balanced investor's P/E limit moved from 40 to 60 in a scratch port",
+   "saw": "P/E 40.01 same as 40: True; P/E 80 differs from 40: True; growth's counts unchanged: True",
+   "expected": "the step leaves 40 (40.01 gives the same answer as 40), P/E 80 now differs from 40, and growth's counts do not change",
+   "as_expected": true
+  },
+  {
+   "section": "C price-counts",
+   "ran": "a scratch aggregate that adds one point to the raw score when the price is over 1000",
+   "saw": "price can change the score in 40 of 40; company and ticker still 0: True; price grouped as step",
+   "expected": "price's count becomes greater than 0 (the sweep crosses 1000) and it is no longer grouped as never; company and ticker stay 0",
+   "as_expected": true
+  },
+  {
+   "section": "C horizon-flat",
+   "ran": "the horizon multiplier fixed at 1.0 in a scratch aggregate",
+   "saw": "horizon: 1 different return estimate(s), 1 different score(s); baseline had 3",
+   "expected": "the three horizons now give one return estimate (the baseline gives three) and still one score",
+   "as_expected": true
+  },
+  {
+   "section": "C seed",
+   "ran": "a different seed (7) with the same 40 requests",
+   "saw": "exit 0; sections A and B unchanged: True; never-set unchanged: True",
+   "expected": "A and B do not depend on the seed; the fields that never move the score stay the same five",
+   "as_expected": true
+  },
+  {
+   "section": "C step4-line",
+   "ran": "step 4's DEFAULT_LINE changed from 5 to 4 in a scratch copy",
+   "saw": "line 4; both requests flagged: True",
+   "expected": "section F follows step 4's own function: line 4, and the request that leaves out four fields is now flagged too",
+   "as_expected": true
+  },
+  {
+   "section": "C workflow-weight",
+   "ran": "the workflow's Sim 2 debt/equity criterion weight changed from 0.20 to 0.10 in a scratch copy",
+   "saw": "declared debt/equity weight 0.1; measured count 3 (baseline 3)",
+   "expected": "the declared column reads 0.1 (it is read from the workflow, not typed in) and the measured count, which runs the port, does not change",
+   "as_expected": true
+  },
+  {
+   "section": "C workflow-read",
+   "ran": "a comment 'data.pe_ratio' appended to the workflow's Sim 1 JavaScript in a scratch copy",
+   "saw": "Sim 1 node reads: {'pe_ratio': 1, 'revenue_growth': 1, 'sentiment_score': 1}",
+   "expected": "section D now lists pe_ratio (1 read) under the Sim 1 node: it follows the workflow's text",
+   "as_expected": true
+  },
+  {
+   "section": "C no-workflow",
+   "ran": "the workflow file removed from a scratch copy",
+   "saw": "exit 0; D: not available; E: not available; A and C unchanged: True",
+   "expected": "D and E say 'not available'; A, B, C and F, which run the port, are unaffected",
+   "as_expected": true
+  },
+  {
+   "section": "D trunc-wf",
+   "ran": "the workflow truncated",
+   "saw": "exit 1; message has 'does not parse': True; wrote output: False",
+   "expected": "exit 1, says 'does not parse', writes nothing",
+   "as_expected": true
+  },
+  {
+   "section": "D no-port",
+   "ran": "the step-5 port removed",
+   "saw": "exit 2; message has 'missing': True; wrote output: False",
+   "expected": "exit 2, says 'missing', writes nothing",
+   "as_expected": true
+  },
+  {
+   "section": "D zero-requests",
+   "ran": "--requests 0",
+   "saw": "exit 2; message has 'at least 1': True; wrote output: False",
+   "expected": "exit 2, says 'at least 1', writes nothing",
+   "as_expected": true
+  },
+  {
+   "section": "D badopt",
+   "ran": "an unknown option",
+   "saw": "exit 2",
+   "expected": "exit 2",
+   "as_expected": true
+  }
+ ],
+ "all_as_expected": true
+}

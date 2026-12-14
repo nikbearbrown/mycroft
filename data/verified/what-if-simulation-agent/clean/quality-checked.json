@@ -1,0 +1,364 @@
+{
+ "recipe": "what-if-simulation-agent",
+ "fixture_set": "clean",
+ "parameters": {
+  "DEFAULT_LINE": 5,
+  "PE_LINE": 150.0,
+  "DE_LINE": 5.0,
+  "GROWTH_LINE": 5.0,
+  "THRESHOLD_EDGES": {
+   "revenue_growth": [
+    0.25,
+    0.1
+   ],
+   "sentiment_score": [
+    0.65,
+    0.4
+   ]
+  },
+  "note": "ours, a judgment"
+ },
+ "record_count": 15,
+ "verified_count": 15,
+ "verified_records": [
+  {
+   "id": "c01-strong-buy-on-the-thresholds",
+   "source": "data/raw/what-if-simulation-agent/sample/clean/c01-strong-buy-on-the-thresholds.json",
+   "company": "Alder Instruments",
+   "ticker": "ALD",
+   "revenue_growth": 0.25,
+   "sentiment_score": 0.65,
+   "risk_appetite": "low",
+   "time_horizon": "1year",
+   "current_price": 48.2,
+   "pe_ratio": 22.0,
+   "debt_equity": 0.4,
+   "market_cap_billions": 6.5,
+   "supplied_by_workflow": [],
+   "quality_flags": [
+    "THRESHOLD_EDGE"
+   ]
+  },
+  {
+   "id": "c02-growth-ignored-by-the-market",
+   "source": "data/raw/what-if-simulation-agent/sample/clean/c02-growth-ignored-by-the-market.json",
+   "company": "Birchfield Systems",
+   "ticker": "BFS",
+   "revenue_growth": 0.3,
+   "sentiment_score": 0.3,
+   "risk_appetite": "high",
+   "time_horizon": "5year",
+   "current_price": 123.456,
+   "pe_ratio": 62.0,
+   "debt_equity": 1.2,
+   "market_cap_billions": 42.0,
+   "supplied_by_workflow": [],
+   "quality_flags": []
+  },
+  {
+   "id": "c03-bubble-risk",
+   "source": "data/raw/what-if-simulation-agent/sample/clean/c03-bubble-risk.json",
+   "company": "Cobalt Vale",
+   "ticker": "CVL",
+   "revenue_growth": 0.05,
+   "sentiment_score": 0.8,
+   "risk_appetite": "medium",
+   "time_horizon": "3month",
+   "current_price": 310.0,
+   "pe_ratio": 85.0,
+   "debt_equity": 1.4,
+   "market_cap_billions": 180.0,
+   "supplied_by_workflow": [],
+   "quality_flags": []
+  },
+  {
+   "id": "c04-hold-on-both-lower-thresholds",
+   "source": "data/raw/what-if-simulation-agent/sample/clean/c04-hold-on-both-lower-thresholds.json",
+   "company": "Dunmore Freight",
+   "ticker": "DMF",
+   "revenue_growth": 0.1,
+   "sentiment_score": 0.4,
+   "risk_appetite": "medium",
+   "time_horizon": "3month",
+   "current_price": 19.99,
+   "pe_ratio": 40.0,
+   "debt_equity": 0.8,
+   "market_cap_billions": 3.1,
+   "supplied_by_workflow": [],
+   "quality_flags": [
+    "THRESHOLD_EDGE"
+   ]
+  },
+  {
+   "id": "c05-both-bearish",
+   "source": "data/raw/what-if-simulation-agent/sample/clean/c05-both-bearish.json",
+   "company": "Elm Row Retail",
+   "ticker": "ELM",
+   "revenue_growth": -0.2,
+   "sentiment_score": 0.1,
+   "risk_appetite": "low",
+   "time_horizon": "1year",
+   "current_price": 7.5,
+   "pe_ratio": 9.0,
+   "debt_equity": 2.1,
+   "market_cap_billions": 0.8,
+   "supplied_by_workflow": [],
+   "quality_flags": []
+  },
+  {
+   "id": "c06-empty-body-all-defaults",
+   "source": "data/raw/what-if-simulation-agent/sample/clean/c06-empty-body-all-defaults.json",
+   "company": "Unknown Company",
+   "ticker": "N/A",
+   "revenue_growth": 0.15,
+   "sentiment_score": 0.5,
+   "risk_appetite": "medium",
+   "time_horizon": "1year",
+   "current_price": 100.0,
+   "pe_ratio": 25.0,
+   "debt_equity": 0.5,
+   "market_cap_billions": 10.0,
+   "supplied_by_workflow": [
+    "company",
+    "ticker",
+    "revenue_growth",
+    "sentiment_score",
+    "risk_appetite",
+    "time_horizon",
+    "current_price",
+    "pe_ratio",
+    "debt_equity",
+    "market_cap_billions"
+   ],
+   "quality_flags": [
+    "NO_TICKER",
+    "NO_COMPANY",
+    "MANY_DEFAULTS"
+   ]
+  },
+  {
+   "id": "c07-webhook-body-wrapper",
+   "source": "data/raw/what-if-simulation-agent/sample/clean/c07-webhook-body-wrapper.json",
+   "company": "Fenwick Labs",
+   "ticker": "FWL",
+   "revenue_growth": 0.4,
+   "sentiment_score": 0.5,
+   "risk_appetite": "medium",
+   "time_horizon": "1year",
+   "current_price": 88.0,
+   "pe_ratio": 18.0,
+   "debt_equity": 0.3,
+   "market_cap_billions": 14.0,
+   "supplied_by_workflow": [],
+   "quality_flags": []
+  },
+  {
+   "id": "c08-text-numbers-and-mixed-case",
+   "source": "data/raw/what-if-simulation-agent/sample/clean/c08-text-numbers-and-mixed-case.json",
+   "company": "Garnet Hollow",
+   "ticker": "GHL",
+   "revenue_growth": 0.18,
+   "sentiment_score": 0.55,
+   "risk_appetite": "high",
+   "time_horizon": "5year",
+   "current_price": 52.1,
+   "pe_ratio": 30.0,
+   "debt_equity": 0.9,
+   "market_cap_billions": 9.0,
+   "supplied_by_workflow": [],
+   "quality_flags": [
+    "TEXT_NUMBER"
+   ]
+  },
+  {
+   "id": "c09-unknown-horizon-and-blank-name",
+   "source": "data/raw/what-if-simulation-agent/sample/clean/c09-unknown-horizon-and-blank-name.json",
+   "company": "Unknown Company",
+   "ticker": "N/A",
+   "revenue_growth": 0.12,
+   "sentiment_score": 0.45,
+   "risk_appetite": "low",
+   "time_horizon": "1year",
+   "current_price": 15.0,
+   "pe_ratio": 20.0,
+   "debt_equity": 0.2,
+   "market_cap_billions": 1.2,
+   "supplied_by_workflow": [
+    "company",
+    "ticker"
+   ],
+   "quality_flags": [
+    "NO_TICKER",
+    "NO_COMPANY",
+    "HORIZON_COERCED"
+   ]
+  },
+  {
+   "id": "c10-rounding-ties-js-vs-python",
+   "source": "data/raw/what-if-simulation-agent/sample/clean/c10-rounding-ties-js-vs-python.json",
+   "company": "Hartwell Optics",
+   "ticker": "HWO",
+   "revenue_growth": 0.125,
+   "sentiment_score": 0.345,
+   "risk_appetite": "medium",
+   "time_horizon": "1year",
+   "current_price": 64.5,
+   "pe_ratio": 25.25,
+   "debt_equity": 0.625,
+   "market_cap_billions": 7.0,
+   "supplied_by_workflow": [],
+   "quality_flags": []
+  },
+  {
+   "id": "c11-aggressive-on-its-limits",
+   "source": "data/raw/what-if-simulation-agent/sample/clean/c11-aggressive-on-its-limits.json",
+   "company": "Ironbridge Power",
+   "ticker": "IRB",
+   "revenue_growth": 0.05,
+   "sentiment_score": 0.35,
+   "risk_appetite": "high",
+   "time_horizon": "1year",
+   "current_price": 31.0,
+   "pe_ratio": 80.0,
+   "debt_equity": 1.5,
+   "market_cap_billions": 22.0,
+   "supplied_by_workflow": [],
+   "quality_flags": []
+  },
+  {
+   "id": "c12-zero-values-are-values",
+   "source": "data/raw/what-if-simulation-agent/sample/clean/c12-zero-values-are-values.json",
+   "company": "Juniper Quay",
+   "ticker": "JQY",
+   "revenue_growth": 5.0,
+   "sentiment_score": 0.875,
+   "risk_appetite": "medium",
+   "time_horizon": "1year",
+   "current_price": 0.0,
+   "pe_ratio": 0.0,
+   "debt_equity": 0.0,
+   "market_cap_billions": 0.0,
+   "supplied_by_workflow": [],
+   "quality_flags": [
+    "ZERO_VALUE"
+   ]
+  },
+  {
+   "id": "c13-another-tie-65-and-a-half",
+   "source": "data/raw/what-if-simulation-agent/sample/clean/c13-another-tie-65-and-a-half.json",
+   "company": "Kestrel Bay",
+   "ticker": "KBY",
+   "revenue_growth": 0.655,
+   "sentiment_score": 0.655,
+   "risk_appetite": "high",
+   "time_horizon": "5year",
+   "current_price": 210.5,
+   "pe_ratio": 61.0,
+   "debt_equity": 0.95,
+   "market_cap_billions": 55.0,
+   "supplied_by_workflow": [],
+   "quality_flags": []
+  },
+  {
+   "id": "c14-low-growth-middling-sentiment",
+   "source": "data/raw/what-if-simulation-agent/sample/clean/c14-low-growth-middling-sentiment.json",
+   "company": "Larkspur Docks",
+   "ticker": "LKD",
+   "revenue_growth": 0.08,
+   "sentiment_score": 0.5,
+   "risk_appetite": "low",
+   "time_horizon": "5year",
+   "current_price": 12.4,
+   "pe_ratio": 14.0,
+   "debt_equity": 0.45,
+   "market_cap_billions": 2.2,
+   "supplied_by_workflow": [],
+   "quality_flags": []
+  },
+  {
+   "id": "c15-medium-growth-high-sentiment",
+   "source": "data/raw/what-if-simulation-agent/sample/clean/c15-medium-growth-high-sentiment.json",
+   "company": "Marlow Fields",
+   "ticker": "MLF",
+   "revenue_growth": 0.18,
+   "sentiment_score": 0.7,
+   "risk_appetite": "medium",
+   "time_horizon": "1year",
+   "current_price": 76.0,
+   "pe_ratio": 33.0,
+   "debt_equity": 0.6,
+   "market_cap_billions": 11.0,
+   "supplied_by_workflow": [],
+   "quality_flags": []
+  }
+ ],
+ "duplicates": [],
+ "rejects": [],
+ "flags": [
+  {
+   "id": "c01-strong-buy-on-the-thresholds",
+   "code": "THRESHOLD_EDGE",
+   "severity": "low",
+   "detail": "on a Sim 1 threshold: revenue_growth=0.25, sentiment_score=0.65; one rounding difference changes the signal"
+  },
+  {
+   "id": "c04-hold-on-both-lower-thresholds",
+   "code": "THRESHOLD_EDGE",
+   "severity": "low",
+   "detail": "on a Sim 1 threshold: revenue_growth=0.1, sentiment_score=0.4; one rounding difference changes the signal"
+  },
+  {
+   "id": "c06-empty-body-all-defaults",
+   "code": "NO_TICKER",
+   "severity": "medium",
+   "detail": "the request names no ticker; the workflow supplied \"N/A\""
+  },
+  {
+   "id": "c06-empty-body-all-defaults",
+   "code": "NO_COMPANY",
+   "severity": "medium",
+   "detail": "the request names no company; the workflow supplied \"Unknown Company\""
+  },
+  {
+   "id": "c06-empty-body-all-defaults",
+   "code": "MANY_DEFAULTS",
+   "severity": "high",
+   "detail": "10 of 10 fields were supplied by the workflow (company, ticker, revenue_growth, sentiment_score, risk_appetite, time_horizon, current_price, pe_ratio, debt_equity, market_cap_billions); line: 5 or more"
+  },
+  {
+   "id": "c08-text-numbers-and-mixed-case",
+   "code": "TEXT_NUMBER",
+   "severity": "low",
+   "detail": "sent as text: revenue_growth='0.18', sentiment_score='0.55', current_price='52.10', pe_ratio='30', debt_equity='0.9', market_cap_billions='9'"
+  },
+  {
+   "id": "c09-unknown-horizon-and-blank-name",
+   "code": "NO_TICKER",
+   "severity": "medium",
+   "detail": "the request names no ticker; the workflow supplied \"N/A\""
+  },
+  {
+   "id": "c09-unknown-horizon-and-blank-name",
+   "code": "NO_COMPANY",
+   "severity": "medium",
+   "detail": "the request names no company; the workflow supplied \"Unknown Company\""
+  },
+  {
+   "id": "c09-unknown-horizon-and-blank-name",
+   "code": "HORIZON_COERCED",
+   "severity": "medium",
+   "detail": "time_horizon 'weekly' is not one of 3month, 1year, 5year; the workflow used 1year"
+  },
+  {
+   "id": "c12-zero-values-are-values",
+   "code": "ZERO_VALUE",
+   "severity": "medium",
+   "detail": "current_price, pe_ratio, market_cap_billions is exactly 0; the workflow keeps a zero as a value"
+  }
+ ],
+ "quality_notes": [
+  "The numeric lines are ours, a judgment, not the workflow's: 5 or more defaulted fields, P/E over 150, debt/equity over 5, revenue growth over 5. A flag asks a person to look; it is not a verdict.",
+  "Every request in the sample corpus is invented. These checks say nothing about any real company.",
+  "Step 5 still reads step 3's output; this step's verified_records are written beside it for the report and the audit to cross-check."
+ ]
+}

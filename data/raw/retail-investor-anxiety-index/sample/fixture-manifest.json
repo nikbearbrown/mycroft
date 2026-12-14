@@ -1,0 +1,873 @@
+{
+  "fixture_set": "retail-investor-anxiety-index frozen sample",
+  "manifest_version": "1.0.0",
+  "frozen_at": "2026-12-08T12:00:00+00:00",
+  "frozen_clock_epoch": 1796731200,
+  "recipe": "recipes/retail-investor-anxiety-index.md",
+  "human_view": "data/raw/retail-investor-anxiety-index/sample/FIXTURE_MANIFEST.md",
+  "synthetic": true,
+  "provenance": {
+    "derived_from": "data/mycroft-main/n8n-workflows/originals/n8n_Workflows/Retail_Investor_Anxiety_Index/workflow.json",
+    "shapes_taken_from": [
+      "Fetch WSB / Fetch Investing / Fetch Stocks node URLs -> Reddit r/<sub>.json listing bodies",
+      "Node 1A reads body.data.children[].data: id, title, subreddit, score, num_comments, created_utc, upvote_ratio"
+    ],
+    "content": "Every post is invented for this corpus. Tickers FAKEA..FAKEE are fictional.",
+    "written": "2026-12-08, for this recipe"
+  },
+  "identity_keys": {
+    "primary": "id",
+    "fallback_when_id_missing": [
+      "subreddit",
+      "title",
+      "created_utc"
+    ]
+  },
+  "duplicate_counting_rule": "A duplicate is every occurrence of an identity key beyond the first. Three rows sharing one key count as 2 duplicates.",
+  "required_fields": {
+    "post": [
+      "id",
+      "title",
+      "subreddit",
+      "score",
+      "num_comments",
+      "created_utc",
+      "upvote_ratio"
+    ]
+  },
+  "type_contract": {
+    "id": "string",
+    "title": "non-empty string",
+    "subreddit": "string",
+    "score": "integer",
+    "num_comments": "integer",
+    "created_utc": "epoch seconds, not after the frozen clock",
+    "upvote_ratio": "number in [0, 1]"
+  },
+  "freshness_policy": {
+    "window_hours": 48,
+    "basis": "created_utc against the frozen clock",
+    "status": "fixture assumption, not a recipe decision -- the recipe does not define a freshness window, so a human must confirm or change this"
+  },
+  "files": [
+    {
+      "path": "clean/reddit-wallstreetbets.json",
+      "source": "reddit r/wallstreetbets",
+      "defects": [],
+      "rows": 8,
+      "rows_basis": "data.children[] submissions"
+    },
+    {
+      "path": "clean/reddit-investing.json",
+      "source": "reddit r/investing",
+      "defects": [],
+      "rows": 8,
+      "rows_basis": "data.children[] submissions"
+    },
+    {
+      "path": "clean/reddit-stocks.json",
+      "source": "reddit r/stocks",
+      "defects": [],
+      "rows": 8,
+      "rows_basis": "data.children[] submissions"
+    },
+    {
+      "path": "defective/reddit-wallstreetbets.json",
+      "source": "reddit r/wallstreetbets",
+      "defects": [
+        "D05",
+        "D07",
+        "D08",
+        "D11",
+        "D12",
+        "D14",
+        "D15"
+      ],
+      "rows": 7,
+      "rows_basis": "data.children[] submissions"
+    },
+    {
+      "path": "defective/reddit-investing.json",
+      "source": "reddit r/investing",
+      "defects": [
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D09",
+        "D10"
+      ],
+      "rows": 8,
+      "rows_basis": "data.children[] submissions"
+    },
+    {
+      "path": "defective/reddit-stocks-unparseable.json.broken",
+      "source": "reddit r/stocks",
+      "defects": [
+        "D01"
+      ],
+      "rows": null,
+      "rows_basis": "unparseable; no rows readable"
+    }
+  ],
+  "defects": [
+    {
+      "id": "D01",
+      "class": "unparseable_file",
+      "file": "defective/reddit-stocks-unparseable.json.broken",
+      "locator": "(whole file)",
+      "field": null,
+      "description": "The stocks listing is truncated mid-object. The original would have failed at the Fetch node; a pipeline over saved files must report it, not skip it.",
+      "expected_detection": {
+        "step": 3,
+        "output_field": "parse_errors",
+        "expectation": "an entry naming the file and the JSON decode error"
+      }
+    },
+    {
+      "id": "D02",
+      "class": "malformed_row",
+      "file": "defective/reddit-investing.json",
+      "locator": "data.children[2]",
+      "field": "data",
+      "description": "A child with no \"data\" object. Node 1A skips it with `if (!d) continue`, so it vanishes without a trace.",
+      "expected_detection": {
+        "step": 3,
+        "output_field": "shape_errors",
+        "expectation": "an entry naming data.children[2] and the missing \"data\" object"
+      }
+    },
+    {
+      "id": "D03",
+      "class": "missing_required_field",
+      "file": "defective/reddit-investing.json",
+      "locator": "data.children[3].data",
+      "field": "title",
+      "description": "Empty title. Node 1A drops untitled posts silently (`if (!title) continue`).",
+      "expected_detection": {
+        "step": 3,
+        "output_field": "missing_fields",
+        "expectation": "an entry naming data.children[3] and field \"title\""
+      }
+    },
+    {
+      "id": "D04",
+      "class": "missing_required_field",
+      "file": "defective/reddit-investing.json",
+      "locator": "data.children[4].data",
+      "field": "id",
+      "description": "No id. Node 1A keeps id-less posts and cannot deduplicate them.",
+      "expected_detection": {
+        "step": 3,
+        "output_field": "missing_fields",
+        "expectation": "an entry naming data.children[4] and field \"id\""
+      }
+    },
+    {
+      "id": "D05",
+      "class": "duplicate",
+      "file": "defective/reddit-wallstreetbets.json + defective/reddit-investing.json",
+      "locator": "id \"x777\"",
+      "field": "id",
+      "description": "The same post id in two subreddits (a crosspost). Node 1A keeps the first and drops the second without reporting it.",
+      "expected_detection": {
+        "step": 4,
+        "output_field": "duplicates",
+        "expectation": "one duplicate group for id x777, counting 1 duplicate"
+      }
+    },
+    {
+      "id": "D06",
+      "class": "duplicate",
+      "file": "defective/reddit-investing.json",
+      "locator": "data.children[4..5]",
+      "field": "(no id)",
+      "description": "Two identical id-less posts. Node 1A keeps both, so the same title is scored twice.",
+      "expected_detection": {
+        "step": 4,
+        "output_field": "duplicates",
+        "expectation": "one duplicate group keyed on subreddit + title + created_utc, counting 1 duplicate"
+      }
+    },
+    {
+      "id": "D07",
+      "class": "type_violation",
+      "file": "defective/reddit-wallstreetbets.json",
+      "locator": "data.children[2].data",
+      "field": "score",
+      "description": "score is the string \"1.2k\". Node 1A turns any non-number into null without saying so.",
+      "expected_detection": {
+        "step": 4,
+        "output_field": "flags",
+        "expectation": "a type_violation flag naming field \"score\""
+      }
+    },
+    {
+      "id": "D08",
+      "class": "timestamp_unreadable",
+      "file": "defective/reddit-wallstreetbets.json",
+      "locator": "data.children[3].data",
+      "field": "created_utc",
+      "description": "created_utc is in milliseconds, which reads as a date tens of thousands of years ahead.",
+      "expected_detection": {
+        "step": 4,
+        "output_field": "flags",
+        "expectation": "a timestamp flag naming created_utc as implausible (in the future)"
+      }
+    },
+    {
+      "id": "D09",
+      "class": "stale_timestamp",
+      "file": "defective/reddit-investing.json",
+      "locator": "data.children[6].data",
+      "field": "created_utc",
+      "description": "Posted nine days before the frozen clock, outside the 48-hour freshness window.",
+      "expected_detection": {
+        "step": 4,
+        "output_field": "flags",
+        "expectation": "a stale flag naming created_utc"
+      }
+    },
+    {
+      "id": "D10",
+      "class": "range_violation",
+      "file": "defective/reddit-investing.json",
+      "locator": "data.children[7].data",
+      "field": "upvote_ratio",
+      "description": "upvote_ratio is 1.7. A ratio cannot exceed 1.",
+      "expected_detection": {
+        "step": 4,
+        "output_field": "flags",
+        "expectation": "a range_violation flag naming upvote_ratio"
+      }
+    },
+    {
+      "id": "D11",
+      "class": "filtered_by_design",
+      "file": "defective/reddit-wallstreetbets.json",
+      "locator": "data.children[4].data",
+      "field": "title",
+      "description": "A three-word title. Node 1B drops posts under four words; the drop is by design, but the original never says how many it dropped.",
+      "expected_detection": {
+        "step": 4,
+        "output_field": "filtered_out",
+        "expectation": "a count of posts filtered for being under four words, naming this one"
+      }
+    },
+    {
+      "id": "D12",
+      "class": "suspect_ticker",
+      "file": "defective/reddit-wallstreetbets.json",
+      "locator": "data.children[5].data",
+      "field": "title",
+      "description": "\"YOLO\" and \"WSB\" are slang, but node 1B extracts any 2-5 letter capitalised word not on its 26-word list as a ticker.",
+      "expected_detection": {
+        "step": 5,
+        "output_field": "flags",
+        "expectation": "a flag naming YOLO and WSB as extracted tickers that are not tickers"
+      }
+    },
+    {
+      "id": "D13",
+      "class": "empty_bucket",
+      "file": "(whole defective run)",
+      "locator": "subreddit \"stocks\"",
+      "field": null,
+      "description": "With the stocks file unparseable, no stocks posts reach scoring. The original Signal Aggregator then reports stocks = 50, a neutral score that no record produced.",
+      "expected_detection": {
+        "step": 5,
+        "output_field": "flags",
+        "expectation": "a flag that the stocks bucket is empty, and no score for it, instead of 50"
+      }
+    },
+    {
+      "id": "D14",
+      "class": "filtered_by_design",
+      "file": "defective/reddit-wallstreetbets.json",
+      "locator": "data.children[6].data",
+      "field": "title",
+      "description": "A title that is only a ticker and emoji. After 1B strips them nothing is left, so it is dropped.",
+      "expected_detection": {
+        "step": 4,
+        "output_field": "filtered_out",
+        "expectation": "a count of posts filtered with no words left, naming this one"
+      }
+    },
+    {
+      "id": "D15",
+      "class": "count_mismatch",
+      "file": "defective/reddit-wallstreetbets.json",
+      "locator": "data.dist",
+      "field": "dist",
+      "description": "The listing declares dist = 8 but carries 7 children. The original never compares them.",
+      "expected_detection": {
+        "step": 3,
+        "output_field": "record_count",
+        "expectation": "a mismatch between the declared 8 and the 7 found"
+      }
+    }
+  ],
+  "expected_totals": {
+    "clean": {
+      "files": 3,
+      "posts": 24,
+      "per_subreddit": {
+        "wallstreetbets": 8,
+        "investing": 8,
+        "stocks": 8
+      },
+      "defects": 0
+    },
+    "defective": {
+      "files": 3,
+      "parseable_files": 2,
+      "children_found": 15,
+      "defects": 15
+    }
+  },
+  "clean_invariants": [
+    "every post has all seven required fields with the contracted types",
+    "every id is unique across all three files",
+    "every created_utc is within 48 hours before the frozen clock",
+    "every title has at least four words after node 1B cleaning, so 1B drops nothing",
+    "every listing dist equals its number of children"
+  ],
+  "not_covered": [
+    "model outputs: the five model calls are approval-required and not made, so a malformed or non-numeric model score (which the original turns into NaN) is not exercised",
+    "narrative velocity across runs: the original keeps previous topics in n8n static data, which a single frozen run cannot exercise",
+    "HTTP failures (rate limits, 403, timeouts) from Reddit",
+    "the Supabase write and the dashboard webhook, both external actions"
+  ],
+  "original_behaviour": {
+    "produced_by": "running the original workflow's code nodes unchanged, with n8n globals shimmed",
+    "nodes_run": [
+      "1A: Raw Merge & Structural Clean",
+      "1B: Linguistic & Relevance Filter",
+      "Keyword Pre-Scorer",
+      "Aggregate for Claude",
+      "Signal Aggregator"
+    ],
+    "model_calls": "none -- sample mode; Signal Aggregator received no model outputs, so every post's finalScore is its keywordScore",
+    "excluded_fields": [
+      "timestamp",
+      "date"
+    ],
+    "sets": {
+      "clean": {
+        "files_read": 3,
+        "files_unreadable": [],
+        "children_in": 24,
+        "after_1A": 24,
+        "after_1B": 24,
+        "dropped_by_1A": [],
+        "dropped_by_1B": [],
+        "posts": [
+          {
+            "id": "w01",
+            "subreddit": "wallstreetbets",
+            "tickers": [
+              "FAKEA"
+            ],
+            "keywordScore": 20,
+            "keywordConfidence": "medium",
+            "zone": "CLEAR_GREED",
+            "score": 1840,
+            "upvoteRatio": 0.88
+          },
+          {
+            "id": "w02",
+            "subreddit": "wallstreetbets",
+            "tickers": [
+              "FAKEB"
+            ],
+            "keywordScore": 60,
+            "keywordConfidence": "medium",
+            "zone": "AMBIGUOUS",
+            "score": 960,
+            "upvoteRatio": 0.91
+          },
+          {
+            "id": "w03",
+            "subreddit": "wallstreetbets",
+            "tickers": [],
+            "keywordScore": 70,
+            "keywordConfidence": "medium",
+            "zone": "CLEAR_FEAR",
+            "score": 1210,
+            "upvoteRatio": 0.83
+          },
+          {
+            "id": "w04",
+            "subreddit": "wallstreetbets",
+            "tickers": [
+              "FAKEC"
+            ],
+            "keywordScore": 0,
+            "keywordConfidence": "high",
+            "zone": "CLEAR_GREED",
+            "score": 2730,
+            "upvoteRatio": 0.79
+          },
+          {
+            "id": "w05",
+            "subreddit": "wallstreetbets",
+            "tickers": [],
+            "keywordScore": 90,
+            "keywordConfidence": "medium",
+            "zone": "CLEAR_FEAR",
+            "score": 1505,
+            "upvoteRatio": 0.95
+          },
+          {
+            "id": "w06",
+            "subreddit": "wallstreetbets",
+            "tickers": [
+              "FAKED"
+            ],
+            "keywordScore": 40,
+            "keywordConfidence": "medium",
+            "zone": "AMBIGUOUS",
+            "score": 640,
+            "upvoteRatio": 0.86
+          },
+          {
+            "id": "w07",
+            "subreddit": "wallstreetbets",
+            "tickers": [],
+            "keywordScore": 40,
+            "keywordConfidence": "medium",
+            "zone": "AMBIGUOUS",
+            "score": 310,
+            "upvoteRatio": 0.97
+          },
+          {
+            "id": "w08",
+            "subreddit": "wallstreetbets",
+            "tickers": [
+              "FAKEE"
+            ],
+            "keywordScore": 20,
+            "keywordConfidence": "high",
+            "zone": "CLEAR_GREED",
+            "score": 880,
+            "upvoteRatio": 0.74
+          },
+          {
+            "id": "i01",
+            "subreddit": "investing",
+            "tickers": [],
+            "keywordScore": 50,
+            "keywordConfidence": "low",
+            "zone": "AMBIGUOUS",
+            "score": 420,
+            "upvoteRatio": 0.96
+          },
+          {
+            "id": "i02",
+            "subreddit": "investing",
+            "tickers": [],
+            "keywordScore": 70,
+            "keywordConfidence": "medium",
+            "zone": "CLEAR_FEAR",
+            "score": 515,
+            "upvoteRatio": 0.94
+          },
+          {
+            "id": "i03",
+            "subreddit": "investing",
+            "tickers": [],
+            "keywordScore": 60,
+            "keywordConfidence": "medium",
+            "zone": "AMBIGUOUS",
+            "score": 377,
+            "upvoteRatio": 0.92
+          },
+          {
+            "id": "i04",
+            "subreddit": "investing",
+            "tickers": [],
+            "keywordScore": 50,
+            "keywordConfidence": "low",
+            "zone": "AMBIGUOUS",
+            "score": 290,
+            "upvoteRatio": 0.97
+          },
+          {
+            "id": "i05",
+            "subreddit": "investing",
+            "tickers": [],
+            "keywordScore": 80,
+            "keywordConfidence": "medium",
+            "zone": "CLEAR_FEAR",
+            "score": 688,
+            "upvoteRatio": 0.89
+          },
+          {
+            "id": "i06",
+            "subreddit": "investing",
+            "tickers": [],
+            "keywordScore": 30,
+            "keywordConfidence": "medium",
+            "zone": "CLEAR_GREED",
+            "score": 455,
+            "upvoteRatio": 0.93
+          },
+          {
+            "id": "i07",
+            "subreddit": "investing",
+            "tickers": [],
+            "keywordScore": 60,
+            "keywordConfidence": "medium",
+            "zone": "AMBIGUOUS",
+            "score": 512,
+            "upvoteRatio": 0.95
+          },
+          {
+            "id": "i08",
+            "subreddit": "investing",
+            "tickers": [],
+            "keywordScore": 50,
+            "keywordConfidence": "low",
+            "zone": "AMBIGUOUS",
+            "score": 333,
+            "upvoteRatio": 0.98
+          },
+          {
+            "id": "s01",
+            "subreddit": "stocks",
+            "tickers": [
+              "FAKEA"
+            ],
+            "keywordScore": 40,
+            "keywordConfidence": "medium",
+            "zone": "AMBIGUOUS",
+            "score": 1120,
+            "upvoteRatio": 0.9
+          },
+          {
+            "id": "s02",
+            "subreddit": "stocks",
+            "tickers": [
+              "FAKEB"
+            ],
+            "keywordScore": 60,
+            "keywordConfidence": "medium",
+            "zone": "AMBIGUOUS",
+            "score": 905,
+            "upvoteRatio": 0.87
+          },
+          {
+            "id": "s03",
+            "subreddit": "stocks",
+            "tickers": [
+              "FAKEC"
+            ],
+            "keywordScore": 62,
+            "keywordConfidence": "medium",
+            "zone": "CLEAR_FEAR",
+            "score": 760,
+            "upvoteRatio": 0.81
+          },
+          {
+            "id": "s04",
+            "subreddit": "stocks",
+            "tickers": [
+              "FAKED"
+            ],
+            "keywordScore": 40,
+            "keywordConfidence": "medium",
+            "zone": "AMBIGUOUS",
+            "score": 430,
+            "upvoteRatio": 0.92
+          },
+          {
+            "id": "s05",
+            "subreddit": "stocks",
+            "tickers": [
+              "FAKEE"
+            ],
+            "keywordScore": 60,
+            "keywordConfidence": "medium",
+            "zone": "AMBIGUOUS",
+            "score": 615,
+            "upvoteRatio": 0.9
+          },
+          {
+            "id": "s06",
+            "subreddit": "stocks",
+            "tickers": [],
+            "keywordScore": 50,
+            "keywordConfidence": "low",
+            "zone": "AMBIGUOUS",
+            "score": 210,
+            "upvoteRatio": 0.96
+          },
+          {
+            "id": "s07",
+            "subreddit": "stocks",
+            "tickers": [
+              "FAKEA"
+            ],
+            "keywordScore": 40,
+            "keywordConfidence": "medium",
+            "zone": "AMBIGUOUS",
+            "score": 380,
+            "upvoteRatio": 0.85
+          },
+          {
+            "id": "s08",
+            "subreddit": "stocks",
+            "tickers": [],
+            "keywordScore": 60,
+            "keywordConfidence": "medium",
+            "zone": "AMBIGUOUS",
+            "score": 540,
+            "upvoteRatio": 0.93
+          }
+        ],
+        "zones": {
+          "CLEAR_GREED": 4,
+          "AMBIGUOUS": 15,
+          "CLEAR_FEAR": 5
+        },
+        "tickersBySubreddit": {
+          "wallstreetbets": {
+            "FAKEA": 1,
+            "FAKEB": 1,
+            "FAKEC": 1,
+            "FAKED": 1,
+            "FAKEE": 1
+          },
+          "investing": {},
+          "stocks": {
+            "FAKEA": 2,
+            "FAKEB": 1,
+            "FAKEC": 1,
+            "FAKED": 1,
+            "FAKEE": 1
+          }
+        },
+        "anxietyScore": 50,
+        "subredditScores": {
+          "wallstreetbets": 43,
+          "investing": 56,
+          "stocks": 52
+        },
+        "top3FearfulPosts": [
+          {
+            "title": "margin call this morning and i am wiped out completely",
+            "score": 90
+          },
+          {
+            "title": "recession risk keeps rising according to three new surveys",
+            "score": 80
+          },
+          {
+            "title": "is this the start of a real market crash or just noise?",
+            "score": 70
+          }
+        ],
+        "postCount": 24,
+        "model_outputs_received": 0
+      },
+      "defective": {
+        "files_read": 2,
+        "files_unreadable": [
+          {
+            "file": "reddit-stocks-unparseable.json.broken",
+            "reason": "Unterminated string in JSON at position 144 (line 1 column 145)"
+          }
+        ],
+        "children_in": 15,
+        "after_1A": 12,
+        "after_1B": 10,
+        "dropped_by_1A": [
+          {
+            "file_index": 1,
+            "child": 1,
+            "id": "x777",
+            "title": "Crossposting this because FAKEB keeps falling hard",
+            "subreddit": "investing"
+          },
+          {
+            "file_index": 1,
+            "child": 2,
+            "id": null,
+            "title": "(no data object)",
+            "subreddit": null
+          },
+          {
+            "file_index": 1,
+            "child": 3,
+            "id": "di4",
+            "title": "",
+            "subreddit": "investing"
+          }
+        ],
+        "dropped_by_1B": [
+          {
+            "id": "dw5",
+            "title": "FAKEC to zero"
+          },
+          {
+            "id": "dw7",
+            "title": "$FAKEE 🚀🚀🚀"
+          }
+        ],
+        "posts": [
+          {
+            "id": "dw1",
+            "subreddit": "wallstreetbets",
+            "tickers": [
+              "FAKEA"
+            ],
+            "keywordScore": 50,
+            "keywordConfidence": "medium",
+            "zone": "AMBIGUOUS",
+            "score": 1020,
+            "upvoteRatio": 0.84
+          },
+          {
+            "id": "x777",
+            "subreddit": "wallstreetbets",
+            "tickers": [
+              "FAKEB"
+            ],
+            "keywordScore": 50,
+            "keywordConfidence": "low",
+            "zone": "AMBIGUOUS",
+            "score": 700,
+            "upvoteRatio": 0.82
+          },
+          {
+            "id": "dw3",
+            "subreddit": "wallstreetbets",
+            "tickers": [
+              "FAKEC"
+            ],
+            "keywordScore": 50,
+            "keywordConfidence": "low",
+            "zone": "AMBIGUOUS",
+            "score": null,
+            "upvoteRatio": 0.8
+          },
+          {
+            "id": "dw4",
+            "subreddit": "wallstreetbets",
+            "tickers": [
+              "FAKED"
+            ],
+            "keywordScore": 50,
+            "keywordConfidence": "low",
+            "zone": "AMBIGUOUS",
+            "score": 450,
+            "upvoteRatio": 0.77
+          },
+          {
+            "id": "dw6",
+            "subreddit": "wallstreetbets",
+            "tickers": [
+              "YOLO",
+              "WSB",
+              "FAKED"
+            ],
+            "keywordScore": 30,
+            "keywordConfidence": "medium",
+            "zone": "CLEAR_GREED",
+            "score": 1300,
+            "upvoteRatio": 0.76
+          },
+          {
+            "id": "di1",
+            "subreddit": "investing",
+            "tickers": [],
+            "keywordScore": 70,
+            "keywordConfidence": "medium",
+            "zone": "CLEAR_FEAR",
+            "score": 402,
+            "upvoteRatio": 0.93
+          },
+          {
+            "id": null,
+            "subreddit": "investing",
+            "tickers": [],
+            "keywordScore": 50,
+            "keywordConfidence": "low",
+            "zone": "AMBIGUOUS",
+            "score": 230,
+            "upvoteRatio": 0.94
+          },
+          {
+            "id": null,
+            "subreddit": "investing",
+            "tickers": [],
+            "keywordScore": 50,
+            "keywordConfidence": "low",
+            "zone": "AMBIGUOUS",
+            "score": 230,
+            "upvoteRatio": 0.94
+          },
+          {
+            "id": "di7",
+            "subreddit": "investing",
+            "tickers": [],
+            "keywordScore": 50,
+            "keywordConfidence": "low",
+            "zone": "AMBIGUOUS",
+            "score": 150,
+            "upvoteRatio": 0.95
+          },
+          {
+            "id": "di8",
+            "subreddit": "investing",
+            "tickers": [],
+            "keywordScore": 50,
+            "keywordConfidence": "low",
+            "zone": "AMBIGUOUS",
+            "score": 260,
+            "upvoteRatio": 1.7
+          }
+        ],
+        "zones": {
+          "AMBIGUOUS": 8,
+          "CLEAR_GREED": 1,
+          "CLEAR_FEAR": 1
+        },
+        "tickersBySubreddit": {
+          "wallstreetbets": {
+            "FAKEA": 1,
+            "FAKEB": 1,
+            "FAKEC": 1,
+            "FAKED": 2,
+            "YOLO": 1,
+            "WSB": 1
+          },
+          "investing": {}
+        },
+        "anxietyScore": 50,
+        "subredditScores": {
+          "wallstreetbets": 46,
+          "investing": 54,
+          "stocks": 50
+        },
+        "top3FearfulPosts": [
+          {
+            "title": "worried my bond ladder is too short for this market",
+            "score": 70
+          },
+          {
+            "title": "fakea puts printing while everyone else panics",
+            "score": 50
+          },
+          {
+            "title": "crossposting this because fakeb keeps falling hard",
+            "score": 50
+          }
+        ],
+        "postCount": 10,
+        "model_outputs_received": 0
+      }
+    }
+  }
+}

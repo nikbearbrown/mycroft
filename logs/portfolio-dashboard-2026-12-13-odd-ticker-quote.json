@@ -1,0 +1,92 @@
+{
+ "workflow": "Portfolio Dashboard",
+ "run_id": "portfolio-dashboard-2026-12-13-odd-ticker-quote",
+ "mode": "sample",
+ "steps_completed": [
+  1,
+  2,
+  3,
+  4,
+  6
+ ],
+ "records_seen": 5,
+ "rejects": [
+  {
+   "stage": "step 4",
+   "where": "stocks[4].ticker",
+   "ticker": "AM'D",
+   "characters": [
+    "'"
+   ],
+   "reason": "the node puts the ticker into the page and into a quoted string in the page's script with no escaping"
+  }
+ ],
+ "duplicates": [],
+ "flags": [
+  {
+   "code": "percent-printed-differently",
+   "where": "stocks[4].gainLossPct",
+   "said": "-15.00",
+   "found": "-15",
+   "note": "the page prints the percent as a JavaScript number, so trailing zeros are dropped"
+  },
+  {
+   "code": "page-claim",
+   "where": "the page's own text",
+   "said": "\"Real-time tracking of your AI stock investments\" and \"Data from Yahoo Finance\"",
+   "found": "sample data",
+   "note": "the node writes this text on every page; in sample mode the numbers are neither live nor from Yahoo Finance"
+  },
+  {
+   "code": "data-age",
+   "where": "summary.lastUpdated",
+   "said": "within 1 day(s) of the run (2026-12-13T00:00:00Z)",
+   "found": "2026-10-10T00:00:00.000Z (64 days earlier)",
+   "note": "the page says real-time and shows this date at the bottom"
+  }
+ ],
+ "stop_conditions": [
+  {
+   "condition": "credentials, keys, database destinations, emails or tokens hardcoded",
+   "triggered": false,
+   "evidence": "scanned 17 files for key/secret/token/password assignments: none found"
+  },
+  {
+   "condition": "live calls, writes, notifications, trades or publication without approval",
+   "triggered": false,
+   "evidence": "envelope mode 'sample', live_calls_approved False; no approval record; every handoff in the step-5 log has approved_for_live_action n/a (step 5 did not run)"
+  },
+  {
+   "condition": "required local source data missing and no approved live path",
+   "triggered": false,
+   "evidence": "step 2 ingested 1 document(s) for set 'odd-ticker-quote' with 0 reject(s)"
+  },
+  {
+   "condition": "outputs omit provenance or make unsupported analytical claims",
+   "triggered": false,
+   "evidence": "no page was written for this set"
+  }
+ ],
+ "todo_items": [
+  "[TODO: DEV] step: Ingest declared inputs: scripts/ingest/portfolio-dashboard-ingest-inputs.py",
+  "[TODO: DEV] step: Validate data shape: scripts/gigo/portfolio-dashboard-validate-data-shape.py",
+  "[TODO: DEV] step: Transform and quality check: scripts/gigo/portfolio-dashboard-transform-quality-check.py",
+  "[TODO: DEV] step: Run approved tools: scripts/tools/portfolio-dashboard-run-approved-tools.py",
+  "[TODO: DEV] step: Produce human report: scripts/tools/portfolio-dashboard-produce-human-report.py"
+ ],
+ "source_files": [
+  "data/raw/portfolio-dashboard/sample/odd-ticker-quote/portfolio-summary.json"
+ ],
+ "gate_decisions": [],
+ "generated_at": "2026-12-13T12:00:00+00:00",
+ "raw_output_paths": [
+  "data/raw/portfolio-dashboard/sample/odd-ticker-quote/portfolio-summary.json",
+  "data/raw/portfolio-dashboard/ingest/odd-ticker-quote/ingested.json",
+  "data/raw/portfolio-dashboard/ingest/source-check.json"
+ ],
+ "verified_output_paths": [
+  "data/verified/portfolio-dashboard/odd-ticker-quote/validated.json",
+  "data/verified/portfolio-dashboard/odd-ticker-quote/quality-checked.json"
+ ],
+ "report_path": "reports/generated/portfolio-dashboard-2026-12-13-odd-ticker-quote.md"
+}

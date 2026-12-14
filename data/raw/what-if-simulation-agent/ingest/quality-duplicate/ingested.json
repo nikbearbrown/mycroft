@@ -1,0 +1,135 @@
+{
+ "recipe": "what-if-simulation-agent",
+ "set": "quality-duplicate",
+ "source_name": "Simulation request webhook (stood in for by invented sample requests)",
+ "source_type": "sample fixtures (invented simulation requests, shaped as the workflow's webhook receives them)",
+ "fetched_at": "2026-10-17",
+ "sample_mode": true,
+ "record_count": 5,
+ "records": [
+  {
+   "file": "quality-duplicate/q01-alder-first.json",
+   "sha256": "a69032d65b3899a32b0ad1ad086e3edabd06df31efc1bb92ae7b9cf7ae8b74a7",
+   "manifest": "quality-manifest.json",
+   "kind": "",
+   "top_level_type": "object",
+   "body": {
+    "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+    "company": "Alder Instruments",
+    "ticker": "ALD",
+    "revenue_growth": 0.22,
+    "sentiment_score": 0.62,
+    "risk_appetite": "low",
+    "time_horizon": "1year",
+    "current_price": 48.2,
+    "pe_ratio": 22,
+    "debt_equity": 0.4,
+    "market_cap_billions": 6.5
+   }
+  },
+  {
+   "file": "quality-duplicate/q02-alder-restated.json",
+   "sha256": "1745b20135e4080258fb2989b75346cce371e68b258a90ec994353cf6d30d7b5",
+   "manifest": "quality-manifest.json",
+   "kind": "",
+   "top_level_type": "object",
+   "body": {
+    "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+    "company": "Alder Instruments",
+    "ticker": "ald",
+    "revenue_growth": 0.27,
+    "sentiment_score": 0.62,
+    "risk_appetite": "low",
+    "time_horizon": "1year",
+    "current_price": 48.2,
+    "pe_ratio": 22,
+    "debt_equity": 0.4,
+    "market_cap_billions": 6.5
+   }
+  },
+  {
+   "file": "quality-duplicate/q03-birch-first.json",
+   "sha256": "6f8a6c3bce48de464a09857492f762279755e99c015a915f6a37d05424dfc452",
+   "manifest": "quality-manifest.json",
+   "kind": "",
+   "top_level_type": "object",
+   "body": {
+    "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+    "company": "Birchfield Systems",
+    "ticker": "BFS",
+    "revenue_growth": 0.3,
+    "sentiment_score": 0.3,
+    "risk_appetite": "high",
+    "time_horizon": "5year",
+    "current_price": 123.456,
+    "pe_ratio": 62,
+    "debt_equity": 1.2,
+    "market_cap_billions": 42
+   }
+  },
+  {
+   "file": "quality-duplicate/q04-birch-resubmitted.json",
+   "sha256": "2103ef3dc6fae58b4988648e0881791d1c469c94db188827a07401acb047e0f9",
+   "manifest": "quality-manifest.json",
+   "kind": "",
+   "top_level_type": "object",
+   "body": {
+    "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+    "body": {
+     "company": "Birchfield Systems",
+     "ticker": "bfs",
+     "revenue_growth": "0.3",
+     "sentiment_score": 0.3,
+     "risk_appetite": "high",
+     "time_horizon": "5year",
+     "current_price": 123.456,
+     "pe_ratio": 62,
+     "debt_equity": 1.2,
+     "market_cap_billions": 42
+    }
+   }
+  },
+  {
+   "file": "quality-duplicate/q05-cobalt-single.json",
+   "sha256": "41b9bb1c82a021317effeb58ff2c89c47470c53deb22a020ff95c2fec0d51297",
+   "manifest": "quality-manifest.json",
+   "kind": "",
+   "top_level_type": "object",
+   "body": {
+    "_invented": "Invented for the quality-check sample; no real company, ticker or number.",
+    "company": "Cobalt Vale",
+    "ticker": "CVL",
+    "revenue_growth": 0.05,
+    "sentiment_score": 0.8,
+    "risk_appetite": "medium",
+    "time_horizon": "3month",
+    "current_price": 310,
+    "pe_ratio": 85,
+    "debt_equity": 1.4,
+    "market_cap_billions": 180
+   }
+  }
+ ],
+ "rejects": [],
+ "file_ledger": {
+  "note": "File names, extensions and the top-level JSON type only. What a request means is judged by step 3 and the set by step 4; this ledger never looks inside.",
+  "files_in_folder": 5,
+  "files_by_extension": {
+   ".json": 5
+  },
+  "top_level_types": {
+   "object": 5
+  },
+  "files_not_ingested": []
+ },
+ "follows_step_1": {
+  "found": true,
+  "file": "logs/what-if-simulation-agent-provenance-2026-10-17.json",
+  "readable": true,
+  "node_table_match": true,
+  "chain_match": true,
+  "fixtures_ok": true,
+  "checked_at": "2026-10-17T12:00:00+00:00",
+  "approval_state": "none (sample mode; no live action requested)"
+ }
+}

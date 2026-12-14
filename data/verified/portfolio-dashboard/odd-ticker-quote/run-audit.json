@@ -1,0 +1,231 @@
+{
+ "recipe": "portfolio-dashboard",
+ "set": "odd-ticker-quote",
+ "counts": {
+  "agrees": 7,
+  "differs": 0,
+  "not available": 15
+ },
+ "rows": [
+  {
+   "id": "C01",
+   "comparison": "the file's SHA-256 against the manifest",
+   "left_name": "file on disk",
+   "left": "7d98ef6c6725",
+   "right_name": "manifest.json",
+   "right": "7d98ef6c6725",
+   "result": "agrees",
+   "note": ""
+  },
+  {
+   "id": "C02",
+   "comparison": "step 2's recorded SHA-256 against the file",
+   "left_name": "step 2 ingested.json",
+   "left": "7d98ef6c6725",
+   "right_name": "file on disk",
+   "right": "7d98ef6c6725",
+   "result": "agrees",
+   "note": ""
+  },
+  {
+   "id": "C03",
+   "comparison": "step 3's promoted document against step 2's",
+   "left_name": "step 3 document",
+   "left": "present",
+   "right_name": "step 2 body",
+   "right": "present",
+   "result": "agrees",
+   "note": ""
+  },
+  {
+   "id": "C04",
+   "comparison": "step 3's holding count against the document",
+   "left_name": "step 3 record_count",
+   "left": 5,
+   "right_name": "the document's stocks list",
+   "right": 5,
+   "result": "agrees",
+   "note": ""
+  },
+  {
+   "id": "C05",
+   "comparison": "step 4's holding count against step 3's",
+   "left_name": "step 4 record_count",
+   "left": 5,
+   "right_name": "step 3 record_count",
+   "right": 5,
+   "result": "agrees",
+   "note": ""
+  },
+  {
+   "id": "C06",
+   "comparison": "step 4's verified plus rejected holdings against the count",
+   "left_name": "verified_count + rejected holdings",
+   "left": 5,
+   "right_name": "record_count",
+   "right": 5,
+   "result": "agrees",
+   "note": ""
+  },
+  {
+   "id": "C07",
+   "comparison": "step 5's log names this set and its page",
+   "left_name": "step 5 log fixture_set",
+   "left": null,
+   "right_name": "this set",
+   "right": "odd-ticker-quote",
+   "result": "not available",
+   "note": "the step that makes it did not run for this set"
+  },
+  {
+   "id": "C08",
+   "comparison": "step 5's page against what the port makes from step 3's document",
+   "left_name": "dashboard.html",
+   "left": null,
+   "right_name": "port output",
+   "right": null,
+   "result": "not available",
+   "note": "the step that makes it did not run for this set"
+  },
+  {
+   "id": "C09",
+   "comparison": "the render check's page length against the page on disk",
+   "left_name": "render-check.json",
+   "left": "6988 characters",
+   "right_name": "dashboard.html",
+   "right": null,
+   "result": "not available",
+   "note": "the step that makes it did not run for this set"
+  },
+  {
+   "id": "Q01",
+   "comparison": "a ticker step 4 rejected really is in the page unchanged",
+   "left_name": "step 4 reject stocks[4].ticker",
+   "left": "AM'D",
+   "right_name": "the page the original would return",
+   "right": "contains it verbatim",
+   "result": "agrees",
+   "note": ""
+  },
+  {
+   "id": "P01",
+   "comparison": "table rows against holdings",
+   "left_name": "the page",
+   "left": null,
+   "right_name": "the fetcher's summary",
+   "right": null,
+   "result": "not available",
+   "note": "the step that makes it did not run for this set"
+  },
+  {
+   "id": "P02",
+   "comparison": "each ticker cell against the fetcher's ticker",
+   "left_name": "the page",
+   "left": null,
+   "right_name": "the fetcher's summary",
+   "right": null,
+   "result": "not available",
+   "note": "the step that makes it did not run for this set"
+  },
+  {
+   "id": "P03",
+   "comparison": "each value cell against currentValue",
+   "left_name": "the page",
+   "left": null,
+   "right_name": "the fetcher's summary",
+   "right": null,
+   "result": "not available",
+   "note": "the step that makes it did not run for this set"
+  },
+  {
+   "id": "P04",
+   "comparison": "each gain cell and arrow against gainLoss",
+   "left_name": "the page",
+   "left": null,
+   "right_name": "the fetcher's summary",
+   "right": null,
+   "result": "not available",
+   "note": "the step that makes it did not run for this set"
+  },
+  {
+   "id": "P05",
+   "comparison": "each percent cell against gainLossPct",
+   "left_name": "the page",
+   "left": null,
+   "right_name": "the fetcher's summary",
+   "right": null,
+   "result": "not available",
+   "note": "the step that makes it did not run for this set"
+  },
+  {
+   "id": "P06",
+   "comparison": "card: portfolio value against totalCurrentValue",
+   "left_name": "the page",
+   "left": null,
+   "right_name": "the fetcher's summary",
+   "right": null,
+   "result": "not available",
+   "note": "the step that makes it did not run for this set"
+  },
+  {
+   "id": "P07",
+   "comparison": "card: total cost against totalCostBasis",
+   "left_name": "the page",
+   "left": null,
+   "right_name": "the fetcher's summary",
+   "right": null,
+   "result": "not available",
+   "note": "the step that makes it did not run for this set"
+  },
+  {
+   "id": "P08",
+   "comparison": "card: gain against totalGainLoss",
+   "left_name": "the page",
+   "left": null,
+   "right_name": "the fetcher's summary",
+   "right": null,
+   "result": "not available",
+   "note": "the step that makes it did not run for this set"
+  },
+  {
+   "id": "P09",
+   "comparison": "card: holdings against the list's length",
+   "left_name": "the page",
+   "left": null,
+   "right_name": "the fetcher's summary",
+   "right": null,
+   "result": "not available",
+   "note": "the step that makes it did not run for this set"
+  },
+  {
+   "id": "P10",
+   "comparison": "the UP or DOWN badge against totalGainLoss",
+   "left_name": "the page",
+   "left": null,
+   "right_name": "the fetcher's summary",
+   "right": null,
+   "result": "not available",
+   "note": "the step that makes it did not run for this set"
+  },
+  {
+   "id": "P11",
+   "comparison": "the chart's values against currentValue",
+   "left_name": "the page",
+   "left": null,
+   "right_name": "the fetcher's summary",
+   "right": null,
+   "result": "not available",
+   "note": "the step that makes it did not run for this set"
+  },
+  {
+   "id": "P12",
+   "comparison": "the footer date against lastUpdatedFormatted",
+   "left_name": "the page",
+   "left": null,
+   "right_name": "the fetcher's summary",
+   "right": null,
+   "result": "not available",
+   "note": "the step that makes it did not run for this set"
+  }
+ ]
+}

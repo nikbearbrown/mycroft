@@ -1,0 +1,178 @@
+{
+ "recipe": "portfolio-dashboard",
+ "script_under_test": "run audit, the page port and the render check",
+ "cases": 23,
+ "breaks": 17,
+ "passed": 23,
+ "failed": 0,
+ "results": [
+  {
+   "case": "audit baseline: every comparison on the clean set agrees",
+   "kind": "run",
+   "expected": "21 agree",
+   "saw": "21 rows, ['agrees']",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: one value cell in the page is changed (25,228.125 to 25,228.126)",
+   "kind": "break",
+   "expected": "differ exactly ['C08', 'P03']",
+   "saw": "differ ['C08', 'P03'], not available []",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: the headline badge says DOWN where the portfolio is up",
+   "kind": "break",
+   "expected": "differ exactly ['C08', 'C09', 'P10']",
+   "saw": "differ ['C08', 'C09', 'P10'], not available []",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: a gain arrow is flipped",
+   "kind": "break",
+   "expected": "differ exactly ['C08', 'P04']",
+   "saw": "differ ['C08', 'P04'], not available []",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: the footer date is changed",
+   "kind": "break",
+   "expected": "differ exactly ['C08', 'P12']",
+   "saw": "differ ['C08', 'P12'], not available []",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: the chart's first value is changed",
+   "kind": "break",
+   "expected": "differ exactly ['C08', 'P11']",
+   "saw": "differ ['C08', 'P11'], not available []",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: the holdings card says 6",
+   "kind": "break",
+   "expected": "differ exactly ['C08', 'P09']",
+   "saw": "differ ['C08', 'P09'], not available []",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: a table row is deleted from the page",
+   "kind": "break",
+   "expected": "differ exactly ['C08', 'C09', 'P01', 'P02', 'P03', 'P04', 'P05']",
+   "saw": "differ ['C08', 'C09', 'P01', 'P02', 'P03', 'P04', 'P05'], not available []",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: step 2 records a different SHA-256",
+   "kind": "break",
+   "expected": "differ exactly ['C02']",
+   "saw": "differ ['C02'], not available []",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: step 3's holding count is changed",
+   "kind": "break",
+   "expected": "differ exactly ['C04', 'C05']",
+   "saw": "differ ['C04', 'C05'], not available []",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: step 4's verified count is changed",
+   "kind": "break",
+   "expected": "differ exactly ['C06']",
+   "saw": "differ ['C06'], not available []",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: the page is deleted: comparisons become not available, none differs",
+   "kind": "break",
+   "expected": "differ exactly [], not available exactly ['C08', 'C09', 'P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08', 'P09', 'P10', 'P11', 'P12']",
+   "saw": "differ [], not available ['C08', 'C09', 'P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08', 'P09', 'P10', 'P11', 'P12']",
+   "result": "ok"
+  },
+  {
+   "case": "BREAK: step 3's document is edited after step 2",
+   "kind": "break",
+   "expected": "differ exactly ['C03', 'C08']",
+   "saw": "differ ['C03', 'C08'], not available []",
+   "result": "ok"
+  },
+  {
+   "case": "a stopped set: step 4's reject is confirmed against the page the original would return",
+   "kind": "run",
+   "expected": "Q01 agrees, nothing differs",
+   "saw": "agrees",
+   "result": "ok"
+  },
+  {
+   "case": "the port against the original JavaScript on 400 generated summaries",
+   "kind": "run",
+   "expected": "0 differences; mostly pages, some throws",
+   "saw": "375 identical pages, 25 both throw, 0 different",
+   "result": "ok"
+  },
+  {
+   "case": "render check: a clean summary gives a parsing chart script and no extra elements",
+   "kind": "run",
+   "expected": "parses, none extra, no NaN",
+   "saw": "{\"chart_script_parses\": true, \"nan_cells\": 0}",
+   "result": "ok"
+  },
+  {
+   "case": "render check: an apostrophe in a ticker stops the chart script parsing",
+   "kind": "break",
+   "expected": "parses false, SyntaxError",
+   "saw": "SyntaxError: Unexpected identifier 'D'",
+   "result": "ok"
+  },
+  {
+   "case": "render check: a closing script tag in a ticker cuts the chart script short",
+   "kind": "break",
+   "expected": "less than half the control's script, and it does not parse",
+   "saw": "145 of 1270 characters",
+   "result": "ok"
+  },
+  {
+   "case": "render check: a tag in a ticker adds an element the control does not have",
+   "kind": "break",
+   "expected": "{'b': 1}",
+   "saw": "{\"b\": 1}",
+   "result": "ok"
+  },
+  {
+   "case": "render check: text where a price belongs reads NaN in three cells and one chart value",
+   "kind": "break",
+   "expected": "3 NaN cells, 1 NaN chart value",
+   "saw": "3, 1",
+   "result": "ok"
+  },
+  {
+   "case": "render check: a missing summary returns no page",
+   "kind": "break",
+   "expected": "throws",
+   "saw": "throws",
+   "result": "ok"
+  },
+  {
+   "case": "render check: an empty list is the No Data page",
+   "kind": "run",
+   "expected": "No Data page",
+   "saw": "True",
+   "result": "ok"
+  },
+  {
+   "case": "render check: a summary total that is not the sum shows the summary's number",
+   "kind": "run",
+   "expected": "card disagrees with the holdings",
+   "saw": "{\"value_shown\": \"70,000.00\", \"sum_of_holdings\": \"65,098.125\", \"agree\": false}",
+   "result": "ok"
+  }
+ ],
+ "did_not_test": [
+  "a live run",
+  "a browser",
+  "Chart.js",
+  "documents with more than a few dozen holdings",
+  "tickers with non-BMP characters"
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "recipe": "portfolio-dashboard",
+ "parameters": {
+  "MONEY_TOLERANCE": 0.01,
+  "PERCENT_TOLERANCE": 0.01,
+  "PALETTE_COLOURS": 8,
+  "STALE_DAYS": 1,
+  "PERCENT_FLOOR": -100.0,
+  "note": "ours, a judgment"
+ },
+ "record_count": 0,
+ "verified_count": 0,
+ "verified_records": [],
+ "duplicates": [],
+ "rejects": [],
+ "flags": [
+  {
+   "code": "empty-list",
+   "where": "stocks",
+   "said": "no holdings",
+   "found": "0",
+   "note": "the node answers with its own No Data page and nothing else"
+  },
+  {
+   "code": "count-not-length",
+   "where": "summary.totalStocks",
+   "said": "0",
+   "found": "5",
+   "note": "the page shows the list's length; the summary's count is never read"
+  },
+  {
+   "code": "page-claim",
+   "where": "the page's own text",
+   "said": "\"Real-time tracking of your AI stock investments\" and \"Data from Yahoo Finance\"",
+   "found": "sample data",
+   "note": "the node writes this text on every page; in sample mode the numbers are neither live nor from Yahoo Finance"
+  },
+  {
+   "code": "data-age",
+   "where": "summary.lastUpdated",
+   "said": "within 1 day(s) of the run (2026-12-13T00:00:00Z)",
+   "found": "2026-10-10T00:00:00.000Z (64 days earlier)",
+   "note": "the page says real-time and shows this date at the bottom"
+  }
+ ],
+ "quality_notes": [
+  "Flags are what this step found. None of them is a verdict; a person decides what a flag means for the run."
+ ]
+}

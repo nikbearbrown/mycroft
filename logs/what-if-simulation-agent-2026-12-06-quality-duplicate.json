@@ -1,0 +1,111 @@
+{
+ "workflow": "What-If Simulation Agent",
+ "run_id": "what-if-simulation-agent-2026-12-06-quality-duplicate",
+ "mode": "sample",
+ "steps_completed": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "records_seen": 5,
+ "rejects": [
+  {
+   "id": "q01-alder-first",
+   "reason": "conflicting requests for ALD: revenue_growth: 0.22 (q01-alder-first) vs 0.27 (q02-alder-restated)"
+  },
+  {
+   "id": "q02-alder-restated",
+   "reason": "conflicting requests for ALD: revenue_growth: 0.22 (q01-alder-first) vs 0.27 (q02-alder-restated)"
+  }
+ ],
+ "duplicates": [
+  {
+   "ticker": "ALD",
+   "ids": [
+    "q01-alder-first",
+    "q02-alder-restated"
+   ],
+   "identical": false,
+   "differing_fields": [
+    "revenue_growth"
+   ],
+   "action": "rejected every request for this ticker; a person decides which is right"
+  },
+  {
+   "ticker": "BFS",
+   "ids": [
+    "q03-birch-first",
+    "q04-birch-resubmitted"
+   ],
+   "identical": true,
+   "differing_fields": [],
+   "action": "kept q03-birch-first, collapsed the rest"
+  }
+ ],
+ "flags": [],
+ "stop_conditions": [
+  {
+   "condition": "credentials, keys, database destinations, emails or tokens hardcoded",
+   "triggered": false,
+   "evidence": "scanned 22 files (this recipe's scripts, the envelope, the recipe) for key/secret/token/password assignments: none found"
+  },
+  {
+   "condition": "live calls, writes, notifications, trades or publication without approval",
+   "triggered": false,
+   "evidence": "envelope mode 'sample', live_calls False, network False, database_writes False; no approval record at logs/gate-decisions/what-if-simulation-agent-approval.json; step 5's live handoffs 🤖 Groq — Generate Investment Insights: approved_for_live_action False, 💾 Save to PostgreSQL: approved_for_live_action False"
+  },
+  {
+   "condition": "required local source data missing and no approved live path",
+   "triggered": false,
+   "evidence": "step 3 and step 4 outputs present for set 'quality-duplicate'; step 5 results present"
+  },
+  {
+   "condition": "outputs omit provenance or make unsupported analytical claims",
+   "triggered": false,
+   "evidence": "every figure below names the file it came from; findings are labelled verified or inferred; all fifteen sections are present"
+  }
+ ],
+ "todo_items": [
+  {
+   "step": 2,
+   "name": "Ingest declared inputs",
+   "text": "[TODO: DEV] marker still in the recipe text"
+  },
+  {
+   "step": 4,
+   "name": "Transform and quality check",
+   "text": "[TODO: DEV] marker still in the recipe text"
+  },
+  {
+   "step": 6,
+   "name": "Produce human report",
+   "text": "[TODO: DEV] marker still in the recipe text"
+  }
+ ],
+ "source_files": [
+  "data/mycroft-main/n8n-workflows/originals/n8n_Workflows/What-If_Simulation_Agent/What-If Simulation Agent.json",
+  "data/raw/what-if-simulation-agent/run-envelope.json",
+  "data/raw/what-if-simulation-agent/sample/quality-duplicate/q01-alder-first.json",
+  "data/raw/what-if-simulation-agent/sample/quality-duplicate/q02-alder-restated.json",
+  "data/raw/what-if-simulation-agent/sample/quality-duplicate/q03-birch-first.json",
+  "data/raw/what-if-simulation-agent/sample/quality-duplicate/q04-birch-resubmitted.json",
+  "data/raw/what-if-simulation-agent/sample/quality-duplicate/q05-cobalt-single.json"
+ ],
+ "gate_decisions": [],
+ "generated_at": "2026-12-06T12:00:00+00:00",
+ "raw_output_paths": [
+  "data/raw/what-if-simulation-agent/sample/quality-duplicate",
+  "data/raw/what-if-simulation-agent/ingest/quality-duplicate/ingested.json"
+ ],
+ "verified_output_paths": [
+  "data/verified/what-if-simulation-agent/quality-duplicate/validated.json",
+  "data/verified/what-if-simulation-agent/quality-duplicate/validate-audit.md",
+  "data/verified/what-if-simulation-agent/quality-duplicate/quality-checked.json",
+  "data/verified/what-if-simulation-agent/quality-duplicate/quality-audit.md",
+  "data/verified/what-if-simulation-agent/quality-duplicate/simulation-results.json"
+ ],
+ "report_path": "reports/generated/what-if-simulation-agent-2026-12-06-quality-duplicate.md"
+}
