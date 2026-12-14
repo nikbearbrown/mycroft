@@ -1,0 +1,121 @@
+{
+  "run_id": "2026-11-29T202624",
+  "run_on": "2026-11-29",
+  "mode": "measure",
+  "forced_tier": "mid",
+  "policy_version": "0.4.0",
+  "prices_version": "2026-11-17",
+  "max_tokens_override": null,
+  "rows": [
+    {
+      "tier": "mid",
+      "passed": false,
+      "reason": "missing_keys",
+      "tokens_out": 857,
+      "cost_usd": 0.0005747999999999999,
+      "latency_ms": 2313,
+      "text": "{\n  \"ticker\": \"FXA\",\n  \"company\": \"Alpha Fixture Co\",\n  \"resolve_id\": \"CONTRA-FXA-20260930-001\",\n  \"contradiction_flags\": [\n    {\n      \"flag_id\": \"Pattern 1 — Sentiment vs Guidance Direction\",\n      \"severity\": \"HIGH\",\n      \"plausibility\": \"moderate_to_high\",\n      \"investment_relevance_score\": 8,\n      \"self_resolving\": false,\n      \"memo\": \"The earnings guidance indicates a weakened cloud margin (confidence 0.8), while three news articles generate a net positive sentiment (average score 0.40). Both data points are sourced from distinct channels, creating a direct conflict between quantitative guidance and qualitative market perception. The contradiction is plausible because margin performance can deteriorate even as overall sentiment remains upbeat, especially if broader market optimism masks segment‑specific challenges. Given the high severity attached to margin guidance, the issue ranks as highly relevant for investment analysis. Until additional evidence clarifies whether sentiment is likely to translate into margin recovery, the conflict remains genuinely irreconcilable.\"\n    }\n  ],\n  \"overall_assessment\": \"The identified contradiction introduces notable uncertainty around Alpha Fixture Co.'s cloud margin outlook, as positive market sentiment does not currently align with the weakened guidance. While the conflict is plausible, it does not resolve itself and suggests a need for closer monitoring of upcoming operational updates and sentiment shifts before forming a definitive view on the segment's trajectory.\"\n}",
+      "file": "FXA.json"
+    },
+    {
+      "tier": "mid",
+      "passed": false,
+      "reason": "truncated",
+      "tokens_out": 1024,
+      "cost_usd": 0.0006852,
+      "latency_ms": 2340,
+      "text": "{\n  \"flags\": [\n    {\n      \"flag_id\": \"CONTRA-FXC-20260930-001-001\",\n      \"plausibility\": \"Plausible\",\n      \"investment_relevance_score\": 8,\n      \"resolution_type\": \"self_resolving\",\n      \"memo\": \"The earnings agent reports a strengthened guidance signal (Evidence A). At the same time, the news agent records four negative articles with an average sentiment of -0.23 (Evidence B). This creates a logical tension between forward‑looking guidance improvement and contemporaneous negative market sentiment. The contradiction is plausible given",
+      "file": "FXC.json"
+    },
+    {
+      "tier": "mid",
+      "passed": true,
+      "reason": "",
+      "tokens_out": 710,
+      "cost_usd": 0.00048524999999999995,
+      "latency_ms": 1638,
+      "text": "{\n  \"ticker\": \"FXD\",\n  \"company\": \"Delta Fixture Co\",\n  \"resolve_id\": \"CONTRA-FXD-20260930-001\",\n  \"flags\": [\n    {\n      \"flag_id\": \"Pattern 1 — Sentiment vs Guidance Direction\",\n      \"severity\": \"HIGH\",\n      \"plausibility\": \"plausible\",\n      \"investment_relevance_score\": 8,\n      \"resolution_type\": \"self_resolving\",\n      \"insufficient_evidence\": false,\n      \"memo\": \"The earnings agent reports a strengthened guidance signal while three news articles register a negative average sentiment of -0.30. This juxtaposition is plausible because guidance is forward‑looking and may incorporate internal forecasts that are not yet reflected in public sentiment. The conflict does not appear irreconcilable; a positive outlook could be anticipating a turnaround that the market has not yet priced in. However, the divergence warrants monitoring as it may signal differing views between management and external observers.\"\n    }\n  ],\n  \"portfolio_assessment\": \"Overall, the portfolio faces a notable but potentially reconcilable tension for FXD: internal guidance suggests improvement while external sentiment remains bearish. The disparity underscores divergent information streams and should be flagged for continued observation without presuming an immediate resolution.\"\n}",
+      "file": "FXD.json"
+    },
+    {
+      "tier": "mid",
+      "passed": false,
+      "reason": "missing_keys",
+      "tokens_out": 748,
+      "cost_usd": 0.0005088,
+      "latency_ms": 1924,
+      "text": "{\n  \"flags\": [\n    {\n      \"resolve_id\": \"CONTRA-FXE-20260930-001\",\n      \"flag_id\": \"Flag 1\",\n      \"plausibility\": \"HIGH\",\n      \"relevance_score\": 8,\n      \"self_resolving\": false,\n      \"memo\": \"The earnings call admission of a high‑severity regulatory risk directly conflicts with a news article that frames Echo Fixture Co as a \\\"regulation winner\\\" and carries positive sentiment. Both pieces of evidence are concrete (earnings_agent severity=high; news_agent sentiment=positive), making the contradiction plausible rather than artefactual. This divergence creates ambiguity around how the market perceives the regulatory environment's impact on the company. Without additional context, the risk and the positive narrative cannot be reconciled. Investors should monitor further disclosures for clarification.\"\n    }\n  ],\n  \"overall_assessment\": \"The sole flagged contradiction reveals a tension between internal risk acknowledgement and external positive coverage, indicating mixed market signals for Echo Fixture Co. This unresolved disparity warrants heightened scrutiny, as it could materially influence risk premiums and valuation assumptions. Continued observation of regulatory developments and subsequent communications is recommended.\"\n}",
+      "file": "FXE.json"
+    },
+    {
+      "tier": "mid",
+      "passed": true,
+      "reason": "",
+      "tokens_out": 822,
+      "cost_usd": 0.0005528999999999999,
+      "latency_ms": 1990,
+      "text": "{\n  \"ticker\": \"FXF\",\n  \"company\": \"Foxtrot Fixture Co\",\n  \"resolve_id\": \"CONTRA-FXF-20260930-001\",\n  \"flags\": [\n    {\n      \"flag_id\": \"Flag 1\",\n      \"pattern\": \"Risk Admission vs News Coverage Gap\",\n      \"severity\": \"MEDIUM\",\n      \"plausibility\": \"Plausible\",\n      \"relevance_score\": 6,\n      \"self_resolving\": false,\n      \"insufficient_evidence\": false,\n      \"memo\": \"The earnings call disclosed a high‑severity supply‑chain risk, yet the two scanned news articles contain no mention of this issue, suggesting a coverage gap. This discrepancy is credible given the explicit risk admission and the limited news sample. The gap could indicate under‑reporting or a timing mismatch, but it does not resolve itself.\"\n    }\n  ],\n  \"portfolio_assessment\": \"The identified contradiction highlights a potential blind spot in external coverage of a material supply‑chain risk, warranting heightened monitoring of related operational metrics and any future disclosures.\"\n}",
+      "file": "FXF.json"
+    },
+    {
+      "tier": "mid",
+      "passed": true,
+      "reason": "",
+      "tokens_out": 644,
+      "cost_usd": 0.00044594999999999997,
+      "latency_ms": 1702,
+      "text": "{\n  \"ticker\": \"FXG\",\n  \"company\": \"Golf Fixture Co\",\n  \"resolve_id\": \"CONTRA-FXG-20260930-001\",\n  \"flags\": [\n    {\n      \"flag_id\": \"Flag 1\",\n      \"pattern\": \"Pattern 3 — QA Evasion vs Analyst Confidence\",\n      \"severity\": \"MEDIUM\",\n      \"plausibility\": \"PLAUSIBLE\",\n      \"investment_relevance_score\": 5,\n      \"self_resolving\": false,\n      \"analyst_memo\": \"Management avoided answering two high‑pressure Q&A topics, notably around pricing, while external analyst coverage remains positive. The divergence could stem from analysts focusing on broader financial metrics rather than the specific operational issues raised in the Q&A. With only two data points, the tension is notable but not decisive, suggesting a need for deeper follow‑up. The flag highlights a potential gap in management transparency that may affect future sentiment.\"\n    }\n  ],\n  \"portfolio_assessment\": \"The solitary contradiction flags a modest inconsistency between management's Q&A evasiveness and prevailing analyst optimism, indicating a limited yet real informational gap. Given the narrow evidence base, the conflict does not currently dominate the investment narrative but warrants monitoring for any escalation that could alter market perception.\"\n}",
+      "file": "FXG.json"
+    },
+    {
+      "tier": "mid",
+      "passed": true,
+      "reason": "",
+      "tokens_out": 775,
+      "cost_usd": 0.000525,
+      "latency_ms": 1769,
+      "text": "{\n  \"ticker\": \"FXJ\",\n  \"company\": \"Juliett Fixture Co\",\n  \"resolve_id\": \"CONTRA-FXJ-20260930-001\",\n  \"flags\": [\n    {\n      \"flag_id\": \"Pattern 4 — Tech Stack Decline vs Positive Guidance\",\n      \"severity\": \"HIGH\",\n      \"plausibility\": \"Plausible\",\n      \"relevance_score\": 8,\n      \"self_resolving\": false,\n      \"insufficient_evidence\": false,\n      \"memo\": \"Management’s guidance projects strengthened operating efficiency, yet the tech‑stack snapshot shows a reduction in language usage and multiple stale repositories, suggesting a deteriorating engineering foundation. The earnings signal cites improved efficiency, while the technical signal highlights potential productivity drag. This juxtaposition raises questions about the sustainability of the projected guidance. Investors should monitor whether the guidance reflects short‑term accounting adjustments or masks deeper execution risks. No immediate resolution is evident; the conflict remains open.\"\n    }\n  ],\n  \"portfolio_assessment\": \"The identified contradiction underscores a broader tension between forward‑looking financial guidance and underlying operational health, which could translate into heightened uncertainty for the portfolio. While the guidance is optimistic, the declining tech stack may impede future performance, warranting heightened scrutiny of similar signals across holdings. Continuous tracking of both financial guidance and operational metrics is advisable to gauge materialization risk.\"\n}",
+      "file": "FXJ.json"
+    },
+    {
+      "tier": "mid",
+      "passed": true,
+      "reason": "",
+      "tokens_out": 905,
+      "cost_usd": 0.000603,
+      "latency_ms": 2110,
+      "text": "{\n  \"ticker\": \"FXL\",\n  \"company\": \"Lima Fixture Co\",\n  \"resolve_id\": \"CONTRA-FXL-20260930-001\",\n  \"flags\": [\n    {\n      \"flag_id\": \"Flag 1\",\n      \"pattern\": \"Engineering Burst vs Undisclosed Pivot\",\n      \"severity\": \"HIGH\",\n      \"plausibility\": \"High\",\n      \"investment_relevance_score\": 7,\n      \"self_resolving\": false,\n      \"memo\": \"Our tech stack snapshot shows a clear engineering burst, with velocity anomalies and the adoption of Rust and Zig, indicating a significant shift in development focus. The most recent earnings call contains no guidance or disclosure that aligns with this technical pivot, creating a direct conflict between observed activity and reported strategy. This mismatch suggests management may be withholding material information about operational changes. Until clarified, the inconsistency remains a genuine contradiction that could impact risk assessment. Continued monitoring of future disclosures is warranted.\"\n    }\n  ],\n  \"portfolio_assessment\": \"The identified contradiction highlights a potential information asymmetry between Lima Fixture Co's engineering activity and its public disclosures. While the technical evidence is robust, the lack of managerial acknowledgment raises concerns about transparency and could affect the company's risk profile. Investors should track forthcoming earnings calls and filings for any reconciliation of this gap, as the unresolved tension may influence valuation considerations.\"\n}",
+      "file": "FXL.json"
+    },
+    {
+      "tier": "mid",
+      "passed": false,
+      "reason": "truncated",
+      "tokens_out": 1024,
+      "cost_usd": 0.00068445,
+      "latency_ms": 11456,
+      "text": "{\n  \"ticker\": \"FXP\",\n  \"company\": \"Papa Fixture Co\",\n  \"resolve_id\": \"CONTRA-FXP-20260930-001\",\n  \"flags\": [\n    {\n      \"flag_id\": \"Flag 1\",\n      \"pattern\": \"Pattern 2\",\n      \"severity\": \"MEDIUM\",\n      \"plausibility\": \"PLAUSIBLE\",\n      \"relevance_score\": 8,\n      \"resolution_type\": \"SELF_RESOLVING\",\n      \"memo\": \"The earnings call disclosed a high‑severity cybersecurity risk, yet the single news article scanned contains no mention of this issue. This gap suggests that external coverage may be lagging behind management disclosures, potentially leaving investors less informed. The omission does not invalidate the risk but highlights a communication shortfall. Analysts should monitor forthcoming coverage for confirmation.\"\n    },\n    {\n      \"flag_id\": \"Flag 2\",\n      \"pattern\": \"Pattern 3\",\n      \"severity\": \"MEDIUM\",\n      \"plausibility\": \"PLAUSIBLE\",\n      \"relevance_score\": 7,\n      \"resolution_type\": \"SELF_RESOLVING",
+      "file": "FXP.json"
+    },
+    {
+      "tier": "mid",
+      "passed": true,
+      "reason": "",
+      "tokens_out": 669,
+      "cost_usd": 0.00046185,
+      "latency_ms": 9838,
+      "text": "{\n  \"ticker\": \"FXQ\",\n  \"company\": \"Quebec Fixture Co\",\n  \"resolve_id\": \"CONTRA-FXQ-20260930-001\",\n  \"flags\": [\n    {\n      \"flag_id\": \"CONTRA-FXQ-20260930-001-1\",\n      \"contradiction_type\": \"Sentiment vs Guidance Direction\",\n      \"severity\": \"HIGH\",\n      \"plausibility\": \"moderate\",\n      \"investment_relevance_score\": 6,\n      \"self_resolving\": false,\n      \"memo\": \"Guidance indicates a weakening in unit volumes (Evidence A), yet the recent news flow is uniformly positive (Evidence B). The positive sentiment may be driven by factors unrelated to volume performance, creating a genuine conflict that cannot be reconciled without additional context. Further data on the drivers of the news sentiment versus the volume guidance is required.\"\n    }\n  ],\n  \"portfolio_assessment\": \"The identified high‑severity contradiction between weakening volume guidance and upbeat news sentiment injects material uncertainty into the outlook for Quebec Fixture Co. Until the underlying causes of the divergent signals are clarified, the portfolio exposure to FXQ should be treated as ambiguous, warranting heightened monitoring for any clarifying developments.\"\n}",
+      "file": "FXQ.json"
+    },
+    {
+      "tier": "mid",
+      "passed": true,
+      "reason": "",
+      "tokens_out": 725,
+      "cost_usd": 0.0004955999999999999,
+      "latency_ms": 8905,
+      "text": "{\n  \"ticker\": \"FXR\",\n  \"company\": \"Romeo Fixture Co\",\n  \"resolve_id\": \"CONTRA-FXR-20260930-001\",\n  \"flags\": [\n    {\n      \"flag_id\": \"Flag 1\",\n      \"pattern\": \"Sentiment vs Guidance Direction\",\n      \"severity\": \"HIGH\",\n      \"plausibility\": \"The contradiction is plausible; the guidance specifically flags a weakened subscription margin (confidence 0.6) while the news sentiment aggregate is modestly positive (score 0.50). These sources can reasonably diverge because they focus on different dimensions of performance.\",\n      \"investment_relevance_score\": 8,\n      \"resolution_type\": \"self-resolving\",\n      \"analyst_memo\": \"Guidance indicates a potential decline in subscription margin, yet contemporaneous news coverage is overall positive. The guidance is metric‑specific and carries moderate confidence, whereas the news sentiment reflects a broader narrative that may not address margin dynamics directly. This mismatch creates uncertainty around the near‑term outlook for subscription revenue, warranting close monitoring of subsequent earnings releases and press commentary. No immediate resolution can be inferred; the conflict should remain flagged for ongoing analysis.\"\n    }\n  ],\n  \"overall_assessment\": \"The portfolio faces mixed signals for FXR: a specific operational weakness flagged by earnings guidance contrasts with a generally upbeat news environment. This tension suggests that market perception may be outpacing internal performance indicators, highlighting a need for additional data points—such as segment‑level commentary or subsequent quarter results—to clarify the trajectory of subscription margin. Until such information surfaces, the flag remains a notable source of ambiguity in the investment thesis.\"\n}",
+      "file": "FXR.json"
+    }
+  ]
+}

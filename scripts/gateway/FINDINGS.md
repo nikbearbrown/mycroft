@@ -663,7 +663,7 @@ cost against. A cost is stated here; no saving is claimed.
   unmapped action is reported, never guessed.
 
 
-  ## 16. The model Mycroft's recipes name cannot be bought
+## 16. The model Mycroft's recipes name cannot be bought
 
 Sprint 12. Section 14 found that all 16 prepared requests name
 `llama-3.3-70b-versatile`, and that the price table has no rate for it. The
@@ -702,3 +702,342 @@ published developer-plan limit is 250,000 tokens per minute. In Sprint 4 this
 account was refused at 1,000 output tokens per minute on qwen, which set the
 strong tier's 896-token budget. That cap is a property of this plan, not of the
 model, and a paid plan would lift it.
+
+
+## 16. The model Mycroft's recipes name cannot be bought
+
+Sprint 12. Section 14 found that all 16 prepared requests name
+`llama-3.3-70b-versatile`, and that the price table has no rate for it. The
+assumption was that this was a gap in our table. Rechecking Groq's published
+model list on 2026-11-17 shows it is not.
+
+| model | published price | max completion tokens |
+|---|---|---|
+| llama-3.3-70b-versatile | **Contact Sales** (Enterprise tier) | 32,768 |
+| openai/gpt-oss-20b (cheap) | $0.075 / $0.30 per 1M | 65,536 |
+| openai/gpt-oss-120b (mid) | $0.15 / $0.60 per 1M | 65,536 |
+| qwen/qwen3.8-27b (strong) | $0.80 / $4.00 per 1M | 16,384 |
+
+**There is no rate to record.** The model is sold on an Enterprise tier with
+"Contact Sales" where a number would be. The price table now carries it as an
+entry marked `unpriced`, with the reason, so the refusal explains itself
+instead of telling a caller to add a figure that does not exist. `prices.py`
+now also rejects any entry carrying neither rates nor a reason -- a
+half-finished price entry is how a rate later gets read as zero.
+
+**The recipe may not be able to run as written at all**, with or without the
+gateway: an Enterprise-only model on a developer-plan key is likely to be
+refused outright.
+
+**All three tier prices were unchanged** from the 2026-09-17 reading.
+
+**2,000 output tokens is not a model limit.** `gpt-oss-20b` permits 65,536, so
+the 512 that truncated these requests is policy, not capability.
+
+**A rate limit attributed to the model belongs to the account.** The published
+developer-plan limit is 250,000 tokens per minute; this account was refused at
+1,000 output tokens per minute on qwen in Sprint 4, which set the strong
+tier's 896 budget. That cap is a property of this plan.
+
+## 17. What it took to serve one real request
+
+Sprint 13. The first request Mycroft ever prepared and never sent, served
+through the gateway end to end. It took three live calls and two fixes to get
+there, and both fixes were defects in the gateway rather than the recipe.
+
+**The budget override reached the plan and not the call.** A measurement
+requested at 2,000 output tokens quietly ran at policy's 512, truncated on
+cheap, escalated, truncated again on mid, and returned nothing -- for
+$0.000552. The printed plan said 2,000 the whole time. `gateway.handle` now
+takes `max_tokens`, and it follows the request onto the retry, because
+retrying a truncated answer at the budget that truncated it buys nothing.
+
+**The topic matched and the contract did not.** The request had been mapped
+onto `contradiction_detection`, whose validator demands a verdict and a quote.
+The recipe produces a flag report: `ticker`, `company`, `resolve_id`, `flags`.
+So the gateway served the request correctly and then rejected a good answer
+against a checker never written for it, twice, at 464 and 803 output tokens.
+The mapping was a human judgment recorded as one, and only a live call could
+have shown it was wrong.
+
+Policy 0.4.0 adds `contradiction_report` for the contract the recipe actually
+has. Adoption was promised without a rewrite, so the gateway gained the
+recipe's contract rather than the recipe adopting the gateway's.
+
+**A budget set by measurement instead of judgment.** Observed output: 464
+tokens on cheap, 803 on mid, 963 on the passing run. The task type carries
+`max_tokens_override: 1024` rather than raising every tier's budget, which
+would weaken truncation detection for every other task type -- truncation is
+only detectable against the budget given.
+
+**It then worked.** One real request, routed to cheap, 963 output tokens,
+check passed, **$0.000319**. The recipe's whole 11-request workload would cost
+about $0.0035.
+
+### Consequences
+
+- 963 of 1,024 is 61 tokens of headroom, and the measured range is now
+  464-963 across three runs. That is the same shape as the strong tier in
+  Sprint 2 (245 of 256) shortly before it truncated. Watch it; 1,280 may be
+  the honest number.
+- `contradiction_report` has no benchmark fixtures. `test_fixtures.py` names
+  the gap in a `WITHOUT_FIXTURES` list that fails the moment it closes, so the
+  exemption cannot rot quietly. They are owed before any result quotes this
+  task type.
+- Which recipe action maps to which task type now lives in policy
+  (`serves_actions`), not in a table inside a tool, so the two cannot drift.
+- Adoption is now a one-line call site for that recipe, waiting on its
+  approval gate -- and on whoever owns it deciding whether a model it cannot
+  price is a blocker worth raising.
+
+## 18. What real traffic says about the recommendation
+
+Sprint 14. The Sprint 8 decision -- always use the cheap tier -- was measured
+on 24 synthetic fixtures. This is the first test of it against work Mycroft
+actually wrote: all 11 servable requests from `contradiction-detection-agent`,
+run once on cheap and once on mid, one attempt each, no retries, so the two
+tiers are compared on the same work rather than mixed into one number.
+
+| | cheap | mid |
+|---|---|---|
+| served | 10 (1 rate-limited) | 11 |
+| **check passed** | **4/10 (40%)** | **7/11 (64%)** |
+| total cost | $0.002686 | $0.006023 |
+| mean per request | $0.000269 | $0.000548 |
+| mean output tokens | 792 | 809 |
+| p50 latency | 1,237 ms | 2,110 ms |
+
+On the benchmark the two tiers were close -- 92% against 98%. On real work the
+gap is 24 points, and it runs the same direction but far wider.
+
+**The 1,024 budget is wrong, and it is contaminating the comparison.** Four of
+the 21 calls stopped at exactly 1,024 and were recorded as truncated: FXF and
+FXR on cheap, FXC and FXP on mid. Section 17 noted that 963 of 1,024 left 61
+tokens of headroom and was worth watching; it was exceeded within one sprint.
+
+The recipe asked for 2,000 output tokens. Sprint 11 called that inherited
+rather than needed, and Sprint 13 set 1,024 from three observations. Twenty-one
+observations say the recipe was closer to right than the measurement that
+overruled it. Three samples looked like a settled range and were not.
+
+**The failures are two different things and should not be pooled.**
+
+| failure | cheap | mid |
+|---|---|---|
+| `missing_keys` -- did not follow the output contract | 4 | 2 |
+| `truncated` -- hit our budget | 2 | 2 |
+
+Excluding truncation, which is this project's defect rather than the model's:
+cheap 4/8 (50%), mid 7/9 (78%).
+
+**The break-even rule, run on these numbers, lands on a knife edge.** Starting
+cheap pays only when `c_cheap + (1 - p_cheap) * c_mid < c_mid`:
+
+- at the observed pass rates: $0.000597 against $0.000548 -- **mid wins**
+- excluding truncated calls: $0.000542 against $0.000548 -- **cheap wins, by
+  $0.000006**
+
+A rule that reduced to a hand-written table on synthetic fixtures (section 12)
+produces a genuinely close call on real work. Which side it falls on depends
+entirely on a budget now known to be set too low, so neither answer can be
+quoted yet.
+
+**The first live rate limit in the project's history.** FXL returned a 429 on
+cheap. In serving mode the retry rule would have caught it as a retryable
+provider error; in measuring mode it was correctly left to fail, because a
+retry would have put two tiers in one row.
+
+### The verdict, stated exactly
+
+"Always cheap" was measured on six synthetic task types and holds there.
+On the one real task type that can be tested, cheap passes its free check 40%
+of the time against mid's 64%, and the comparison is corrupted by a token
+budget that truncated calls on both tiers. **The recommendation is suspended
+for `contradiction_report`** pending a re-measurement at a corrected budget.
+It is not withdrawn for the six benchmark task types, where nothing new has
+been measured.
+
+### What this cannot say
+
+- These are **check-pass rates, not correctness**. No answer key exists for
+  real requests, and `contradiction_report` has no fixtures, so nothing here
+  says whether a passing answer was right -- only that it had the required
+  shape.
+- One task type, one recipe, 21 calls, one provider.
+- Both tiers show large latency tails (cheap up to 9.9 s, mid to 11.5 s)
+  consistent with rate-limit pacing on a free plan, so the latency figures
+  describe this account rather than the models.
+
+### Consequences
+
+- Raise `contradiction_report`'s budget override and re-run both tiers. Until
+  then neither the 40/64 split nor the break-even result should be quoted.
+- A budget set from three observations was wrong within a sprint. Budgets
+  should be set from a distribution, not a handful of samples, and should be
+  revisited when the sample grows.
+- `contradiction_report` still has no fixtures, so this task type has a free
+  check and no correctness measure of any kind.
+## 19. How a recipe actually adopts this
+
+Sprint 15. The question that opened this sprint was how anyone would use the
+gateway. The first answer drafted was a one-line Python helper and a
+`python -m gateway` CLI -- designing for a developer who does not exist in
+this repository. Reading how Mycroft already runs its agents gave a different
+answer.
+
+**Mycroft runs steps, not libraries.** `snickerdoodle run <recipe> --step
+<slug>` parses two tables out of the recipe's own markdown -- Step Commands
+and Script Locations -- and spawns `python <script> --flags`. The recipe file
+is the registry; there is nothing else to configure. Every step takes
+`--input` as a JSON string or path, writes `--output`, and prints a JSON node
+result.
+
+So adoption is **two rows in a recipe's markdown**:
+
+| Serve the LLM call | `snickerdoodle run <recipe> --step serve-llm` | `--input` `--output` `--approved` |
+| Serve the LLM call | `scripts/tools/gateway-serve.py` | tools |
+
+No import, no path manipulation, no new vocabulary, and no change to any other
+step. One generic script serves every recipe rather than one copy per recipe.
+
+**The gate is respected, not bypassed.** Every converted node in this
+repository emits `live_call_performed: false` and waits for Gate 5. So does
+this one: without `--approved` it emits a plan -- tier, budget, cost ceiling,
+routing reason, and any notes about an unpriceable model -- and calls nothing.
+Approval is a flag a human types. A gate that defaults to open is not a gate
+(SNICKERDOODLE P4).
+
+**A failed check is not a failed step.** When an answer comes back and fails
+its validator, the step still exits 0 and reports `served_check_failed` with
+`review_required: true`. The call happened, it is in the logbook, and it cost
+money; whether the answer is usable is a human's judgment, not an exit code.
+A provider error is different and does exit 1.
+
+**The project's oldest finding, applied to itself.** The entry point has to be
+`gateway-serve.py` to match this repo's tool naming -- and a file with a
+hyphen in its name cannot be imported, which is exactly the defect section 3
+recorded about 101 scripts under `scripts/tools|gigo|ingest`. So the logic
+lives in `scripts/gateway/recipe.py`, which is importable and unit tested, and
+the hyphenated file is a 40-line shim. The one test that must run as a
+subprocess says so in its docstring.
+
+**No HTTP service, deliberately.** Sprint 9's plan allowed for one. Section 14
+found that Mycroft makes no live model calls at all -- every recipe is gated
+and in sample mode, and 493 of 509 requests in the repository are the
+gateway's own. Building a service for traffic that does not exist is the
+mistake this project keeps catching in other people's reasoning. The handover
+says what would have to be true first.
+
+### Consequences
+
+- `contradiction-detection-agent` can adopt the gateway with a two-row diff,
+  and the step will refuse to call until its Gate 5 clears -- which is the
+  state it is already in.
+- Any other recipe with an LLM node can do the same without a line of code.
+- The step's output carries cost, tier, tokens, check result, request id and
+  both config versions, so a recipe's own report inherits the provenance
+  rather than having to reconstruct it.
+
+## 20. A ceiling set from censored data, and a comparison inside its own noise
+
+Sprint 16. Sprint 14 suspended "always cheap" for `contradiction_report`
+pending a corrected budget. This sprint corrects the budget, and finds that
+the budget was the smaller of two problems.
+
+**Sprint 14's own correction was underdetermined.** Truncation is this
+project's defect rather than the model's, so section 18 reported the
+comparison with truncated calls removed. There is more than one defensible way
+to remove them, and on Sprint 14's data they do not agree:
+
+| correction | p_cheap | p_mid | start cheap | start mid | winner |
+|---|---|---|---|---|---|
+| as observed | 40% | 64% | $0.000597 | $0.000548 | mid by $0.000050 |
+| pass rate only, as published | 50% | 78% | $0.000542 | $0.000548 | cheap by $0.000005 |
+| excluded from cost too | 50% | 78% | $0.000510 | $0.000517 | cheap by $0.000007 |
+| paired complete cases, n=6 | 33% | 67% | $0.000562 | $0.000500 | mid by $0.000062 |
+
+Section 18 took truncated calls out of the pass rate and left them in the cost
+means, where they sit at the ceiling and are the most expensive output a call
+can produce. Taking them out of both flips nothing -- but then the two tiers
+are averaged over different requests, because they truncated on different
+ones. Pairing restores identical work and costs five of eleven requests to do
+it. Two corrections say cheap, two say mid. The choice of correction decided
+the answer, which means there was not one.
+`scripts/gateway/bench/realtraffic.py` now computes all four and refuses to
+name a winner when any call sat at the ceiling.
+
+**The ceiling was derived from lengths an older ceiling had censored.** Sprint
+13 set 1,024 from three observations -- 464, 803, 963 -- of which 464 and 803
+were themselves cut off at the 512 then in force. Sprint 14 then found 4 of 21
+calls stopping at exactly 1,024. A run whose answers stop at the budget cannot
+say where the budget belongs: the lengths it did not observe are exactly the
+ones that would have said.
+
+**Measured uncensored.** On 2026-12-14 both tiers served the same eleven
+requests with the budget at 2,000 and nothing reached it.
+
+| | cheap | mid |
+|---|---|---|
+| served | 11 of 11 | 10 of 11 (one rate-limited) |
+| check passed | 5 (45%) | 7 (70%) |
+| truncated | 0 | 0 |
+| missing keys | 6 | 3 |
+| output tokens p50 | 899 | 782 |
+| output tokens max | 1,306 | 1,131 |
+| total cost | $0.003321 | $0.005392 |
+| mean per request | $0.000302 | $0.000539 |
+| p50 latency | 1,645 ms | 2,126 ms |
+
+Across the 21 served calls: minimum 576 output tokens, median 825, p90 1,131,
+maximum 1,306. **Five exceeded 1,024 and one exceeded 1,280** -- the number
+section 17 had floated as the honest one. Policy 0.5.0 sets
+`max_tokens_override` to 2,000, which is also the figure the recipe asked for
+from the start. The floor is measured; the headroom over 1,306 is judgment.
+
+**Half the comparable calls changed outcome between the two runs.** Taking only
+requests served on both dates and truncated on neither -- so the budget change
+cannot explain them -- 8 of 16 flipped pass to fail or fail to pass. Five of
+eight on cheap, three of eight on mid. Output lengths moved by 250 tokens on
+average on cheap, and `FXG` went from 655 tokens to 1,306 on the same prompt,
+same tier, same model.
+
+**The decision sits inside that noise.** Starting cheap pays iff
+`p_cheap > c_cheap / c_mid`, which on these costs is **56.0%**. The observed
+rate is 45.5%, five of eleven. Two more passing requests out of eleven move it
+to 63.6% and the answer flips. The instrument has just demonstrated swings
+larger than that between two runs of the same eleven requests.
+
+### The verdict, stated exactly
+
+- The budget is fixed and the fix is recorded with the rule that should have
+  governed it: a ceiling is set only from a run in which no call reached it.
+- Mid is ahead on both dates -- 64% against 40%, then 70% against 45% -- and
+  every correction on the uncensored run agrees.
+- The margin is nevertheless inside the measurement's own noise, so **the
+  recommendation stays suspended for `contradiction_report`**. What it is
+  waiting on has changed: not a budget, which is now correct, but repeats.
+- "Always cheap" for the six synthetic task types is untouched. Nothing in
+  this sprint measured them.
+
+### What this cannot say
+
+- Nothing here is about correctness. `required_keys` is a shape check, and no
+  answer key exists for a real request. A wrong report with four correct keys
+  passes.
+- One task type, one recipe, one provider, one attempt per request.
+- The rate limit moved: Sprint 14 lost `FXL` on cheap, this run lost `FXR` on
+  mid. It is a property of the account and the moment, not of a tier.
+- Why the answers vary this much is not established. Temperature, provider-side
+  batching and prompt sensitivity are all untested here.
+
+### Consequences
+
+- `scripts/gateway/handoff.py` records the effective budget on every measured
+  row and in the result header. Until now a result file revealed its ceiling
+  only when some call had hit it, so the one run you could read the budget off
+  was the run the budget had censored.
+- Settling the tier question needs repeats, which the Sprint 7 baseline had and
+  the real-traffic harness never inherited. Three repeats over eleven requests
+  on both tiers is 66 calls and roughly $0.028 at the rates measured here.
+- Section 18's 40%/64% and both of its break-even figures should be read as
+  one draw from a noisy process, not as measurements of tier quality.

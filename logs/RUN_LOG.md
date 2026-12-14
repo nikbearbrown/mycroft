@@ -1211,6 +1211,27 @@
   defect in `conformance.mjs` is unfixed; `scenariostresstestingagent` still
   reads DRAFT while carrying the evidence for a promotion.
 
+## 2026-11-17 -- Gateway Sprint 12: the named model cannot be priced
+
+- **Recipe:** Adaptive Model Routing & Inference Gateway (Sprint 12 of 15).
+- **Gate:** None cleared. Published prices rechecked against the provider's
+  own documentation.
+- **By:** Simba · 2026-11-17
+- **Inputs:** https://console.groq.com/docs/models, read 2026-11-17. No live calls.
+- **Commands:** `pytest` (238 passed).
+- **Outputs:** `prices.json` version 2026-11-17; `prices.py` (`unpriced`
+  entries with a reason; an entry with neither rates nor a reason is now
+  rejected); `tests/test_prices.py`.
+- **Result:** `llama-3.3-70b-versatile` is Enterprise-tier with "Contact Sales"
+  in place of a per-token rate, so there is no number to add. Recorded as
+  unpriced with that reason. All three tier prices unchanged after two months.
+  Published max completion tokens are 65,536 on both gpt-oss models, so the
+  512 budget is policy rather than capability.
+- **Findings:** `scripts/gateway/FINDINGS.md` section 16.
+- **Noted:** the documented developer-plan limit is 250K tokens/minute while
+  this account was refused at 1,000 output tokens/minute in Sprint 4, so the
+  strong tier's 896 budget is an artifact of this plan, not the model.
+
 ## 2026-11-18 -- conformance: the YAML batch had never run; 8 contributor subsystems added to the verify surface
 
 - **Artifacts:** `scripts/conformance.mjs`, `_MANIFEST.md`, `.ai/manifest.yaml`,
@@ -1320,6 +1341,111 @@
   `logs/gate-decisions/` (not required for this transition). The scratch copy's outputs were
   not committed; the committed artifacts stand as the evidence, since the run reproduced them.
 
+## 2026-11-29 -- Gateway Sprint 13: serving a real request
+
+- **Recipe:** Adaptive Model Routing & Inference Gateway (Sprint 13 of 15).
+- **Gate:** First request Mycroft actually prepared, served end to end through
+  the gateway, watched by a human.
+- **Cleared by:** Simba · 2026-11-29
+- **Inputs:** `logs/contradiction-detection-agent/runs/sample-001-clean/llm-handoff/FXA.json`;
+  policy 0.3.0 then 0.4.0; tiers 0.4.0; prices 2026-11-17; GROQ_API_KEY.
+- **Commands:** `python scripts/gateway/handoff.py --file ... --run`
+  (three times); `pytest` (257 passed).
+- **Outputs:** `handoff.py`, `tests/test_handoff.py`; `policy.json` 0.4.0
+  (adds `contradiction_report`, `serves_actions`, `default_required_keys`,
+  `max_tokens_override`); `router.py` (`budget_for`); `gateway.py` (caller
+  prompt and budget override, both carried onto the retry); `prompts.py`
+  (falls back to a task type's declared keys); three run logs.
+- **Result:** The request now routes to `contradiction_report`, is served on
+  cheap at a 1,024 budget, emits 963 output tokens, passes its check and costs
+  **$0.000319**. The recipe's whole 11-request workload would cost about
+  $0.0035.
+- **Two defects found, both the gateway's:** the `--max-tokens` override
+  reached the plan and not the call, so a measurement ran at 512 and truncated
+  twice ($0.000552 wasted); and the action had been mapped onto
+  `contradiction_detection`, whose validator demands a verdict and quote while
+  the recipe produces a flag report, so a good answer was rejected twice.
+- **Budget set by measurement:** 464 output tokens on cheap, 803 on mid, 963
+  on the passing run. 1,024 is a per-task override, not a tier-wide raise.
+- **Findings:** `scripts/gateway/FINDINGS.md` section 17.
+- **Not verified:** whether `llama-3.3-70b-versatile` is callable on this key
+  at all; whether 1,024 holds -- 963 leaves 61 tokens of headroom.
+- **Open issues:** `contradiction_report` has no fixtures (named in
+  `WITHOUT_FIXTURES`); the two disputed fixtures; the Sprint 5 and 7 RUN_LOG
+  backfill; the key rotation.
+## 2026-11-30 -- Gateway Sprint 14: the recommendation meets real traffic
+
+- **Recipe:** Adaptive Model Routing & Inference Gateway (Sprint 14 of 15).
+- **Gate:** First comparison of two tiers on work Mycroft actually wrote,
+  watched by a human.
+- **Cleared by:** Simba · 2026-11-30
+- **Inputs:** 11 servable requests from
+  `logs/contradiction-detection-agent/runs/sample-001-clean/llm-handoff/`;
+  policy 0.4.0; tiers 0.4.0; prices 2026-11-17; GROQ_API_KEY.
+- **Commands:** `handoff.py --dir ... --run --tier cheap --out
+  2026-11-30-real-cheap.json`; the same with `--tier mid`.
+- **Outputs:** `handoff.py` gains `--tier` (measurement mode: one forced tier,
+  one attempt, no retry) and `--out`; `bench/results/2026-11-30-real-cheap.json`
+  and `-real-mid.json`; two run logs.
+- **Result:** cheap passed its check on 4 of 10 served (one rate-limited),
+  $0.002686, mean 792 output tokens, p50 1,237 ms. Mid passed 7 of 11,
+  $0.006023, mean 809 output tokens, p50 2,110 ms. On the synthetic benchmark
+  the two tiers were 92% and 98%; on real work the gap is 24 points.
+- **The budget is wrong:** 4 of 21 calls stopped at exactly 1,024 and
+  truncated. The 1,024 override set in Sprint 13 from three observations was
+  exceeded within one sprint, and the recipe's own request for 2,000 tokens
+  now looks better judged than the measurement that overruled it.
+- **Break-even on real numbers is a knife edge:** $0.000597 (cheap-first)
+  against $0.000548 (mid) at observed rates, reversing to $0.000542 against
+  $0.000548 when truncated calls are excluded. Neither figure is quotable
+  until the budget is corrected.
+- **First live rate limit in the project:** FXL, 429 on cheap, correctly not
+  retried in measuring mode.
+- **Findings:** `scripts/gateway/FINDINGS.md` section 18. The Sprint 8
+  recommendation is **suspended for contradiction_report** and unchanged for
+  the six benchmark task types.
+- **Not verified:** correctness. These are free-check pass rates; no answer
+  key exists for real requests and this task type has no fixtures.
+- **Open issues:** raise the budget and re-measure; `contradiction_report`
+  fixtures; the two disputed benchmark fixtures; the Sprint 5 and 7 RUN_LOG
+  backfill; the key rotation.
+
+## 2026-11-30 -- Gateway Sprint 15: callable the way Mycroft calls things
+
+- **Recipe:** Adaptive Model Routing & Inference Gateway (Sprint 15 of 15).
+- **Gate:** None cleared. The step refuses to make a live call until a
+  recipe's Gate 5 has, which is the behaviour this sprint exists to provide.
+- **By:** Simba · 2026-11-30
+- **Inputs:** `scripts/snickerdoodle.mjs`, `recipes/scenariostresstestingagent.md`
+  and the converted node scripts, read to find how steps are actually invoked.
+  One handoff artifact used for a plan. No live calls.
+- **Commands:** `python scripts/tools/gateway-serve.py --input
+  logs/contradiction-detection-agent/runs/sample-001-clean/llm-handoff/FXA.json
+  --workflow contradiction-detection-agent`; `pytest` (271 passed).
+- **Outputs:** `scripts/tools/gateway-serve.py` (the step), `gateway/recipe.py`
+  (its logic, importable), `tests/test_recipe.py` (18 tests).
+- **Result:** A recipe adopts the gateway by adding two rows to its own
+  markdown -- `snickerdoodle` reads Step Commands and Script Locations and
+  spawns the script. Without `--approved` the step emits a plan with
+  `live_call_performed: false`, matching every other converted node. With it,
+  the call is served, checked, retried once if needed, and reported with cost,
+  tier, tokens, check result, request id and both config versions.
+- **Design decisions recorded:** a failed check reports `served_check_failed`
+  and exits 0, because the call happened and the judgment is a human's; a
+  provider error exits 1. No HTTP service was built -- there is no live
+  traffic to serve, and section 14 says so with numbers.
+- **The oldest finding, applied to us:** the entry point must be hyphenated to
+  match this repo's tool naming, and hyphenated files cannot be imported
+  (section 3, 101 scripts). The logic therefore lives in an importable module
+  with tests, and the shim is 40 lines.
+- **Findings:** `scripts/gateway/FINDINGS.md` section 19.
+- **Not verified:** nothing has adopted it yet. The two rows have not been
+  added to `recipes/contradiction-detection-agent.md`, because that recipe is
+  not mine and the change belongs to whoever owns it.
+- **Open issues:** raise `contradiction_report`'s budget and re-measure
+  (section 18); its fixtures; the two disputed benchmark fixtures; the Sprint
+  5 and 7 RUN_LOG backfill; the key rotation.
+
 ## 2026-12-01 -- snickerdoodle check: report gate tests that cannot fail or cannot pass
 
 - **Artifact:** `scripts/snickerdoodle.mjs` (this author's file throughout). New function
@@ -1413,3 +1539,56 @@
   non-numeric score into NaN and the whole average with it), narrative velocity across runs,
   HTTP failures, the Supabase write and the dashboard.
 - **Next:** step 2 (ingest declared inputs) and step 3 (validate data shape).
+## 2026-12-14 -- Gateway Sprint 16: the ceiling was set from censored data
+
+- **Recipe:** Adaptive Model Routing & Inference Gateway (Sprint 16 of 16).
+- **Gate:** None cleared. `contradiction-detection-agent`'s Gate 5 is still
+  open; these calls were made by the measuring harness under `--tier`, which
+  is the gateway measuring itself, not the recipe being served.
+- **Cleared by:** n/a.
+- **Inputs:** `logs/contradiction-detection-agent/runs/sample-001-clean/llm-handoff/`
+  (11 requests with payloads, 5 skipped as empty); policy 0.4.0 at run time,
+  tiers 0.4.0, prices 2026-11-17.
+- **Commands:**
+  `python scripts/gateway/handoff.py --dir <llm-handoff> --run --tier cheap --max-tokens 2000 --out 2026-12-14-real2000-cheap.json`
+  and the same with `--tier mid`; then
+  `python scripts/gateway/bench/realtraffic.py --cheap <a> --mid <b>`.
+- **Outputs:** `scripts/gateway/bench/results/2026-12-14-real2000-{cheap,mid}.json`;
+  logbooks `logs/gateway/runs/2026-12-14T021630-handoff.jsonl` and
+  `logs/gateway/runs/2026-12-14T021935-handoff.jsonl`; FINDINGS section 20.
+- **Result:** 21 served calls, none reaching the 2,000 budget. Cheap served
+  11 of 11 and passed 5 (45%) for $0.003321; mid served 10 of 11 and passed 7
+  (70%) for $0.005392. Output lengths 576 to 1,306, median 825, p90 1,131.
+- **The old ceiling was too low, and was derived from censored data:** five of
+  the 21 calls exceeded 1,024 and one exceeded 1,280. Sprint 13 had set 1,024
+  from 464, 803 and 963, two of which were themselves cut off at the 512 then
+  in force. Policy 0.5.0 raises `max_tokens_override` to 2,000 -- the recipe's
+  own request -- and records the rule: a ceiling is set only from a run in
+  which no call reached it.
+- **Half the comparable calls changed outcome between runs:** of the 16 calls
+  served on both 2026-11-29 and 2026-12-14 and truncated on neither, 8 flipped
+  pass to fail or fail to pass. `FXG` on cheap emitted 655 output tokens then
+  1,306 on the same prompt. Starting cheap pays iff `p_cheap` exceeds 56.0% on
+  these costs; the observed rate is 45.5%, and two requests out of eleven move
+  it past the threshold.
+- **Findings:** FINDINGS section 20. Sections 16, 18 and 19 also had their
+  headings de-indented; they were pasted with two leading spaces.
+- **Defect found in the record, not fixed:** `scripts/gateway/FINDINGS.md`
+  carries section 16 **twice** (lines 666 and 707 before this sprint's
+  append). The copies are not identical: the first prices
+  `openai/gpt-oss-20b` output at $0.60 per 1M, the second at $0.30.
+  `prices.json` version 2026-11-17 says $0.30, so the first copy is wrong.
+  Left in place per the archive-don't-delete rule; needs a human to say which
+  copy stands.
+- **Not verified:** correctness. `required_keys` is a shape check and no answer
+  key exists for a real request. One task type, one recipe, one provider, one
+  attempt per request. The cause of the run-to-run variance is untested.
+- **Secret handling:** the project's `GROQ_API_KEY` was pasted in cleartext
+  into a working session twice more on this date and is now exposed in
+  screenshots. It has been due for rotation since 2026-09-10 and was not
+  rotated before this run. These 21 calls were billed to the exposed key.
+- **Open issues:** rotate the key; settle the tier question with repeats
+  (3 x 11 x 2 = 66 calls, about $0.028 at the rates measured here); fixtures
+  for `contradiction_report`; the two disputed benchmark fixtures; the Sprint 5
+  and 7 RUN_LOG backfill; the duplicated FINDINGS section 16; Sprints 13-15
+  still unmerged to `main` (PR 98).

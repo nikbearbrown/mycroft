@@ -18,6 +18,10 @@ Three rules exist only to remove that mismatch, each found in a real run:
     `verdict_with_quote` looks for a contiguous substring, so all three
     escalations that run were false alarms caused by this mismatch.
 
+A json task may declare its keys in policy as `default_required_keys`, and a
+prompt falls back to them when the caller names none. The keys are a property
+of the task's output contract, so the task type is where they belong.
+
 Nothing here is random: the same request always produces the same prompt.
 """
 
@@ -104,7 +108,8 @@ def build(rule: dict[str, Any], text: str, *, context: list[str] | None = None,
     if rule["output"] == "verdict":
         return _verdict(rule, text)
     if rule["output"] == "json":
-        return _json(rule, text, required_keys)
+        # A task type that declares its own keys needs no caller to repeat them.
+        return _json(rule, text, required_keys or rule.get("default_required_keys"))
     if rule["output"] == "prose":
         return _summary(rule, text)
     raise ValueError(f"no prompt for output kind {rule['output']!r}")

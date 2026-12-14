@@ -1,26 +1,34 @@
 {
-  "version": "0.3.0",
+  "version": "0.5.0",
   "locked_on": "2026-09-10",
-  "revised_on": "2026-11-09",
+  "revised_on": "2026-12-14",
   "_note": "The locked task-type vocabulary and the routing rule for each type, in one file so the router, the fixtures, and the validators cannot disagree about what task types exist. Changing this after the Sprint 7 baseline makes later results incomparable: any change is a version bump plus a RUN_LOG entry.",
-  "_define_note": "Budgets and promote_above_chars are human [DEFINE] choices, not measurements. Provisional: revisit against Sprint 7 truncation and escalation rates.",
-  "_decision_note": "0.3.0 (2026-11-09) sets every task type to start on cheap, following the Sprint 8 decision (FINDINGS section 12). Replaying six policies against the Sprint 7 baseline, fitted on two repeats and evaluated on a held-out third, 'always cheap' was the only candidate to clear the thresholds fixed in August: 31% cheaper and 31% faster than policy 0.2.0 at unchanged correctness (19/20). The task-type table and the break-even rule both reached only 14% cheaper, because both pay for mid on contradiction detection and extraction, where mid's fitted accuracy advantage did not reproduce on the holdout. Escalation now targets mid everywhere; strong is no longer a default escalation target, since it is dearer than mid and less accurate than mid on the two task types that actually fail. Strong remains in tier_order and keeps its budget, because the context-window walk-up still uses it for an input that fits nothing smaller.",
-  "_reachability_note": "A consequence of starting every type on cheap: length promotion moves a request one tier, so it can now reach mid but not strong. Strong is reached only when an input does not fit mid's context window. That is intended, not an oversight.",
-
-  "tier_order": ["cheap", "mid", "strong"],
-
+  "_define_note": "Budgets and promote_above_chars are human [DEFINE] choices, not measurements, unless an entry says otherwise.",
+  "_decision_note": "0.3.0 (2026-11-09) set every task type to start on cheap, following the Sprint 8 decision (FINDINGS section 12): replaying six policies against the Sprint 7 baseline, 'always cheap' was the only candidate to clear the thresholds fixed in August -- 31% cheaper and 31% faster at unchanged correctness. Escalation targets mid everywhere; strong is no longer a default escalation target, since it is dearer than mid and less accurate on the two task types that fail. Strong remains in tier_order because the context-window walk-up still uses it.",
+  "_0_4_0_note": "0.4.0 (2026-11-29) adds contradiction_report, the output contract Mycroft's own contradiction-detection recipe actually produces. Sprint 13 served one of its real requests through the gateway and the answer was rejected -- not because the model failed, but because the request had been mapped onto contradiction_detection, whose validator demands a verdict and a quote. The topic matched; the contract did not. Adoption was promised without a rewrite, so the gateway gains the recipe's contract rather than the recipe adopting the gateway's.",
+  "_0_5_0_note": "0.5.0 (2026-12-14) raises contradiction_report's max_tokens_override from 1024 to 2000 and records the rule that should have governed 1024. Sprint 13 set 1024 from three observations -- 464, 803, 963 -- two of which had themselves been cut off at the 512 ceiling then in force. Sprint 14 then found 4 of 21 calls stopping at exactly 1024. A ceiling derived from lengths an older ceiling censored is not derived from the distribution at all. Sprint 16 ran both tiers over the same 11 requests at 2000 and nothing reached it (section 20).",
+  "_reachability_note": "A consequence of starting every type on cheap: length promotion moves a request one tier, so it can reach mid but not strong. Strong is reached only when an input does not fit mid's context window. That is intended.",
+  "tier_order": [
+    "cheap",
+    "mid",
+    "strong"
+  ],
   "max_tokens_by_tier": {
     "cheap": 512,
     "mid": 512,
     "strong": 896,
-    "_reason": "Gate calls used at most 77 (cheap), 47 (mid) and 245 (strong) output tokens on a one-word answer. Strong varied 35% run to run, and 245 of 256 was 11 tokens from truncation. Strong was 1024 until 2026-09-17, when every strong call was rejected: the account's on_demand output-tokens-per-minute cap for qwen/qwen3.8-27b is 1000, and a request asking for 1024 is refused before the model runs. 896 leaves headroom under that cap and is still 3.6x the largest observed strong response."
+    "_reason": "Gate calls used at most 77 (cheap), 47 (mid) and 245 (strong) output tokens on a one-word answer. Strong varied 35% run to run, and 245 of 256 was 11 tokens from truncation. Strong was 1024 until 2026-09-17, when every strong call was rejected: the account's on_demand output-tokens-per-minute cap for qwen/qwen3.8-27b is 1000, and a request asking for 1024 is refused before the model runs. 896 leaves headroom under that cap and is still 3.6x the largest observed strong response.",
+    "_override_note": "A task type may set max_tokens_override when its work has been measured and needs a different budget. Raising these tier-wide numbers instead would weaken truncation detection for every other task type, since a truncated answer is only detectable against the budget it was given."
   },
-
   "task_types": {
     "sentiment_classification": {
       "description": "Label a headline or post as positive, negative, or neutral toward the named company.",
       "output": "label",
-      "labels": ["positive", "negative", "neutral"],
+      "labels": [
+        "positive",
+        "negative",
+        "neutral"
+      ],
       "labels_source": "scripts/tools/mycroft-finbert-sentiment-spec.py sample payload uses exactly these three labels",
       "validator": "label_in_set",
       "quality_check": "deterministic",
@@ -33,11 +41,17 @@
         "scripts/tools/mycroft-finbert-sentiment-spec.py"
       ]
     },
-
     "topic_classification": {
       "description": "Assign a headline or post to exactly one topic.",
       "output": "label",
-      "labels": ["earnings", "product", "leadership", "legal_regulatory", "funding_deals", "other"],
+      "labels": [
+        "earnings",
+        "product",
+        "leadership",
+        "legal_regulatory",
+        "funding_deals",
+        "other"
+      ],
       "labels_source": "defined here -- recipes name the step but not its categories; the original workflow is in quarantined data/mycroft-main",
       "validator": "label_in_set",
       "quality_check": "deterministic",
@@ -49,7 +63,6 @@
         "recipes/social-sentiment-agent-workflow.md"
       ]
     },
-
     "structured_extraction": {
       "description": "Extract named fields from an earnings-call passage as JSON (e.g. guidance signals, risk admissions).",
       "output": "json",
@@ -66,11 +79,14 @@
         "recipes/my-workflow-7.md"
       ]
     },
-
     "contradiction_detection": {
       "description": "Decide whether two statements contradict, and quote the conflicting span.",
       "output": "verdict",
-      "labels": ["contradiction", "consistent", "insufficient_evidence"],
+      "labels": [
+        "contradiction",
+        "consistent",
+        "insufficient_evidence"
+      ],
       "labels_source": "defined here -- recipe names the step but not its verdict vocabulary",
       "validator": "verdict_with_quote",
       "quality_check": "deterministic",
@@ -78,12 +94,41 @@
       "escalate_to": "mid",
       "promote_above_chars": 4000,
       "_tier_note": "Started on mid until 0.3.0. Mid graded 100% against cheap's 83% on the fit split; on the holdout both were correct on every fixture except contra-003, which only strong got wrong, and whose answer key is disputed.",
+      "_scope_note": "This is the two-statement verdict task the benchmark fixtures test. Mycroft's contradiction-detection recipe produces a different artifact and belongs to contradiction_report.",
       "evidence": [
         "scripts/tools/contradiction-detection-agent-groq-analyse-contradictions.py",
         "recipes/contradiction-detection-agent.md"
       ]
     },
-
+    "contradiction_report": {
+      "description": "Review a company's flagged contradictions and return a structured report of them.",
+      "output": "json",
+      "validator": "required_keys",
+      "quality_check": "deterministic",
+      "start_tier": "cheap",
+      "escalate_to": "mid",
+      "promote_above_chars": 4000,
+      "max_tokens_override": 2000,
+      "serves_actions": [
+        "llm_review_of_flags"
+      ],
+      "default_required_keys": [
+        "ticker",
+        "company",
+        "resolve_id",
+        "flags"
+      ],
+      "_measured": "Budget set from an uncensored run, which 1024 was not. On 2026-12-14 both tiers served the recipe's 11 real requests with the budget at 2000 and no call reached it: 21 served calls, median 825 output tokens, p90 1131, maximum 1306. Five exceeded the old 1024 ceiling and one exceeded the 1280 Sprint 13 had floated as the honest number. 2000 is the recipe's own request and leaves 53% headroom over the observed maximum; the floor is measured, the headroom is judgment.",
+      "_keys_note": "default_required_keys are the fields observed in the recipe's own output on 2026-11-29. A caller may pass its own; these are what handoff.py uses when it is not told otherwise.",
+      "evidence": [
+        "logs/contradiction-detection-agent/runs/sample-001-clean/llm-handoff/FXA.json",
+        "scripts/tools/contradiction-detection-agent-run-approved-tools.py",
+        "recipes/contradiction-detection-agent.md",
+        "scripts/gateway/bench/results/2026-12-14-real2000-cheap.json",
+        "scripts/gateway/bench/results/2026-12-14-real2000-mid.json"
+      ],
+      "_ceiling_rule": "A ceiling is set only from a run in which no call reached it. A run whose answers stop at the budget has a right-censored length distribution, so it is not evidence about where the budget belongs -- the lengths it did not observe are exactly the ones that would have said. scripts/gateway/bench/realtraffic.py enforces this: it refuses to name a winner when any call sat at the ceiling."
+    },
     "summarization": {
       "description": "Summarize an earnings call or portfolio into short prose, using only figures present in the input.",
       "output": "prose",
@@ -98,7 +143,6 @@
         "scripts/tools/portfolio-intelligence-agent-complete-with-rag-generate-ai-summary-groq.py"
       ]
     },
-
     "rag_answer": {
       "description": "Answer a finance-literacy question from supplied context passages, citing the passage used.",
       "output": "prose",

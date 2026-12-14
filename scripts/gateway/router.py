@@ -5,11 +5,10 @@ no clock, no randomness, no model call -- the same request always routes the
 same way, which is what lets routing accuracy be tested against hand-labeled
 fixtures without spending anything.
 
-This is the simple rules-based router that Sprint 7's baseline measures.
-Deliberately absent: the break-even rule (start cheap only when
-c_cheap < q_cheap * c_strong). That needs measured pass rates, and it is the
-Sprint 8 "clever version" -- putting it here would leave the baseline nothing
-to be compared against.
+Deliberately absent: the break-even rule. Sprint 8 built it, replayed it
+against the baseline, and found it made choices identical to a hand-written
+table while costing 14% against always-cheap's 31% (FINDINGS section 12). The
+simple rule won, so the simple rule is what ships.
 
 Every signal used is one a human can see in the request -- the task type and
 the length of the input -- so a fixture's expected tier can be labeled by hand.
@@ -51,9 +50,24 @@ class RoutingDecision:
     policy_version: str
 
 
-def _fits(text: str, tier: str, policy: Policy, tiers: TierConfig) -> bool:
+def budget_for(rule: dict, tier: str, policy: Policy) -> int:
+    """The output budget for this task on this tier.
+
+    A task type may override the tier-wide budget when its work has been
+    measured. `contradiction_report` does: its real requests emitted 464 and
+    803 output tokens, and the 512 tier budget truncated one of them. Raising
+    every tier's budget instead would weaken truncation detection everywhere
+    else, since truncation is only detectable against the budget given.
+    """
+    override = rule.get("max_tokens_override")
+    if isinstance(override, int) and not isinstance(override, bool) and override > 0:
+        return override
+    return policy.max_tokens(tier)
+
+
+def _fits(text: str, tier: str, budget: int, tiers: TierConfig) -> bool:
     # context_limit() raises ContextLimitUnset rather than guessing.
-    needed = len(text) + TEMPLATE_MARGIN_TOKENS + policy.max_tokens(tier)
+    needed = len(text) + TEMPLATE_MARGIN_TOKENS + budget
     return needed <= tiers.context_limit(tier)
 
 
@@ -81,7 +95,7 @@ def route(*, task_type: str, text: str, policy: Policy,
             tier = up
 
     # 4. The input must fit the tier's context window. Move up until it does.
-    while not _fits(text, tier, policy, tiers):
+    while not _fits(text, tier, budget_for(rule, tier, policy), tiers):
         up = policy.next_tier_up(tier)
         if up is None:
             raise InputTooLarge(
@@ -102,7 +116,7 @@ def route(*, task_type: str, text: str, policy: Policy,
         task_type=task_type,
         tier=tier,
         escalate_to=escalate_to,
-        max_tokens=policy.max_tokens(tier),
+        max_tokens=budget_for(rule, tier, policy),
         routing_reason="policy",
         explanation="; ".join(why) + ".",
         policy_version=policy.version,
