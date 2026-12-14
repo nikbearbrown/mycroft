@@ -60,11 +60,18 @@ def test_every_evidence_path_exists_in_the_repo(shipped):
 
 
 def test_a_measured_budget_override_beats_the_tier_default(shipped):
-    """contradiction_report's 1024 came from a live run: 464 output tokens on
-    cheap, 803 on mid, and a truncated answer at the tier's 512."""
+    """contradiction_report's 2000 came from an uncensored live run.
+
+    1024 was set in Sprint 13 from 464, 803 and 963 output tokens -- two of
+    those three had been cut off at the 512 ceiling then in force, so the
+    ceiling was derived from lengths an older ceiling had censored. Sprint 14
+    found 4 of 21 calls stopping at exactly 1024. On 2026-12-14 both tiers ran
+    the same requests at 2000 and nothing reached it; the maximum observed
+    across 21 served calls was 1306.
+    """
     rule = shipped.rule_for("contradiction_report")
 
-    assert rule["max_tokens_override"] == 1024
+    assert rule["max_tokens_override"] == 2000
     assert rule["max_tokens_override"] > shipped.max_tokens("cheap")
     assert "_measured" in rule
 

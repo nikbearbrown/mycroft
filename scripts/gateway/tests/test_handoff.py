@@ -92,10 +92,15 @@ def test_a_short_request_plans_onto_the_cheap_tier(config, shipped):
 
 
 def test_the_budget_comes_from_the_measurement_not_the_tier(config, shipped):
-    """1024, set from 464 and 803 observed on 2026-11-29 -- not the tier's 512."""
+    """2000 from Sprint 16's uncensored run -- not the tier's 512.
+
+    It was 1024 until 2026-12-14. That number came from three observations,
+    two of them cut off by the 512 ceiling then in force, and Sprint 14 found
+    4 of 21 calls stopping at exactly 1024.
+    """
     p = plan(prepare(HANDOFF, shipped), **config)
 
-    assert p["max_tokens"] == 1024
+    assert p["max_tokens"] == 2000
     assert p["max_tokens"] > shipped.max_tokens("cheap")
 
 
@@ -116,19 +121,35 @@ def test_a_priced_model_is_noted_differently(config, shipped):
     assert "cannot be priced" not in notes
 
 
+ASKS_MORE = {**HANDOFF, "payload": {**HANDOFF["payload"], "max_tokens": 4000}}
+
+
 def test_the_budget_gap_is_stated_as_truncation_not_cost(config, shipped):
-    notes = " ".join(plan(prepare(HANDOFF, shipped), **config)["notes"])
-    assert "truncated" in notes and "2000" in notes
+    """A caller asking for more than the budget is warned about the answer
+    being cut off, not about the bill."""
+    notes = " ".join(plan(prepare(ASKS_MORE, shipped), **config)["notes"])
+    assert "truncated" in notes and "4000" in notes
+
+
+def test_this_recipes_own_ask_no_longer_opens_a_gap(config, shipped):
+    """What Sprint 16 bought. The recipe asked for 2000 from the start; policy
+    allowed 512, then 1024, and warned every time that a longer answer would be
+    truncated. Four of twenty-one calls then were. Since 0.5.0 the budget meets
+    the ask, so there is nothing left to warn about."""
+    p = plan(prepare(HANDOFF, shipped), **config)
+
+    assert p["max_tokens"] == 2000
+    assert not any("truncated" in n for n in p["notes"])
 
 
 def test_raising_the_budget_removes_the_warning_and_raises_the_ceiling(config, shipped):
     """--max-tokens exists to measure what the work needs, not to guess."""
-    at_policy = plan(prepare(HANDOFF, shipped), **config)
-    at_2000 = plan(prepare(HANDOFF, shipped), max_tokens=2000, **config)
+    at_policy = plan(prepare(ASKS_MORE, shipped), **config)
+    at_4000 = plan(prepare(ASKS_MORE, shipped), max_tokens=4000, **config)
 
-    assert at_2000["max_tokens"] == 2000
-    assert at_2000["cost_ceiling_usd"] > at_policy["cost_ceiling_usd"]
-    assert not any("truncated" in n for n in at_2000["notes"])
+    assert at_4000["max_tokens"] == 4000
+    assert at_4000["cost_ceiling_usd"] > at_policy["cost_ceiling_usd"]
+    assert not any("truncated" in n for n in at_4000["notes"])
 
 
 # -- the gateway honours a caller's prompt --------------------------------

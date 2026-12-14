@@ -1,0 +1,426 @@
+{
+  "recipe": "portfolio-price-fetcher",
+  "set": "defective",
+  "rows": [
+    {
+      "id": "C1",
+      "stage": "corpus",
+      "compares": "files in the folder against the files its manifest freezes",
+      "left": [
+        "empty-result.json",
+        "no-price.json",
+        "price-not-a-number.json",
+        "truncated-json.txt",
+        "unknown-ticker.json"
+      ],
+      "right": [
+        "empty-result.json",
+        "no-price.json",
+        "price-not-a-number.json",
+        "truncated-json.txt",
+        "unknown-ticker.json"
+      ],
+      "found": "agrees",
+      "note": "manifest: manifest.json"
+    },
+    {
+      "id": "C2",
+      "stage": "corpus",
+      "compares": "each file's SHA-256 against the frozen one",
+      "left": {
+        "files": 5,
+        "changed": []
+      },
+      "right": {
+        "files": 5,
+        "changed": []
+      },
+      "found": "agrees",
+      "note": "files in the folder and in the manifest only"
+    },
+    {
+      "id": "I1",
+      "stage": "step 2",
+      "compares": "corpus files against ingested + rejected",
+      "left": [
+        "empty-result.json",
+        "no-price.json",
+        "price-not-a-number.json",
+        "truncated-json.txt",
+        "unknown-ticker.json"
+      ],
+      "right": [
+        "empty-result.json",
+        "no-price.json",
+        "price-not-a-number.json",
+        "truncated-json.txt",
+        "unknown-ticker.json"
+      ],
+      "found": "agrees",
+      "note": "ingested 4, rejected 1, corpus 5"
+    },
+    {
+      "id": "I2",
+      "stage": "step 2",
+      "compares": "ingested hashes against the files now on disk",
+      "left": {
+        "ingested": 4,
+        "hash differs": []
+      },
+      "right": {
+        "ingested": 4,
+        "hash differs": []
+      },
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "I3",
+      "stage": "step 2",
+      "compares": "step 2's reference to step 1's record: the file named exists",
+      "left": "logs/portfolio-price-fetcher-provenance-2026-10-10.json",
+      "right": "exists",
+      "found": "agrees",
+      "note": "what step 1's own record says, quoted not judged: result \"pass\"; approval state: no approval record: live mode not approved; sample mode only"
+    },
+    {
+      "id": "V1",
+      "stage": "step 3",
+      "compares": "records step 3 saw against the files in the corpus",
+      "left": 5,
+      "right": 5,
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "V2",
+      "stage": "step 3",
+      "compares": "promoted + rejected against records seen",
+      "left": 5,
+      "right": 5,
+      "found": "agrees",
+      "note": "promoted 0, rejected 5"
+    },
+    {
+      "id": "V3",
+      "stage": "step 3",
+      "compares": "step 2's ingested + rejected against step 3's records seen",
+      "left": 5,
+      "right": 5,
+      "found": "agrees",
+      "note": ""
+    },
+    {
+      "id": "V4",
+      "stage": "step 3",
+      "compares": "every file step 2 rejected is also rejected by step 3",
+      "left": [
+        "truncated-json.txt"
+      ],
+      "right": [
+        "empty-result.json",
+        "no-price.json",
+        "price-not-a-number.json",
+        "truncated-json.txt",
+        "unknown-ticker.json"
+      ],
+      "found": "agrees",
+      "note": "step 3 judges more than step 2 does, so it may reject more"
+    },
+    {
+      "id": "V5",
+      "stage": "step 3",
+      "compares": "effective price and its source, recomputed from step 2's ingested body",
+      "left": {
+        "records": 0,
+        "differ": []
+      },
+      "right": {
+        "records": 0,
+        "differ": []
+      },
+      "found": "agrees",
+      "note": "regularMarketPrice unless null, absent or 0, then previousClose"
+    },
+    {
+      "id": "Q1",
+      "stage": "step 4",
+      "compares": "records step 4 saw against step 3's promoted",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "step 3 promoted nothing, so there was nothing for step 4 to check"
+    },
+    {
+      "id": "Q2",
+      "stage": "step 4",
+      "compares": "verified + rejected against records seen",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "step 3 promoted nothing, so there was nothing for step 4 to check"
+    },
+    {
+      "id": "Q3",
+      "stage": "step 4",
+      "compares": "coverage against the declared portfolio",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "step 3 promoted nothing, so there was nothing for step 4 to check"
+    },
+    {
+      "id": "Q4",
+      "stage": "step 4",
+      "compares": "step 2's naming ledger against step 4's missing holdings",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "step 3 promoted nothing, so there was nothing for step 4 to check"
+    },
+    {
+      "id": "Q5",
+      "stage": "step 4",
+      "compares": "prices carried from step 3 into step 4",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "step 3 promoted nothing, so there was nothing for step 4 to check"
+    },
+    {
+      "id": "Q6",
+      "stage": "step 4",
+      "compares": "previous-close fallbacks counted again",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "step 3 promoted nothing, so there was nothing for step 4 to check"
+    },
+    {
+      "id": "S1",
+      "stage": "step 5",
+      "compares": "tickers",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no data/verified/portfolio-price-fetcher/defective/portfolio-summary.json (step 5 reads only a set step 3 promoted in full; its committed outputs cover clean)"
+    },
+    {
+      "id": "S2",
+      "stage": "step 5",
+      "compares": "prices",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no data/verified/portfolio-price-fetcher/defective/portfolio-summary.json (step 5 reads only a set step 3 promoted in full; its committed outputs cover clean)"
+    },
+    {
+      "id": "S3",
+      "stage": "step 5",
+      "compares": "shares and buy prices against the workflow",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no data/verified/portfolio-price-fetcher/defective/portfolio-summary.json (step 5 reads only a set step 3 promoted in full; its committed outputs cover clean)"
+    },
+    {
+      "id": "S4",
+      "stage": "step 5",
+      "compares": "each holding's products recomputed",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no data/verified/portfolio-price-fetcher/defective/portfolio-summary.json (step 5 reads only a set step 3 promoted in full; its committed outputs cover clean)"
+    },
+    {
+      "id": "S5",
+      "stage": "step 5",
+      "compares": "totals recomputed",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no data/verified/portfolio-price-fetcher/defective/portfolio-summary.json (step 5 reads only a set step 3 promoted in full; its committed outputs cover clean)"
+    },
+    {
+      "id": "S6",
+      "stage": "step 5",
+      "compares": "step 5's log names this set's files",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no data/verified/portfolio-price-fetcher/defective/portfolio-summary.json (step 5 reads only a set step 3 promoted in full; its committed outputs cover clean)"
+    },
+    {
+      "id": "L1",
+      "stage": "step 6",
+      "compares": "records seen",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no step 6 agent log for the defective set"
+    },
+    {
+      "id": "L2",
+      "stage": "step 6",
+      "compares": "rejects, duplicates and flags",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no step 6 agent log for the defective set"
+    },
+    {
+      "id": "L3",
+      "stage": "step 6",
+      "compares": "steps completed against the outputs that exist",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no step 6 agent log for the defective set"
+    },
+    {
+      "id": "L4",
+      "stage": "step 6",
+      "compares": "every path the log names",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no step 6 agent log for the defective set"
+    },
+    {
+      "id": "L5",
+      "stage": "step 6",
+      "compares": "the report's counting sentence",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no step 6 agent log for the defective set"
+    },
+    {
+      "id": "L6",
+      "stage": "step 6",
+      "compares": "the report's step 2 sentence",
+      "left": null,
+      "right": null,
+      "found": "not available",
+      "note": "no step 6 agent log for the defective set"
+    }
+  ],
+  "counts": {
+    "compared": 28,
+    "agree": 10,
+    "differ": 0,
+    "not available": 18
+  },
+  "surfaced": {
+    "recipe against scripts": [
+      {
+        "step": 1,
+        "name": "Verify provenance",
+        "script": "scripts/tools/portfolio-price-fetcher-verify-provenance.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": false
+      },
+      {
+        "step": 2,
+        "name": "Ingest declared inputs",
+        "script": "scripts/ingest/portfolio-price-fetcher-ingest-inputs.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": true
+      },
+      {
+        "step": 3,
+        "name": "Validate data shape",
+        "script": "scripts/gigo/portfolio-price-fetcher-validate-data-shape.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": false
+      },
+      {
+        "step": 4,
+        "name": "Transform and quality check",
+        "script": "scripts/gigo/portfolio-price-fetcher-transform-quality-check.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": true
+      },
+      {
+        "step": 5,
+        "name": "Run approved tools",
+        "script": "scripts/tools/portfolio-price-fetcher-run-approved-tools.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": false
+      },
+      {
+        "step": 6,
+        "name": "Produce human report",
+        "script": "scripts/tools/portfolio-price-fetcher-produce-human-report.py",
+        "script exists": true,
+        "recipe still marks it [TODO: DEV]": true
+      }
+    ],
+    "step 2 naming ledger": {
+      "holdings declared": [
+        "AMD",
+        "GOOGL",
+        "META",
+        "MSFT",
+        "NVDA"
+      ],
+      "holdings with no file named for them": [
+        "AMD",
+        "GOOGL",
+        "META",
+        "MSFT",
+        "NVDA"
+      ],
+      "files named for no declared holding": [
+        "empty-result.json",
+        "no-price.json",
+        "price-not-a-number.json",
+        "unknown-ticker.json"
+      ]
+    },
+    "step 2 rejects": [
+      {
+        "file": "defective/truncated-json.txt",
+        "reason": "not valid JSON (Invalid control character at)"
+      }
+    ],
+    "step 3 rejects": [
+      {
+        "file": "empty-result.json",
+        "reason": "chart.result is missing or empty (the original reads result[0])"
+      },
+      {
+        "file": "no-price.json",
+        "reason": "neither regularMarketPrice nor previousClose is present"
+      },
+      {
+        "file": "price-not-a-number.json",
+        "reason": "effective price 'abc' is not a finite number > 0"
+      },
+      {
+        "file": "truncated-json.txt",
+        "reason": "the response is not valid JSON"
+      },
+      {
+        "file": "unknown-ticker.json",
+        "reason": "meta.symbol 'ZZZZ' is not in the workflow's portfolio"
+      }
+    ],
+    "step 6": "no agent log or report was committed for this set",
+    "gate decisions on file for this recipe": []
+  },
+  "inputs_read": {
+    "data/mycroft-main/n8n-workflows/originals/n8n_Workflows/Portfolio_Visualization_Agent/Portfolio Price Fetcher.json": "74dd5d900358784613e916601cc63e951b1691dca473661d8c31007fd3a2c1e6",
+    "data/raw/portfolio-price-fetcher/ingest/defective/ingested.json": "6108beb1cac87fcb8301fd46f202feed2fea15fa16bbeaf87c3779351e8ecacd",
+    "data/raw/portfolio-price-fetcher/run-envelope.json": "3034740d152d0ab0682879a5087fe6dce850ff83fdb7df55fbff8ba52017cede",
+    "data/raw/portfolio-price-fetcher/sample/defective/empty-result.json": "d901b4ecddfa9968d0e20d53fa3c390c9abb27dfe45ac8e8e17d03b2c49bd405",
+    "data/raw/portfolio-price-fetcher/sample/defective/no-price.json": "e528c9c8e05616cb1e16e17ffd750020f797934b0dd2b0f3e137ee61a53b215c",
+    "data/raw/portfolio-price-fetcher/sample/defective/price-not-a-number.json": "7e8d4775700c5e19a14d8d830878bc225f9de82f82e21f86b56f8a3538a073da",
+    "data/raw/portfolio-price-fetcher/sample/defective/truncated-json.txt": "a4d43096c6ca27cac756450b9f9b1c581d892933aebaca2e10bfb7cd0f9f5926",
+    "data/raw/portfolio-price-fetcher/sample/defective/unknown-ticker.json": "a949da2ddade533a115cfd82f6a392e4d76056eb083df8e2146dcd64738679cc",
+    "data/raw/portfolio-price-fetcher/sample/manifest.json": "c6269ca187856eb3da2faec61b29ddda397be5f788353e2fa474350936de2a71",
+    "data/raw/portfolio-price-fetcher/sample/quality-manifest.json": "18f941fddae8fd63178f62c87d3371ef87ad261fdc8eef8e7f86f9576376fea0",
+    "data/verified/portfolio-price-fetcher/defective/validated.json": "736c32ad283adc21b31fc334395bac2e858e1f7548184bfd7a26e5d7a7a56460",
+    "recipes/portfolio-price-fetcher.md": "74fa35d9fcfadf44861394889a23b669afd689525984a3739cd4346fc7bbcb39"
+  }
+}

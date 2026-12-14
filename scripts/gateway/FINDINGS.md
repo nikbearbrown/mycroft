@@ -663,7 +663,7 @@ cost against. A cost is stated here; no saving is claimed.
   unmapped action is reported, never guessed.
 
 
-  ## 16. The model Mycroft's recipes name cannot be bought
+## 16. The model Mycroft's recipes name cannot be bought
 
 Sprint 12. Section 14 found that all 16 prepared requests name
 `llama-3.3-70b-versatile`, and that the price table has no rate for it. The
@@ -790,7 +790,7 @@ about $0.0035.
   approval gate -- and on whoever owns it deciding whether a model it cannot
   price is a blocker worth raising.
 
-  ## 18. What real traffic says about the recommendation
+## 18. What real traffic says about the recommendation
 
 Sprint 14. The Sprint 8 decision -- always use the cheap tier -- was measured
 on 24 synthetic fixtures. This is the first test of it against work Mycroft
@@ -877,7 +877,7 @@ been measured.
   revisited when the sample grows.
 - `contradiction_report` still has no fixtures, so this task type has a free
   check and no correctness measure of any kind.
-  ## 19. How a recipe actually adopts this
+## 19. How a recipe actually adopts this
 
 Sprint 15. The question that opened this sprint was how anyone would use the
 gateway. The first answer drafted was a one-line Python helper and a
@@ -937,3 +937,107 @@ says what would have to be true first.
 - The step's output carries cost, tier, tokens, check result, request id and
   both config versions, so a recipe's own report inherits the provenance
   rather than having to reconstruct it.
+
+## 20. A ceiling set from censored data, and a comparison inside its own noise
+
+Sprint 16. Sprint 14 suspended "always cheap" for `contradiction_report`
+pending a corrected budget. This sprint corrects the budget, and finds that
+the budget was the smaller of two problems.
+
+**Sprint 14's own correction was underdetermined.** Truncation is this
+project's defect rather than the model's, so section 18 reported the
+comparison with truncated calls removed. There is more than one defensible way
+to remove them, and on Sprint 14's data they do not agree:
+
+| correction | p_cheap | p_mid | start cheap | start mid | winner |
+|---|---|---|---|---|---|
+| as observed | 40% | 64% | $0.000597 | $0.000548 | mid by $0.000050 |
+| pass rate only, as published | 50% | 78% | $0.000542 | $0.000548 | cheap by $0.000005 |
+| excluded from cost too | 50% | 78% | $0.000510 | $0.000517 | cheap by $0.000007 |
+| paired complete cases, n=6 | 33% | 67% | $0.000562 | $0.000500 | mid by $0.000062 |
+
+Section 18 took truncated calls out of the pass rate and left them in the cost
+means, where they sit at the ceiling and are the most expensive output a call
+can produce. Taking them out of both flips nothing -- but then the two tiers
+are averaged over different requests, because they truncated on different
+ones. Pairing restores identical work and costs five of eleven requests to do
+it. Two corrections say cheap, two say mid. The choice of correction decided
+the answer, which means there was not one.
+`scripts/gateway/bench/realtraffic.py` now computes all four and refuses to
+name a winner when any call sat at the ceiling.
+
+**The ceiling was derived from lengths an older ceiling had censored.** Sprint
+13 set 1,024 from three observations -- 464, 803, 963 -- of which 464 and 803
+were themselves cut off at the 512 then in force. Sprint 14 then found 4 of 21
+calls stopping at exactly 1,024. A run whose answers stop at the budget cannot
+say where the budget belongs: the lengths it did not observe are exactly the
+ones that would have said.
+
+**Measured uncensored.** On 2026-12-14 both tiers served the same eleven
+requests with the budget at 2,000 and nothing reached it.
+
+| | cheap | mid |
+|---|---|---|
+| served | 11 of 11 | 10 of 11 (one rate-limited) |
+| check passed | 5 (45%) | 7 (70%) |
+| truncated | 0 | 0 |
+| missing keys | 6 | 3 |
+| output tokens p50 | 899 | 782 |
+| output tokens max | 1,306 | 1,131 |
+| total cost | $0.003321 | $0.005392 |
+| mean per request | $0.000302 | $0.000539 |
+| p50 latency | 1,645 ms | 2,126 ms |
+
+Across the 21 served calls: minimum 576 output tokens, median 825, p90 1,131,
+maximum 1,306. **Five exceeded 1,024 and one exceeded 1,280** -- the number
+section 17 had floated as the honest one. Policy 0.5.0 sets
+`max_tokens_override` to 2,000, which is also the figure the recipe asked for
+from the start. The floor is measured; the headroom over 1,306 is judgment.
+
+**Half the comparable calls changed outcome between the two runs.** Taking only
+requests served on both dates and truncated on neither -- so the budget change
+cannot explain them -- 8 of 16 flipped pass to fail or fail to pass. Five of
+eight on cheap, three of eight on mid. Output lengths moved by 250 tokens on
+average on cheap, and `FXG` went from 655 tokens to 1,306 on the same prompt,
+same tier, same model.
+
+**The decision sits inside that noise.** Starting cheap pays iff
+`p_cheap > c_cheap / c_mid`, which on these costs is **56.0%**. The observed
+rate is 45.5%, five of eleven. Two more passing requests out of eleven move it
+to 63.6% and the answer flips. The instrument has just demonstrated swings
+larger than that between two runs of the same eleven requests.
+
+### The verdict, stated exactly
+
+- The budget is fixed and the fix is recorded with the rule that should have
+  governed it: a ceiling is set only from a run in which no call reached it.
+- Mid is ahead on both dates -- 64% against 40%, then 70% against 45% -- and
+  every correction on the uncensored run agrees.
+- The margin is nevertheless inside the measurement's own noise, so **the
+  recommendation stays suspended for `contradiction_report`**. What it is
+  waiting on has changed: not a budget, which is now correct, but repeats.
+- "Always cheap" for the six synthetic task types is untouched. Nothing in
+  this sprint measured them.
+
+### What this cannot say
+
+- Nothing here is about correctness. `required_keys` is a shape check, and no
+  answer key exists for a real request. A wrong report with four correct keys
+  passes.
+- One task type, one recipe, one provider, one attempt per request.
+- The rate limit moved: Sprint 14 lost `FXL` on cheap, this run lost `FXR` on
+  mid. It is a property of the account and the moment, not of a tier.
+- Why the answers vary this much is not established. Temperature, provider-side
+  batching and prompt sensitivity are all untested here.
+
+### Consequences
+
+- `scripts/gateway/handoff.py` records the effective budget on every measured
+  row and in the result header. Until now a result file revealed its ceiling
+  only when some call had hit it, so the one run you could read the budget off
+  was the run the budget had censored.
+- Settling the tier question needs repeats, which the Sprint 7 baseline had and
+  the real-traffic harness never inherited. Three repeats over eleven requests
+  on both tiers is 66 calls and roughly $0.028 at the rates measured here.
+- Section 18's 40%/64% and both of its break-even figures should be read as
+  one draw from a noisy process, not as measurements of tier quality.

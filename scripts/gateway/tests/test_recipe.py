@@ -127,9 +127,9 @@ def test_the_plan_carries_its_own_provenance():
 
 
 def test_the_plan_uses_the_measured_budget_not_the_tier_default():
-    """1024 for contradiction_report, from the 2026-11-29 measurement."""
+    """2000 for contradiction_report, from the 2026-12-14 uncensored run."""
     result, _ = run(HANDOFF)
-    assert result["max_tokens"] == 1024
+    assert result["max_tokens"] == 2000
 
 
 def test_an_unpriceable_named_model_is_reported_in_the_plan():

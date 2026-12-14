@@ -1,0 +1,119 @@
+# Run audit: Portfolio Price Fetcher, set `quality-move`
+
+Written by `scripts/gigo/portfolio-price-fetcher-run-audit.py` for a person to read. It compares what the six steps left behind; it does not say pass. Whether a difference matters, and whether the numbers a step uses are adequate, is for a person to judge.
+
+**28 comparisons: 16 agree, 0 differ, 12 not available.**
+
+## Where two steps differ
+
+Nothing differs among the comparisons that could be made.
+
+## Every comparison
+
+| # | Stage | Compares | Left | Right | Found | Note |
+|---|---|---|---|---|---|---|
+| C1 | corpus | files in the folder against the files its manifest freezes | ["AMD.json", "GOOGL.json", "META.json", "MSFT.json", "NVDA.json"] | ["AMD.json", "GOOGL.json", "META.json", "MSFT.json", "NVDA.json"] | agrees | manifest: quality-manifest.json |
+| C2 | corpus | each file's SHA-256 against the frozen one | {"files": 5, "changed": []} | {"files": 5, "changed": []} | agrees | files in the folder and in the manifest only |
+| I1 | step 2 | corpus files against ingested + rejected | ["AMD.json", "GOOGL.json", "META.json", "MSFT.json", "NVDA.json"] | ["AMD.json", "GOOGL.json", "META.json", "MSFT.json", "NVDA.json"] | agrees | ingested 5, rejected 0, corpus 5 |
+| I2 | step 2 | ingested hashes against the files now on disk | {"ingested": 5, "hash differs": []} | {"ingested": 5, "hash differs": []} | agrees |  |
+| I3 | step 2 | step 2's reference to step 1's record: the file named exists | logs/portfolio-price-fetcher-provenance-2026-10-10.json | exists | agrees | what step 1's own record says, quoted not judged: result "pass"; approval state: no approval record: live mode not approved; sample mode only |
+| V1 | step 3 | records step 3 saw against the files in the corpus | 5 | 5 | agrees |  |
+| V2 | step 3 | promoted + rejected against records seen | 5 | 5 | agrees | promoted 5, rejected 0 |
+| V3 | step 3 | step 2's ingested + rejected against step 3's records seen | 5 | 5 | agrees |  |
+| V4 | step 3 | every file step 2 rejected is also rejected by step 3 | [] | [] | agrees | step 3 judges more than step 2 does, so it may reject more |
+| V5 | step 3 | effective price and its source, recomputed from step 2's ingested body | {"records": 5, "differ": []} | {"records": 5, "differ": []} | agrees | regularMarketPrice unless null, absent or 0, then previousClose |
+| Q1 | step 4 | records step 4 saw against step 3's promoted | 5 | 5 | agrees | step 3's promoted_count |
+| Q2 | step 4 | verified + rejected against records seen | 5 | 5 | agrees | verified 5, rejected 0, duplicate groups 0 |
+| Q3 | step 4 | coverage: present + missing against the tickers the workflow declares | ["AMD", "GOOGL", "META", "MSFT", "NVDA"] | ["AMD", "GOOGL", "META", "MSFT", "NVDA"] | agrees | step 4's own 'expected' list: ['NVDA', 'MSFT', 'GOOGL', 'META', 'AMD'] |
+| Q4 | step 4 | every holding step 2 saw no file for is also missing in step 4 | [] | [] | agrees | step 4 may list more, for example a holding whose only files were rejected as conflicting duplicates |
+| Q5 | step 4 | each verified price against the price step 3 promoted for that ticker | {"verified": 5, "differ": []} | {"verified": 5, "differ": []} | agrees |  |
+| Q6 | step 4 | PRICE_FELL_BACK flags against verified records priced from previousClose | 2 | 2 | agrees |  |
+| S1 | step 5 | tickers | — | — | not available | no data/verified/portfolio-price-fetcher/quality-move/portfolio-summary.json (step 5 reads only a set step 3 promoted in full; its committed output... |
+| S2 | step 5 | prices | — | — | not available | no data/verified/portfolio-price-fetcher/quality-move/portfolio-summary.json (step 5 reads only a set step 3 promoted in full; its committed output... |
+| S3 | step 5 | shares and buy prices against the workflow | — | — | not available | no data/verified/portfolio-price-fetcher/quality-move/portfolio-summary.json (step 5 reads only a set step 3 promoted in full; its committed output... |
+| S4 | step 5 | each holding's products recomputed | — | — | not available | no data/verified/portfolio-price-fetcher/quality-move/portfolio-summary.json (step 5 reads only a set step 3 promoted in full; its committed output... |
+| S5 | step 5 | totals recomputed | — | — | not available | no data/verified/portfolio-price-fetcher/quality-move/portfolio-summary.json (step 5 reads only a set step 3 promoted in full; its committed output... |
+| S6 | step 5 | step 5's log names this set's files | — | — | not available | no data/verified/portfolio-price-fetcher/quality-move/portfolio-summary.json (step 5 reads only a set step 3 promoted in full; its committed output... |
+| L1 | step 6 | records seen | — | — | not available | no step 6 agent log for the quality-move set |
+| L2 | step 6 | rejects, duplicates and flags | — | — | not available | no step 6 agent log for the quality-move set |
+| L3 | step 6 | steps completed against the outputs that exist | — | — | not available | no step 6 agent log for the quality-move set |
+| L4 | step 6 | every path the log names | — | — | not available | no step 6 agent log for the quality-move set |
+| L5 | step 6 | the report's counting sentence | — | — | not available | no step 6 agent log for the quality-move set |
+| L6 | step 6 | the report's step 2 sentence | — | — | not available | no step 6 agent log for the quality-move set |
+
+## What the steps surfaced
+
+### recipe against scripts
+
+- {"step": 1, "name": "Verify provenance", "script": "scripts/tools/portfolio-price-fetcher-verify-provenance.py", "script exists": true, "recipe still marks it [TODO: DEV]": false}
+- {"step": 2, "name": "Ingest declared inputs", "script": "scripts/ingest/portfolio-price-fetcher-ingest-inputs.py", "script exists": true, "recipe still marks it [TODO: DEV]": true}
+- {"step": 3, "name": "Validate data shape", "script": "scripts/gigo/portfolio-price-fetcher-validate-data-shape.py", "script exists": true, "recipe still marks it [TODO: DEV]": false}
+- {"step": 4, "name": "Transform and quality check", "script": "scripts/gigo/portfolio-price-fetcher-transform-quality-check.py", "script exists": true, "recipe still marks it [TODO: DEV]": true}
+- {"step": 5, "name": "Run approved tools", "script": "scripts/tools/portfolio-price-fetcher-run-approved-tools.py", "script exists": true, "recipe still marks it [TODO: DEV]": false}
+- {"step": 6, "name": "Produce human report", "script": "scripts/tools/portfolio-price-fetcher-produce-human-report.py", "script exists": true, "recipe still marks it [TODO: DEV]": true}
+
+### step 2 naming ledger
+
+- holdings declared: ["AMD", "GOOGL", "META", "MSFT", "NVDA"]
+- holdings with no file named for them: []
+- files named for no declared holding: []
+
+### step 2 rejects
+
+none
+
+### step 3 rejects
+
+none
+
+### step 4 flags
+
+- by code: {"PRICE_FELL_BACK": 2, "DAY_MOVE_LARGE": 1}
+- all:
+  - {"ticker": "GOOGL", "code": "PRICE_FELL_BACK", "severity": "medium", "detail": "regularMarketPrice was null; the previous close 166.0 was used, so this is yesterday's price, not today's"}
+  - {"ticker": "META", "code": "PRICE_FELL_BACK", "severity": "medium", "detail": "regularMarketPrice was 0; the previous close 590.0 was used, so this is yesterday's price, not today's"}
+  - {"ticker": "AMD", "code": "DAY_MOVE_LARGE", "severity": "medium", "detail": "price 62.0 is -40.5% against the previous close 104.25 (line: 15%)"}
+
+### step 4 duplicates
+
+none
+
+### step 4 rejects
+
+none
+
+### step 4 coverage
+
+- expected: ["NVDA", "MSFT", "GOOGL", "META", "AMD"]
+- present: ["NVDA", "MSFT", "GOOGL", "META", "AMD"]
+- missing: []
+
+### step 6
+
+no agent log or report was committed for this set
+
+### gate decisions on file for this recipe
+
+none
+
+## Not looked at
+
+- Whether the three quality lines (a 15% day move; 3 times and one third of the buy price) suit a real portfolio.
+- Anything about live data: every price here is invented, and no live call, approval record or credential is involved.
+- Whether the manifests list the right fixtures, and whether any gate has been cleared by a person (see the gate decisions above).
+
+## Inputs read (SHA-256, first 12 characters)
+
+- `data/mycroft-main/n8n-workflows/originals/n8n_Workflows/Portfolio_Visualization_Agent/Portfolio Price Fetcher.json` 74dd5d900358
+- `data/raw/portfolio-price-fetcher/ingest/quality-move/ingested.json` bf134b7ad5a1
+- `data/raw/portfolio-price-fetcher/run-envelope.json` 3034740d152d
+- `data/raw/portfolio-price-fetcher/sample/manifest.json` c6269ca18785
+- `data/raw/portfolio-price-fetcher/sample/quality-manifest.json` 18f941fddae8
+- `data/raw/portfolio-price-fetcher/sample/quality-move/AMD.json` 1ee89efe8a9b
+- `data/raw/portfolio-price-fetcher/sample/quality-move/GOOGL.json` dbc623c1b7a4
+- `data/raw/portfolio-price-fetcher/sample/quality-move/META.json` aa1eaca6a180
+- `data/raw/portfolio-price-fetcher/sample/quality-move/MSFT.json` d51610de8e6b
+- `data/raw/portfolio-price-fetcher/sample/quality-move/NVDA.json` 2633560d6573
+- `data/verified/portfolio-price-fetcher/quality-move/quality-checked.json` d271b232b8b8
+- `data/verified/portfolio-price-fetcher/quality-move/validated.json` 13ec7adcc05c
+- `recipes/portfolio-price-fetcher.md` 74fa35d9fcfa

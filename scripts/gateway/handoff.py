@@ -189,7 +189,10 @@ def measure_one(client: GatewayClient, request: dict[str, Any], *,
                        routing_reason="override", check=check,
                        notes=f"measuring {request['action']} on {tier}")
     checked = call.validator_result or {}
-    return {"tier": tier, "passed": call.passed,
+    # The budget is recorded, not inferred. Until Sprint 16 a result file only
+    # revealed the budget when some call had hit it, so the one run you could
+    # read the ceiling off was the one whose lengths the ceiling had censored.
+    return {"tier": tier, "passed": call.passed, "budget": budget,
             "reason": checked.get("reason", ""),
             "tokens_out": int(call.record["tokens_out"]),
             "cost_usd": float(call.record["cost_usd"]),
@@ -338,6 +341,7 @@ def main() -> int:
             "forced_tier": args.tier,
             "policy_version": policy.version, "prices_version": prices.version,
             "max_tokens_override": args.max_tokens,
+            "budgets": sorted({r["budget"] for r in rows if r.get("budget")}),
             "rows": rows,
         }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"results {out}")

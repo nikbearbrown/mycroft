@@ -1103,6 +1103,114 @@
   this account was refused at 1,000 output tokens/minute in Sprint 4, so the
   strong tier's 896 budget is an artifact of this plan, not the model.
 
+## 2026-11-18 -- conformance: the YAML batch had never run; 8 contributor subsystems added to the verify surface
+
+- **Artifacts:** `scripts/conformance.mjs`, `_MANIFEST.md`, `.ai/manifest.yaml`,
+  `DOMAIN.md`, `status.md`, `session-handoff.md`.
+- **Why:** the 2026-11-13 map work found three Kubernetes manifests under
+  `projects/finance-event-signals/deploy/k8s/` failing conformance. They are
+  multi-document YAML and valid; the checker called `yaml.safe_load`.
+- **What was actually wrong:** switching the batch to `safe_load_all` changed
+  nothing. Instrumenting a scratch copy showed why: the YAML batch runner built a
+  shell string and replaced every newline in its inline Python with a literal
+  backslash-n, so Python received one line and raised `SyntaxError` on every run.
+  `execSync` threw, the catch fell back to per-file `check()`, and the batch had
+  **never once executed** since it was added on 2026-10-09. Results still looked
+  right, because the fallback is correct for single-document files -- which is
+  why nothing showed it. The Python batch is unaffected (it passes files to
+  `-m py_compile`, no inline script).
+- **Fix:** the batch now passes its script to Python as one argv entry with
+  `execFileSync` and no shell, and uses `list(yaml.safe_load_all(...))`. The
+  `list()` is load-bearing: `safe_load_all` is a lazy generator, and without it
+  nothing is parsed and every file passes.
+- **Scope kept to our own lines.** All four modified lines are this author's
+  (2026-10-09). The per-file fallback line still calls `safe_load`; per `git
+  blame` it was last changed by another contributor on 2026-08-14 and was left
+  alone. It now runs only when the batch cannot start at all. The shared
+  `child_process` import line (2026-06-13, another author) was also left as is;
+  `execFileSync` is imported on a new line.
+- **Tested:** two valid YAML files (single and multi-document) pass; two invalid
+  ones fail, including one whose error is in the *second* document. An
+  instrumented copy confirmed no fallback fired and the messages are in the
+  batch's first-line format. The three manifests now pass; all of `projects/`
+  conforms (372 files). None of the manifests was changed.
+- **Surface widened:** `verification-layer`, `projects`, `case-study-workflows`,
+  `case-studies`, `multi-agents`, `provenance-gatekeeper`, `github-assistant`
+  and `my_chapters` added to `DEFAULT_PATHS`. Checked files 1,039 -> 1,853, all
+  conforming; the +814 equals the per-tree counts. Conformance runtime 4.8 s ->
+  12.1 s locally. `env`, `.venv` and `venv` added to `SKIP` -- no tracked path
+  contains one, but the walker reads the filesystem, so a local virtualenv
+  inside a subsystem would otherwise be compiled on that machine only.
+- **Left out on purpose, with the reason in a comment beside `DEFAULT_PATHS`:**
+  `congressional-signals/` (its `data/verified/conformance_report.json` holds
+  bare `NaN`; owned by that subsystem, so adding it would fail every run on a
+  defect nobody here can fix) and `archive/` (kept so it stops changing).
+- **Map drift corrected:** upstream `8d50977` made `pantry/` local-only, but the
+  map still listed it as Tier 2 in three places. Each now says so; the entries
+  were kept rather than removed.
+- **Not tested:** Python 3.12, which CI uses -- only 3.10 is installed here.
+  `py_compile` checks syntax only and all 1,113 files compile on 3.10, so the
+  risk is low, but the CI run on this change is the real check. The fallback
+  path when PyYAML or the interpreter is missing was not exercised.
+- **Also observed, not fixed:** `check --all` rose from 5 defects to 15 with
+  the upstream commits pulled today. All 10 new findings are `built-not-documented`
+  in `recipes/portfolio-price-fetcher.md`: steps 4 and 6 arrived in #90 with flags
+  their Step Commands rows do not list. Harmless at run time (an undocumented flag
+  is never passed through), and that recipe and its scripts are another
+  contributor's recent work, so it is recorded here rather than edited.
+- **Open issues:** `congressional-signals/` NaN; the ten subsystems remain
+  `reviewed: false`; `scenariostresstestingagent` still reads DRAFT.
+
+## 2026-11-27 -- scenariostresstestingagent: sample run reviewed and signed off; DRAFT -> RUNNABLE-SAMPLE
+
+- **Recipe:** `recipes/scenariostresstestingagent.md` v0.4.0 (body unchanged; frontmatter
+  `status` and `last_gate` only).
+- **Signed off by:** Uday S, 2026-11-27. Decision: approve promotion to
+  `RUNNABLE-SAMPLE`. Live execution stays blocked: there is no gate 5 approval record.
+- **Where it ran:** a clean scratch copy of HEAD `6b7b6ae` (`git archive`), following the
+  author's practice, so no committed artifact was overwritten. Windows, Python 3.10.6.
+- **Ran / saw / expected:**
+
+  | Ran | Saw | Expected |
+  |---|---|---|
+  | `snickerdoodle run scenariostresstestingagent --sample` | all 6 steps, exit 0 | all 6 steps complete |
+  | outputs vs the committed artifacts | 0 real differences once CRLF, path separators and timestamps are normalised | reproducible results |
+  | clean corpus (12 requests) | 12 accepted at step 3, 11 stress-tested, 1 stopped at the Groq handoff, 0 duplicates, 0 of 4 stop conditions | every valid request processed; custom scenario stops at the model handoff |
+  | defective corpus (10 planted defects; author's committed run) | 10 of 10 rejected at step 3, each with the reason the manifest's catalogue describes | every planted defect caught |
+  | `scenariostresstestingagent-self-test.py` | 27/27, 12/12 deliberate breaks caught, 1 skipped | pass |
+  | `scenariostresstestingagent-parity-check.py` | 24/24 identical to the original code | pass |
+  | `scenariostresstestingagent-report-self-test.py` | 31/31 | pass |
+  | `scenariostresstestingagent-ingest-self-test.py` | 36/37 | 37/37 (author's run) |
+  | `live_call_performed` across the run's logs | `false` in all 3 | no live call in sample mode |
+  | run envelope (gate 2) | `mode: sample` | sample declared before ingest |
+
+- **The one self-test miss is a Windows false alarm.** The check expects every output path
+  to start with `data/raw/<slug>/ingest/` written with forward slashes; on Windows the script
+  reports backslash paths, so all four files -- which are exactly in that folder -- are
+  listed as "outside". It would pass on POSIX. Same root cause as the OS-native paths in this
+  agent's verified data noted on 2026-11-05. Not changed: the test is the author's.
+- **Two judgment calls, made by the signer.** The author held the status at DRAFT because two
+  preserved n8n script-mapping lines in "Existing Recipe Notes" still read `[TODO: DEV]`.
+  Judged not open: `scripts/tools/scenariostresstestingagent-produce-human-report.py` exists;
+  `scripts/tools/scenariostresstestingagent-respond-to-webhook.py` does not and should not in
+  sample mode -- replying to the caller is an external write, and step 5 records it as an
+  approval-required handoff.
+- **Known issues, accepted as non-blocking for sample status:**
+  - three gate tests cannot fail as written: gate 1 ends in `|| true`; gate 3's
+    `find ... -exec python3 -m json.tool` exits 0 even when a file is invalid (checked with a
+    deliberately broken file); gate 6 tests a file named with the literal placeholder
+    `[DATE]`. Each gate's substance was checked by hand instead: the envelope declares
+    sample, conformance confirms every JSON file parses, and the dated log and report exist.
+  - steps 3 to 6 read the fixture folder directly rather than step 2's output (the author's
+    own open issue of 2026-11-09).
+- **Lifecycle evidence:** DRAFT -> SPECIFIED on zero open todos, each of the six DEV closures
+  recorded in the recipe and the two legacy lines judged above; SPECIFIED -> RUNNABLE-SAMPLE on
+  a completed sample run, conformance passing, and the audits generated
+  (`data/verified/scenariostresstestingagent/*/validate-audit.md`, `quality-notes.md`) and
+  read in this review.
+- **Not done:** no live run, no attestation, no gate decision records under
+  `logs/gate-decisions/` (not required for this transition). The scratch copy's outputs were
+  not committed; the committed artifacts stand as the evidence, since the run reproduced them.
 ## 2026-11-29 -- Gateway Sprint 13: serving a real request
 
 - **Recipe:** Adaptive Model Routing & Inference Gateway (Sprint 13 of 15).
@@ -1172,9 +1280,9 @@
   fixtures; the two disputed benchmark fixtures; the Sprint 5 and 7 RUN_LOG
   backfill; the key rotation.
 
-  ## 2026-11-30 -- Gateway Sprint 15: callable the way Mycroft calls things
+## 2026-11-30 -- Gateway Sprint 15: callable the way Mycroft calls things
 
-- **Recipe:** Adaptive Model Routing & Inference Gateway (Sprint 15 of 16).
+- **Recipe:** Adaptive Model Routing & Inference Gateway (Sprint 15 of 15).
 - **Gate:** None cleared. The step refuses to make a live call until a
   recipe's Gate 5 has, which is the behaviour this sprint exists to provide.
 - **By:** Simba · 2026-11-30
@@ -1207,3 +1315,57 @@
 - **Open issues:** raise `contradiction_report`'s budget and re-measure
   (section 18); its fixtures; the two disputed benchmark fixtures; the Sprint
   5 and 7 RUN_LOG backfill; the key rotation.
+
+## 2026-12-14 -- Gateway Sprint 16: the ceiling was set from censored data
+
+- **Recipe:** Adaptive Model Routing & Inference Gateway (Sprint 16 of 16).
+- **Gate:** None cleared. `contradiction-detection-agent`'s Gate 5 is still
+  open; these calls were made by the measuring harness under `--tier`, which
+  is the gateway measuring itself, not the recipe being served.
+- **Cleared by:** n/a.
+- **Inputs:** `logs/contradiction-detection-agent/runs/sample-001-clean/llm-handoff/`
+  (11 requests with payloads, 5 skipped as empty); policy 0.4.0 at run time,
+  tiers 0.4.0, prices 2026-11-17.
+- **Commands:**
+  `python scripts/gateway/handoff.py --dir <llm-handoff> --run --tier cheap --max-tokens 2000 --out 2026-12-14-real2000-cheap.json`
+  and the same with `--tier mid`; then
+  `python scripts/gateway/bench/realtraffic.py --cheap <a> --mid <b>`.
+- **Outputs:** `scripts/gateway/bench/results/2026-12-14-real2000-{cheap,mid}.json`;
+  logbooks `logs/gateway/runs/2026-12-14T021630-handoff.jsonl` and
+  `logs/gateway/runs/2026-12-14T021935-handoff.jsonl`; FINDINGS section 20.
+- **Result:** 21 served calls, none reaching the 2,000 budget. Cheap served
+  11 of 11 and passed 5 (45%) for $0.003321; mid served 10 of 11 and passed 7
+  (70%) for $0.005392. Output lengths 576 to 1,306, median 825, p90 1,131.
+- **The old ceiling was too low, and was derived from censored data:** five of
+  the 21 calls exceeded 1,024 and one exceeded 1,280. Sprint 13 had set 1,024
+  from 464, 803 and 963, two of which were themselves cut off at the 512 then
+  in force. Policy 0.5.0 raises `max_tokens_override` to 2,000 -- the recipe's
+  own request -- and records the rule: a ceiling is set only from a run in
+  which no call reached it.
+- **Half the comparable calls changed outcome between runs:** of the 16 calls
+  served on both 2026-11-29 and 2026-12-14 and truncated on neither, 8 flipped
+  pass to fail or fail to pass. `FXG` on cheap emitted 655 output tokens then
+  1,306 on the same prompt. Starting cheap pays iff `p_cheap` exceeds 56.0% on
+  these costs; the observed rate is 45.5%, and two requests out of eleven move
+  it past the threshold.
+- **Findings:** FINDINGS section 20. Sections 16, 18 and 19 also had their
+  headings de-indented; they were pasted with two leading spaces.
+- **Defect found in the record, not fixed:** `scripts/gateway/FINDINGS.md`
+  carries section 16 **twice** (lines 666 and 707 before this sprint's
+  append). The copies are not identical: the first prices
+  `openai/gpt-oss-20b` output at $0.60 per 1M, the second at $0.30.
+  `prices.json` version 2026-11-17 says $0.30, so the first copy is wrong.
+  Left in place per the archive-don't-delete rule; needs a human to say which
+  copy stands.
+- **Not verified:** correctness. `required_keys` is a shape check and no answer
+  key exists for a real request. One task type, one recipe, one provider, one
+  attempt per request. The cause of the run-to-run variance is untested.
+- **Secret handling:** the project's `GROQ_API_KEY` was pasted in cleartext
+  into a working session twice more on this date and is now exposed in
+  screenshots. It has been due for rotation since 2026-09-10 and was not
+  rotated before this run. These 21 calls were billed to the exposed key.
+- **Open issues:** rotate the key; settle the tier question with repeats
+  (3 x 11 x 2 = 66 calls, about $0.028 at the rates measured here); fixtures
+  for `contradiction_report`; the two disputed benchmark fixtures; the Sprint 5
+  and 7 RUN_LOG backfill; the duplicated FINDINGS section 16; Sprints 13-15
+  still unmerged to `main` (PR 98).
