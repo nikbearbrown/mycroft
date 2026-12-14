@@ -1,0 +1,45 @@
+{
+ "recipe": "portfolio-dashboard",
+ "fixture_set": "odd-price-text",
+ "schema_version": "1",
+ "record_count": 5,
+ "promoted_count": 0,
+ "rejected_count": 3,
+ "required_fields_present": true,
+ "required_fields": [
+  "stocks[].ticker",
+  "stocks[].shares",
+  "stocks[].buyPrice",
+  "stocks[].currentPrice",
+  "stocks[].currentValue",
+  "stocks[].gainLoss",
+  "stocks[].gainLossPct",
+  "summary.totalCurrentValue",
+  "summary.totalCostBasis",
+  "summary.totalGainLoss",
+  "summary.totalReturn",
+  "summary.lastUpdatedFormatted"
+ ],
+ "missing_fields": [],
+ "parse_errors": [
+  "stocks[4].currentValue = \"N/A\" does not read as a number",
+  "stocks[4].gainLoss = \"N/A\" does not read as a number",
+  "stocks[4].gainLossPct = \"N/A\" does not read as a number"
+ ],
+ "notes": [],
+ "document": null,
+ "rejects": [
+  {
+   "field": "stocks[4].currentValue",
+   "reason": "stocks[4].currentValue = \"N/A\" does not read as a number"
+  },
+  {
+   "field": "stocks[4].gainLoss",
+   "reason": "stocks[4].gainLoss = \"N/A\" does not read as a number"
+  },
+  {
+   "field": "stocks[4].gainLossPct",
+   "reason": "stocks[4].gainLossPct = \"N/A\" does not read as a number"
+  }
+ ]
+}

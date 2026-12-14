@@ -1,0 +1,90 @@
+{
+ "recipe": "portfolio-dashboard",
+ "set": "clean",
+ "source_name": "Portfolio Price Fetcher summary {stocks, summary} (stood in for by frozen sample documents)",
+ "source_type": "sample fixtures (five derived from the fetcher's own verified records, seven invented odd hands)",
+ "fetched_at": "2026-12-13T00:00:00Z",
+ "sample_mode": true,
+ "record_count": 1,
+ "records": [
+  {
+   "file": "clean/portfolio-summary.json",
+   "sha256": "7c5c4bd26f5c7964127349fe9ca2d1d10b6747f75b191abc563b8d0bad26e6d9",
+   "kind": "derived",
+   "derived_from": "data/verified/portfolio-price-fetcher/clean/validated.json through the fetcher's step-5 port",
+   "exercises": "what the fetcher hands the dashboard for its set clean",
+   "body": {
+    "stocks": [
+     {
+      "ticker": "NVDA",
+      "shares": 50,
+      "buyPrice": 450,
+      "currentPrice": 504.5625,
+      "currentValue": 25228.125,
+      "costBasis": 22500,
+      "gainLoss": 2728.125,
+      "gainLossPct": "12.13"
+     },
+     {
+      "ticker": "MSFT",
+      "shares": 30,
+      "buyPrice": 350,
+      "currentPrice": 412,
+      "currentValue": 12360,
+      "costBasis": 10500,
+      "gainLoss": 1860,
+      "gainLossPct": "17.71"
+     },
+     {
+      "ticker": "GOOGL",
+      "shares": 40,
+      "buyPrice": 140,
+      "currentPrice": 166,
+      "currentValue": 6640,
+      "costBasis": 5600,
+      "gainLoss": 1040,
+      "gainLossPct": "18.57"
+     },
+     {
+      "ticker": "META",
+      "shares": 25,
+      "buyPrice": 320,
+      "currentPrice": 590,
+      "currentValue": 14750,
+      "costBasis": 8000,
+      "gainLoss": 6750,
+      "gainLossPct": "84.38"
+     },
+     {
+      "ticker": "AMD",
+      "shares": 60,
+      "buyPrice": 120,
+      "currentPrice": 102,
+      "currentValue": 6120,
+      "costBasis": 7200,
+      "gainLoss": -1080,
+      "gainLossPct": "-15.00"
+     }
+    ],
+    "summary": {
+     "totalStocks": 5,
+     "totalCurrentValue": "65098.13",
+     "totalCostBasis": "53800.00",
+     "totalGainLoss": "11298.13",
+     "totalReturn": "21.00",
+     "lastUpdated": "2026-10-10T00:00:00.000Z",
+     "lastUpdatedFormatted": "10/10/2026, 12:00:00 AM"
+    }
+   }
+  }
+ ],
+ "rejects": [],
+ "follows_step_1": {
+  "found": true,
+  "file": "logs/portfolio-dashboard-provenance-2026-10-10.json",
+  "readable": true,
+  "result": "pass",
+  "checked_at": "2026-10-10T00:00:00+00:00",
+  "approval_state": "no approval record: live mode (webhook, sub-workflow call) not approved"
+ }
+}

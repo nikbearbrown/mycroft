@@ -1,0 +1,95 @@
+{
+ "recipe": "portfolio-dashboard",
+ "node_version": "v26.5.0",
+ "sets": 12,
+ "identical": 11,
+ "both_throw": 1,
+ "different": 0,
+ "rows": [
+  {
+   "set": "clean",
+   "original": "page",
+   "port": "page",
+   "result": "identical",
+   "characters": 6986
+  },
+  {
+   "set": "odd-empty",
+   "original": "page",
+   "port": "page",
+   "result": "identical",
+   "characters": 198
+  },
+  {
+   "set": "odd-no-summary",
+   "original": "throws",
+   "port": "throws",
+   "result": "both throw",
+   "original_error": "Cannot read properties of undefined (reading 'totalCurrentValue')",
+   "port_error": "Cannot read properties of undefined (reading 'totalCurrentValue')"
+  },
+  {
+   "set": "odd-price-text",
+   "original": "page",
+   "port": "page",
+   "result": "identical",
+   "characters": 6975
+  },
+  {
+   "set": "odd-ticker-quote",
+   "original": "page",
+   "port": "page",
+   "result": "identical",
+   "characters": 6988
+  },
+  {
+   "set": "odd-ticker-script-close",
+   "original": "page",
+   "port": "page",
+   "result": "identical",
+   "characters": 7004
+  },
+  {
+   "set": "odd-ticker-tag",
+   "original": "page",
+   "port": "page",
+   "result": "identical",
+   "characters": 7000
+  },
+  {
+   "set": "odd-total-mismatch",
+   "original": "page",
+   "port": "page",
+   "result": "identical",
+   "characters": 6986
+  },
+  {
+   "set": "quality-duplicate",
+   "original": "page",
+   "port": "page",
+   "result": "identical",
+   "characters": 6986
+  },
+  {
+   "set": "quality-far",
+   "original": "page",
+   "port": "page",
+   "result": "identical",
+   "characters": 6993
+  },
+  {
+   "set": "quality-missing",
+   "original": "page",
+   "port": "page",
+   "result": "identical",
+   "characters": 6743
+  },
+  {
+   "set": "quality-move",
+   "original": "page",
+   "port": "page",
+   "result": "identical",
+   "characters": 6992
+  }
+ ]
+}

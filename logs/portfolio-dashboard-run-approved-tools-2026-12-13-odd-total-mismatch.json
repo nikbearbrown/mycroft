@@ -1,0 +1,31 @@
+{
+ "tool_name": "Generate HTML Dashboard (Python port)",
+ "input_path": "data/verified/portfolio-dashboard/odd-total-mismatch/validated.json",
+ "output_path": "data/verified/portfolio-dashboard/odd-total-mismatch/dashboard.html",
+ "action_taken": "rendered the dashboard page for 5 holdings from a frozen sample summary",
+ "approval_id": null,
+ "no_write_mode": false,
+ "mode": "sample",
+ "fixture_set": "odd-total-mismatch",
+ "live_handoffs": [
+  {
+   "node": "Webhook",
+   "type": "n8n-nodes-base.webhook",
+   "approved_for_live_action": false,
+   "note": "would serve this page to whoever calls it; sample mode serves nothing"
+  },
+  {
+   "node": "Call Portfolio Price Fetcher",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "approved_for_live_action": false,
+   "note": "would run the fetcher live (Yahoo Finance); sample mode reads a frozen summary instead"
+  },
+  {
+   "node": "Generate HTML Dashboard (page script)",
+   "type": "script tag in the page",
+   "url": "https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js",
+   "approved_for_live_action": false,
+   "note": "the page loads Chart.js from a CDN when a person opens it; this step never opens it, so the pie chart is not drawn here"
+  }
+ ]
+}
