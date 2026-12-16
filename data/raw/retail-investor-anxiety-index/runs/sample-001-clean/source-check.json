@@ -1,0 +1,95 @@
+{
+  "checked_against_clock": "2026-12-08T12:00:00+00:00",
+  "credential_findings": [
+    {
+      "applies_now": false,
+      "detail": "apikey and Authorization headers typed into the node (placeholder YOUR_SUPABASE_ANON_KEY)",
+      "finding": "credential typed into the workflow node instead of read from the environment",
+      "node": "Insert to Supabase",
+      "recipe_stop_condition": "Stop if credentials, API keys, database destinations, email addresses, or tokens are hardcoded instead of read from environment variables.",
+      "why_not_now": "the value in the original is a placeholder, not a real key, and the node is never run in sample mode; any live implementation must read it from the environment"
+    }
+  ],
+  "credential_values_read": false,
+  "fixture_set": "clean",
+  "handoff_condition": "every source is available, skipped with a reason, or approval-required",
+  "handoff_condition_met": true,
+  "run_id": "sample-001",
+  "sample_mode": true,
+  "sources": [
+    {
+      "credential": null,
+      "kind": "http_get",
+      "node": "Fetch WSB",
+      "reason": "replaced by the frozen fixture for this subreddit; no request made",
+      "role": "source",
+      "state": "available",
+      "target": "https://www.reddit.com/r/wallstreetbets.json?limit=25"
+    },
+    {
+      "credential": null,
+      "kind": "http_get",
+      "node": "Fetch Investing",
+      "reason": "replaced by the frozen fixture for this subreddit; no request made",
+      "role": "source",
+      "state": "available",
+      "target": "https://www.reddit.com/r/investing.json?limit=25"
+    },
+    {
+      "credential": null,
+      "kind": "http_get",
+      "node": "Fetch Stocks",
+      "reason": "replaced by the frozen fixture for this subreddit; no request made",
+      "role": "source",
+      "state": "available",
+      "target": "https://www.reddit.com/r/stocks.json?limit=25"
+    },
+    {
+      "credential": {
+        "env": "ANTHROPIC_API_KEY",
+        "original": "n8n credential store 'anthropicApi'"
+      },
+      "credential_env_set": false,
+      "kind": "model_call",
+      "node": "Claude 1-5 (Anthropic Model 1-5)",
+      "reason": "model call; not made in sample mode and blocked until gate 5 approves it",
+      "role": "tool",
+      "state": "approval-required",
+      "target": "claude-sonnet-4-20250514, five calls per run"
+    },
+    {
+      "credential": {
+        "env": "SUPABASE_ANON_KEY",
+        "original": "apikey and Authorization headers typed into the node (placeholder YOUR_SUPABASE_ANON_KEY)"
+      },
+      "credential_env_set": false,
+      "hardcoded_in_original": true,
+      "kind": "external_write",
+      "node": "Insert to Supabase",
+      "reason": "external write; not made in sample mode and blocked until gate 5 approves it",
+      "role": "output",
+      "state": "approval-required",
+      "target": "YOUR_SUPABASE_URL/rest/v1/anxiety_runs"
+    },
+    {
+      "credential": null,
+      "kind": "third_party_url",
+      "node": "Generate Quickchart URLs",
+      "note": "Builds chart URLs that send the run's scores to quickchart.io when opened.",
+      "reason": "sends run data to a third party when opened; not generated in sample mode",
+      "role": "output",
+      "state": "approval-required",
+      "target": "https://quickchart.io/chart?c=..."
+    },
+    {
+      "credential": null,
+      "kind": "webhook_reply",
+      "node": "Pipeline Response / Serve Dashboard HTML",
+      "reason": "reply to an external caller; not sent in sample mode",
+      "role": "output",
+      "state": "approval-required",
+      "target": "reply to the caller"
+    }
+  ],
+  "workflow": "Retail Investor Anxiety Index"
+}

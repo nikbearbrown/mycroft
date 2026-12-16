@@ -7,7 +7,7 @@
 ## Goal (one line)
 Keep Mycroft (the book + finance-recipe system) current, and make the map match the repo.
 
-## State now — 2026-12-08
+## State now — 2026-12-15
 - **Done:** Every recipe carries lifecycle frontmatter, so a status claim can be contradicted by evidence. `snickerdoodle` CLI (`run`/`gate`/`check`/`list`) is built and `check --all` reports 494 defects, nearly all one template-wide defect: gate tests that cannot fail (or, for `[DATE]`, cannot pass) in 95 of 97 recipes. The recipe Flags column was reconciled with what the step scripts implement — it gates `run`'s flag passthrough, so the mismatch was a crash, not a documentation nit. `_MANIFEST.md` and `.ai/manifest.yaml` now classify all 51 top-level paths, including the 10 contributor subsystems (1,005 tracked files) the map had never mentioned.
 - **In progress:** Reviewing those subsystems. They are classified and marked `unreviewed`; none has been checked against `SNICKERDOODLE.md`, but 8 of the 10 are now inside the conformance default surface, so `npm run verify` reads them.
 - **Blocked:** nothing.
@@ -20,7 +20,7 @@ Keep Mycroft (the book + finance-recipe system) current, and make the map match 
 - Nothing belonging to another contributor is moved, renamed or edited. The map grows to fit the repo; the repo is not rearranged to fit the map.
 
 ## Next actions
-1. **Continue `retail-investor-anxiety-index`** (in progress, 1/6 steps): step 2 (ingest) and step 3 (validate data shape) next. The fixture manifest names the step and output field that must catch each of D01-D15. The recipe body is another author's, so closing its `[TODO: DEV]` markers needs that edit agreed first.
+1. **Continue `retail-investor-anxiety-index`** (in progress, 2/6 steps): step 3 (validate data shape) next, which must catch D01, D02, D03, D04 and D15. The fixture manifest names the step and output field that must catch each of D01-D15. The recipe body is another author's, so closing its `[TODO: DEV]` markers needs that edit agreed first.
 2. **Fix the gate tests that cannot do their job.** `snickerdoodle check` lists them: 95 of 97 recipes, the same four template shapes in each. The recipes belong to many contributors, so this is a request with the check's output attached, starting with the two `RUNNABLE-SAMPLE` recipes it flags (`market-sentiment-analysis-part-1` gates 1, 3, 6; `scenariostresstestingagent` gates 1, 3, 4, 5, 6). A tested replacement for each shape would make the request easy to accept.
 3. **Get `congressional-signals/` into the verify surface.** Its `data/verified/conformance_report.json` holds bare `NaN`, which `JSON.parse` rejects. The producer is that subsystem's, so this is a request to its owner, not an edit here. (The multi-document YAML defect this slot held is fixed — it was ours.)
 4. **Decide what `multi-agents/` is.** It implements this book's central claim — a human answer key frozen and hashed before AI code generation, two independent checkers, a human approving — and nothing in the repo references it. Live work, finished artifact, or demonstration to cite from the manuscript?

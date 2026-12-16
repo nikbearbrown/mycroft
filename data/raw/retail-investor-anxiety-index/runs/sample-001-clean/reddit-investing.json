@@ -1,0 +1,134 @@
+{
+  "_provenance": {
+    "fixture_set": "clean",
+    "ingested_by": "scripts/ingest/retail-investor-anxiety-index-ingest-inputs.py",
+    "manifest_declared_rows": 8,
+    "manifest_declared_rows_basis": "data.children[] submissions",
+    "recipe": "recipes/retail-investor-anxiety-index.md",
+    "run_id": "sample-001",
+    "source_path": "data/raw/retail-investor-anxiety-index/sample/clean/reddit-investing.json",
+    "source_sha256": "97771f864a17cf1922c7f6727341e4a07f982b4d36167848882548ce315b0668",
+    "transport_only": "The listing body is verbatim. This step does not recount, dedupe, drop, fill or coerce."
+  },
+  "classification": "ingest",
+  "fetched_at": "2026-12-08T12:00:00+00:00",
+  "live_call_performed": false,
+  "node": "Ingest declared inputs",
+  "records": {
+    "data": {
+      "after": null,
+      "before": null,
+      "children": [
+        {
+          "data": {
+            "created_utc": 1796724000,
+            "id": "i01",
+            "num_comments": 156,
+            "score": 420,
+            "subreddit": "investing",
+            "title": "How should a beginner think about index fund allocation?",
+            "upvote_ratio": 0.96
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796720400,
+            "id": "i02",
+            "num_comments": 201,
+            "score": 515,
+            "subreddit": "investing",
+            "title": "Worried about inflation eating into my bond returns",
+            "upvote_ratio": 0.94
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796716800,
+            "id": "i03",
+            "num_comments": 88,
+            "score": 377,
+            "subreddit": "investing",
+            "title": "Long term holders seeing a healthy correction right now",
+            "upvote_ratio": 0.92
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796713200,
+            "id": "i04",
+            "num_comments": 64,
+            "score": 290,
+            "subreddit": "investing",
+            "title": "Rebalancing my retirement portfolio before the end of year",
+            "upvote_ratio": 0.97
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796709600,
+            "id": "i05",
+            "num_comments": 240,
+            "score": 688,
+            "subreddit": "investing",
+            "title": "Recession risk keeps rising according to three new surveys",
+            "upvote_ratio": 0.89
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796706000,
+            "id": "i06",
+            "num_comments": 120,
+            "score": 455,
+            "subreddit": "investing",
+            "title": "Dividend growth stocks still look like a solid opportunity",
+            "upvote_ratio": 0.93
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796702400,
+            "id": "i07",
+            "num_comments": 187,
+            "score": 512,
+            "subreddit": "investing",
+            "title": "Should I keep dollar cost averaging during this volatility?",
+            "upvote_ratio": 0.95
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796698800,
+            "id": "i08",
+            "num_comments": 140,
+            "score": 333,
+            "subreddit": "investing",
+            "title": "Emergency fund first or start investing with what I have?",
+            "upvote_ratio": 0.98
+          },
+          "kind": "t3"
+        }
+      ],
+      "dist": 8
+    },
+    "kind": "Listing"
+  },
+  "records_note": "The listing body exactly as received: the posts are at records.data.children[].data. Fixture locators such as data.children[2] apply to records directly.",
+  "recount_note": "Deliberately absent. Recounting and comparing against source_declared_record_count is step 3.",
+  "recount_performed": false,
+  "rejects": [],
+  "sample_mode": true,
+  "source": "reddit r/investing",
+  "source_declared_record_count": 8,
+  "source_declared_record_count_basis": "data.dist in the listing body",
+  "source_name": "Reddit r/investing listing",
+  "source_type": "http_json",
+  "workflow": "Retail Investor Anxiety Index"
+}
