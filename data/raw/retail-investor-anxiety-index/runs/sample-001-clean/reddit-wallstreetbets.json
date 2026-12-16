@@ -1,0 +1,134 @@
+{
+  "_provenance": {
+    "fixture_set": "clean",
+    "ingested_by": "scripts/ingest/retail-investor-anxiety-index-ingest-inputs.py",
+    "manifest_declared_rows": 8,
+    "manifest_declared_rows_basis": "data.children[] submissions",
+    "recipe": "recipes/retail-investor-anxiety-index.md",
+    "run_id": "sample-001",
+    "source_path": "data/raw/retail-investor-anxiety-index/sample/clean/reddit-wallstreetbets.json",
+    "source_sha256": "edbed7f04c122528746886f76304f5caf4e995e36633356ef8d9629e111af2e2",
+    "transport_only": "The listing body is verbatim. This step does not recount, dedupe, drop, fill or coerce."
+  },
+  "classification": "ingest",
+  "fetched_at": "2026-12-08T12:00:00+00:00",
+  "live_call_performed": false,
+  "node": "Ingest declared inputs",
+  "records": {
+    "data": {
+      "after": null,
+      "before": null,
+      "children": [
+        {
+          "data": {
+            "created_utc": 1796724000,
+            "id": "w01",
+            "num_comments": 412,
+            "score": 1840,
+            "subreddit": "wallstreetbets",
+            "title": "FAKEA earnings tonight and I am all in on calls",
+            "upvote_ratio": 0.88
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796720400,
+            "id": "w02",
+            "num_comments": 233,
+            "score": 960,
+            "subreddit": "wallstreetbets",
+            "title": "Lost half my account on FAKEB puts this week",
+            "upvote_ratio": 0.91
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796716800,
+            "id": "w03",
+            "num_comments": 501,
+            "score": 1210,
+            "subreddit": "wallstreetbets",
+            "title": "Is this the start of a real market crash or just noise?",
+            "upvote_ratio": 0.83
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796713200,
+            "id": "w04",
+            "num_comments": 389,
+            "score": 2730,
+            "subreddit": "wallstreetbets",
+            "title": "Diamond hands on FAKEC until it goes to the moon",
+            "upvote_ratio": 0.79
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796709600,
+            "id": "w05",
+            "num_comments": 344,
+            "score": 1505,
+            "subreddit": "wallstreetbets",
+            "title": "Margin call this morning and I am wiped out completely",
+            "upvote_ratio": 0.95
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796706000,
+            "id": "w06",
+            "num_comments": 98,
+            "score": 640,
+            "subreddit": "wallstreetbets",
+            "title": "Bought the dip on FAKED again because why not",
+            "upvote_ratio": 0.86
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796702400,
+            "id": "w07",
+            "num_comments": 1203,
+            "score": 310,
+            "subreddit": "wallstreetbets",
+            "title": "Weekly discussion thread for traders who stayed up late",
+            "upvote_ratio": 0.97
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796698800,
+            "id": "w08",
+            "num_comments": 176,
+            "score": 880,
+            "subreddit": "wallstreetbets",
+            "title": "FAKEE short squeeze incoming according to the forum",
+            "upvote_ratio": 0.74
+          },
+          "kind": "t3"
+        }
+      ],
+      "dist": 8
+    },
+    "kind": "Listing"
+  },
+  "records_note": "The listing body exactly as received: the posts are at records.data.children[].data. Fixture locators such as data.children[2] apply to records directly.",
+  "recount_note": "Deliberately absent. Recounting and comparing against source_declared_record_count is step 3.",
+  "recount_performed": false,
+  "rejects": [],
+  "sample_mode": true,
+  "source": "reddit r/wallstreetbets",
+  "source_declared_record_count": 8,
+  "source_declared_record_count_basis": "data.dist in the listing body",
+  "source_name": "Reddit r/wallstreetbets listing",
+  "source_type": "http_json",
+  "workflow": "Retail Investor Anxiety Index"
+}

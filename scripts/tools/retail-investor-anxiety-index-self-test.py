@@ -5,7 +5,8 @@ Side effects: Creates and removes a temporary directory outside the repository. 
 Idempotent: Yes.
 Recipe: recipes/retail-investor-anxiety-index.md
 
-Covers step 1 (verify provenance) and the fixture corpus. Each later step adds its checks here.
+Covers the fixture corpus, step 1 (verify provenance) and step 2 (ingest declared inputs).
+Each later step adds its checks here.
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SLUG = 'retail-investor-anxiety-index'
 SAMPLE = ROOT / f'data/raw/{SLUG}/sample'
 STEP1 = ROOT / f'scripts/tools/{SLUG}-verify-provenance.py'
+STEP2 = ROOT / f'scripts/ingest/{SLUG}-ingest-inputs.py'
 
 results: list[tuple[bool, str, str]] = []
 
@@ -184,9 +186,122 @@ def step1_checks() -> None:
     check('step 1: imports no network library', not net, f'{net}')
 
 
+# --- step 2 ---------------------------------------------------------------------------
+
+def step2_checks() -> None:
+    step1 = load(STEP1)
+    step2 = load(STEP2)
+    with tempfile.TemporaryDirectory() as raw:
+        base = mirror(step1, Path(raw) / 'base')
+        r = step2.ingest_inputs({}, root=base)
+        runs = base / f'data/raw/{SLUG}/runs'
+        check('step 2: mirror -> status ok, both fixture sets ingested',
+              r['status'] == 'ok' and r['fixture_sets'] == ['clean', 'defective'], '; '.join(r['stop_conditions']))
+        check('step 2: 6 files in, 5 parsed, 1 unparseable, 0 missing',
+              (r['summary']['files_ingested'], r['summary']['parsed_ok'], r['summary']['unparseable'], r['summary']['missing']) == (6, 5, 1, 0),
+              f'{r["summary"]}')
+        check('step 2: the recipe\'s six output fields are present',
+              all(k in r for k in ('records', 'source_name', 'source_type', 'fetched_at', 'sample_mode', 'rejects')))
+        check('step 2: D01 becomes a reject, not a crash or a skip',
+              [x['reason'] for x in r['rejects']] == ['unparseable_source'] and r['rejects'][0]['path'].endswith('.json.broken'))
+        check('step 2: writes only under data/raw/', all(p.startswith(f'data/raw/{SLUG}/') for p in r['raw_output_paths']))
+
+        # Transport, do not repair: every listing arrives exactly as it left.
+        verbatim = True
+        for s in ('clean', 'defective'):
+            for src in (base / f'data/raw/{SLUG}/sample/{s}').iterdir():
+                out = runs / f'sample-001-{s}' / src.name
+                if not out.is_file():
+                    verbatim = False   # a source that never arrived is the worst transport failure
+                elif src.suffix == '.broken':
+                    verbatim &= src.read_bytes() == out.read_bytes()
+                else:
+                    verbatim &= json.loads(src.read_text(encoding='utf-8')) == json.loads(out.read_text(encoding='utf-8'))['records']
+        check('step 2: every listing transported unchanged (content equal; D01 byte-identical)', verbatim)
+        wsb = json.loads((runs / 'sample-001-defective/reddit-wallstreetbets.json').read_text(encoding='utf-8'))
+        check('step 2: D15 declared count carried, not recounted (8 declared, 7 children)',
+              wsb['source_declared_record_count'] == 8 and len(wsb['records']['data']['children']) == 7
+              and wsb['recount_performed'] is False)
+        inv = json.loads((runs / 'sample-001-defective/reddit-investing.json').read_text(encoding='utf-8'))['records']['data']['children']
+        check('step 2: D02, D03, D04/D06 travel on untouched (no data object, empty title, two id-less posts)',
+              inv[2] == {'kind': 't3'} and inv[3]['data']['title'] == '' and sum(1 for c in inv if 'data' in c and 'id' not in c['data']) == 2)
+        check('step 2: D07 "1.2k" is not coerced', wsb['records']['data']['children'][2]['data']['score'] == '1.2k')
+
+        sc = json.loads((runs / 'sample-001-clean/source-check.json').read_text(encoding='utf-8'))
+        states = {s['node']: s['state'] for s in sc['sources']}
+        check('step 2: source check -- Reddit available, model/write/charts/replies approval-required',
+              all(states[n] == 'available' for n in ('Fetch WSB', 'Fetch Investing', 'Fetch Stocks'))
+              and all(v == 'approval-required' for n, v in states.items() if not n.startswith('Fetch ')))
+        check('step 2: the hardcoded Supabase key in the original is reported as a finding',
+              [f['node'] for f in sc['credential_findings']] == ['Insert to Supabase'])
+        check('step 2: handoff condition computed and met', sc['handoff_condition_met'] is True and r['source_check']['handoff_condition_met'] is True)
+
+        before = {p: p.read_bytes() for p in runs.rglob('*') if p.is_file()}
+        step2.ingest_inputs({}, root=base)
+        after = {p: p.read_bytes() for p in runs.rglob('*') if p.is_file()}
+        check('step 2: a rerun produces byte-identical files', before == after)
+        check('step 2: no written file has CRLF line endings', all(b'\r\n' not in v for v in after.values()))
+
+        # Break 1: live mode.
+        t = Path(shutil.copytree(base, Path(raw) / 'live'))
+        env = t / f'data/raw/{SLUG}/run-envelope.json'
+        e = json.loads(env.read_text(encoding='utf-8')); e['mode'] = 'live'; env.write_text(json.dumps(e), encoding='utf-8')
+        r = step2.ingest_inputs({}, root=t)
+        check('break: live envelope -> stop', r['status'] == 'stop' and any('Live mode' in s for s in r['stop_conditions']))
+
+        # Break 2: an envelope that claims approval.
+        e['mode'] = 'sample'; e['live_calls_approved'] = True; env.write_text(json.dumps(e), encoding='utf-8')
+        r = step2.ingest_inputs({}, root=t)
+        check('break: envelope claiming live_calls_approved -> stop (approval is a logged decision)',
+              r['status'] == 'stop' and any('live_calls_approved' in s for s in r['stop_conditions']))
+
+        # Break 3: a declared fixture goes missing.
+        t = Path(shutil.copytree(base, Path(raw) / 'missing'))
+        (t / f'data/raw/{SLUG}/sample/defective/reddit-investing.json').unlink()
+        r = step2.ingest_inputs({}, root=t)
+        check('break: missing declared fixture -> stop, and it is named',
+              r['status'] == 'stop' and any('defective/reddit-investing.json' in s for s in r['stop_conditions']))
+
+        # Break 4: no envelope at all.
+        t = Path(shutil.copytree(base, Path(raw) / 'noenv'))
+        (t / f'data/raw/{SLUG}/run-envelope.json').unlink()
+        r = step2.ingest_inputs({}, root=t)
+        check('break: no run envelope -> stop', r['status'] == 'stop' and any('envelope is missing' in s for s in r['stop_conditions']))
+        try:
+            step2._require_sample_mode(t)
+            refused = False
+        except SystemExit:
+            refused = True
+        check('break: --sample with no envelope -> refused', refused)
+
+    # Break 5: a credential's value must never reach any output.
+    secret = 'dummy-secret-value-do-not-print-7f3a'
+    with tempfile.TemporaryDirectory() as raw:
+        base = mirror(step1, Path(raw) / 'cred')
+        code = (f'import importlib.util,json,sys;from pathlib import Path;'
+                f'spec=importlib.util.spec_from_file_location("s2",r"{STEP2}");m=importlib.util.module_from_spec(spec);'
+                f'spec.loader.exec_module(m);print(json.dumps(m.ingest_inputs({{}},root=Path(r"{base}"))))')
+        proc = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True,
+                              env={**__import__('os').environ, 'ANTHROPIC_API_KEY': secret})
+        files = ''.join(p.read_text(encoding='utf-8', errors='replace') for p in (base / f'data/raw/{SLUG}/runs').rglob('*') if p.is_file())
+        result = json.loads(proc.stdout) if proc.returncode == 0 else {}
+        check('break: a set credential is reported as set, and its value appears nowhere',
+              result.get('source_check', {}).get('credential_env_set', {}).get('ANTHROPIC_API_KEY') is True
+              and secret not in proc.stdout and secret not in files)
+
+    source = STEP2.read_text(encoding='utf-8')
+    net = re.findall(r'^\s*(?:import|from)\s+(requests|urllib|httpx|http\.client|socket|aiohttp)\b', source, re.M)
+    check('step 2: imports no network library', not net, f'{net}')
+
+
 def main() -> int:
-    fixture_checks()
-    step1_checks()
+    # A section that crashes is reported as a failed check, never as a bare traceback: a crash
+    # says something broke without saying what, and the run must still print every result.
+    for section in (fixture_checks, step1_checks, step2_checks):
+        try:
+            section()
+        except Exception as error:  # noqa: BLE001 -- reporting, not handling
+            check(f'{section.__name__} ran to completion', False, f'{type(error).__name__}: {error}')
     bad = [r for r in results if not r[0]]
     for ok, name, detail in results:
         print(f'{"ok  " if ok else "FAIL"}  {name}' + (f'  [{detail}]' if detail and not ok else ''))

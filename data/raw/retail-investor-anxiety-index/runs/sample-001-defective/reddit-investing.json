@@ -1,0 +1,123 @@
+{
+  "_provenance": {
+    "fixture_set": "defective",
+    "ingested_by": "scripts/ingest/retail-investor-anxiety-index-ingest-inputs.py",
+    "manifest_declared_rows": 8,
+    "manifest_declared_rows_basis": "data.children[] submissions",
+    "recipe": "recipes/retail-investor-anxiety-index.md",
+    "run_id": "sample-001",
+    "source_path": "data/raw/retail-investor-anxiety-index/sample/defective/reddit-investing.json",
+    "source_sha256": "68ba249246743c5deb1f27572599af64cea0055bdd85475a6700d3c4a0f9ed07",
+    "transport_only": "The listing body is verbatim. This step does not recount, dedupe, drop, fill or coerce."
+  },
+  "classification": "ingest",
+  "fetched_at": "2026-12-08T12:00:00+00:00",
+  "live_call_performed": false,
+  "node": "Ingest declared inputs",
+  "records": {
+    "data": {
+      "after": null,
+      "before": null,
+      "children": [
+        {
+          "data": {
+            "created_utc": 1796724000,
+            "id": "di1",
+            "num_comments": 99,
+            "score": 402,
+            "subreddit": "investing",
+            "title": "Worried my bond ladder is too short for this market",
+            "upvote_ratio": 0.93
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796720400,
+            "id": "x777",
+            "num_comments": 30,
+            "score": 120,
+            "subreddit": "investing",
+            "title": "Crossposting this because FAKEB keeps falling hard",
+            "upvote_ratio": 0.9
+          },
+          "kind": "t3"
+        },
+        {
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796716800,
+            "id": "di4",
+            "num_comments": 12,
+            "score": 88,
+            "subreddit": "investing",
+            "title": "",
+            "upvote_ratio": 0.91
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796713200,
+            "num_comments": 77,
+            "score": 230,
+            "subreddit": "investing",
+            "title": "Should I move everything into cash before the holidays?",
+            "upvote_ratio": 0.94
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796713200,
+            "num_comments": 77,
+            "score": 230,
+            "subreddit": "investing",
+            "title": "Should I move everything into cash before the holidays?",
+            "upvote_ratio": 0.94
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1795953600,
+            "id": "di7",
+            "num_comments": 40,
+            "score": 150,
+            "subreddit": "investing",
+            "title": "Thoughts on rebalancing after a long flat year",
+            "upvote_ratio": 0.95
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796709600,
+            "id": "di8",
+            "num_comments": 70,
+            "score": 260,
+            "subreddit": "investing",
+            "title": "Index funds versus picking individual stocks long term",
+            "upvote_ratio": 1.7
+          },
+          "kind": "t3"
+        }
+      ],
+      "dist": 8
+    },
+    "kind": "Listing"
+  },
+  "records_note": "The listing body exactly as received: the posts are at records.data.children[].data. Fixture locators such as data.children[2] apply to records directly.",
+  "recount_note": "Deliberately absent. Recounting and comparing against source_declared_record_count is step 3.",
+  "recount_performed": false,
+  "rejects": [],
+  "sample_mode": true,
+  "source": "reddit r/investing",
+  "source_declared_record_count": 8,
+  "source_declared_record_count_basis": "data.dist in the listing body",
+  "source_name": "Reddit r/investing listing",
+  "source_type": "http_json",
+  "workflow": "Retail Investor Anxiety Index"
+}

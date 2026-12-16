@@ -1592,3 +1592,47 @@
   for `contradiction_report`; the two disputed benchmark fixtures; the Sprint 5
   and 7 RUN_LOG backfill; the duplicated FINDINGS section 16; Sprints 13-15
   still unmerged to `main` (PR 98).
+
+## 2026-12-15 -- retail-investor-anxiety-index: step 2 (ingest declared inputs), sample mode
+
+- **Added:** `scripts/ingest/retail-investor-anxiety-index-ingest-inputs.py`, and its output
+  under `data/raw/retail-investor-anxiety-index/runs/sample-001-{clean,defective}/`: one raw file
+  per Reddit listing plus `source-check.json`. Step-2 checks added to
+  `scripts/tools/retail-investor-anxiety-index-self-test.py`.
+- **Contract kept without editing the recipe:** the recipe documents only `--sample` for this
+  step, with no way to choose a fixture set, so the step ingests every set the run envelope names
+  (`clean` and `defective`), each into its own run folder. The recipe's six output fields
+  (`records`, `source_name`, `source_type`, `fetched_at`, `sample_mode`, `rejects`) are all
+  present.
+- **Transport, do not repair:** each listing is carried exactly as received. Checked, not
+  assumed: all five readable listings are content-identical to their fixtures, and the truncated
+  D01 file is byte-identical. Every planted defect travels on untouched for steps 3 and 4 --
+  D15's declared `dist` of 8 is carried as `source_declared_record_count` against 7 children,
+  with no recount; D02's empty child, D03's blank title, D04/D06's id-less posts, D07's `"1.2k"`
+  and D14's emoji title are all preserved. D01 is recorded as a reject (`unparseable_source`),
+  not raised and not skipped.
+- **Source and credential check (the conductor's step 2):** every external connection the
+  original makes is listed as available, skipped with a reason, or approval-required. The three
+  Reddit fetches are available (replaced by fixtures); the five model calls, the Supabase write,
+  the Quickchart URLs and the webhook replies are approval-required. For each credential only
+  whether its environment variable is set is recorded, never its value. Handoff condition met,
+  computed from the check (an earlier draft had typed `True` in; caught on review).
+- **Finding reported, not a stop:** the original types its Supabase key into the node's headers
+  instead of reading it from the environment -- the recipe's own stop condition. It does not
+  apply in sample mode because the value is a placeholder and the node is never run; any live
+  implementation must read it from the environment.
+- **Commands:**
+  - `snickerdoodle run retail-investor-anxiety-index --step ingest-inputs --sample`: exit 0; 6
+    files in, 5 parsed, 1 unparseable (D01), 0 missing. A rerun is byte-identical.
+  - Self-test: 51/51 as expected (21 new for step 2, including six deliberate breaks: live
+    envelope, an envelope claiming approval, a missing fixture, no envelope, `--sample` with no
+    envelope, and a set credential whose value must appear nowhere).
+  - Mutation check: six bugs planted in a copy of step 2 (recount D15, skip D01 silently, drop
+    D02, trust a claimed approval, leak a credential value, take `fetched_at` from the wall
+    clock); 6/6 caught. The first run caught D01's only by crashing the self-test, so the
+    self-test now reports a crashed section as a named failure instead of a traceback. Step 1's
+    three mutations are still caught.
+  - `snickerdoodle check retail-investor-anxiety-index`: no flag mismatches (5 template gate
+    findings, as before). `list`: 2/6 steps built. `npm run verify`: passed (2,004 files).
+- **Not changed:** the recipe (another author's text); status stays `DRAFT`.
+- **Next:** step 3 (validate data shape), which must catch D01, D02, D03, D04 and D15.
