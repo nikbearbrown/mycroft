@@ -11,12 +11,18 @@ runs on local models only (Ollama on an 8 GB laptop GPU) — no paid APIs.
 
 ## Status
 
+**Week 10 — 2026-12-18, launch; gate cleared.** Live mode is built: `scripts/live.py` runs v2 **exactly as frozen** on the newest quarter and grades each ledger automatically when the company's next report and its answer key appear. On the Q3 2026 reports, which nobody used while building v2, it was replayed at each report's filing moment for 99 companies (99 of 99, 0 crashes) and 91 are graded so far ([`docs/live.md`](docs/live.md)): L1 recall **81.4%** against carry-forward's 95.7% and regex's 98.9% (paired v2 − B0 −13.1 points, −21.8 to −5.6); on the AI-25 **99.0%** against B0's 89.7% (+9.3, +0.0 to +20.3, 9 per-bond episodes; all 10 new bonds caught, B0 none). The same picture as the test split, one quarter later. The first daily run (the AI-25 as of 18 December, predicting 31 December) waits for its reports. Signal contract **1.0** is frozen (`contracts/signals_1.0.schema.json`, the draft's rules). The launch documents are written: [`proposal.md`](proposal.md), [`system_architecture.md`](system_architecture.md), [`data_architecture.md`](data_architecture.md), [`docs/findings.md`](docs/findings.md) and [`docs/demo.md`](docs/demo.md), from `scripts/demo.py`, which anyone can re-run from a fresh clone (*Run it yourself*, below). Om Mali set the plan, delegated parts of the work to Claude Code and reviewed it; Om froze contract 1.0, accepted the replay as the first live episodes graded automatically and the fresh-folder demo run as the demo check, and cleared the week 10 gate on 2026-12-18 (`manifests/week10_gate.json`).
+
 **Week 9 — 2026-12-11, gate cleared.** The week's fixes were made and measured on dev only: P69's column half (a due year in its own column, read by code), P72 (header dates in figures), P70 (a total checked against the bonds read), P68 (a repayment capped at the loans held; a negative total withheld and flagged) and P73 (bonds taken from the annual report when the quarterly report does not list them, found by classifying the remaining failures). On the 95 dev episodes v2's L1 recall is **96.2%** against v1's 85.8% and carry-forward's 90.9% (paired v2 − B0 +5.3 points, +3.0 to +7.9), precision 93.7%, and the signal contract holds for 95 of 95 ([`docs/v2_dev.md`](docs/v2_dev.md)). These are dev numbers, where the fixes were made; the test run as v2 is the measurement. The read-only `debt_signals` MCP server answers its four tools with bounded output. Om Mali set the plan, delegated parts of the work to Claude Code and reviewed the code and the dev report; Om decided to leave a lone year in a bond's label unread and to fix P73 in v2. Om then approved the v2 freeze, and v2 ran once on the 400 test episodes ([`docs/v2_test.md`](docs/v2_test.md)): L1 recall **79.1%** against v1's 73.8% (paired +5.3 points, +2.3 to +9.0), precision 89.1% (v1 91.0%); level with carry-forward on the AI-25 (92.7%), still 16 points below it on the generalisation set. Om reviewed the test report, decided Hertz's vehicle-financing notes are out of scope (P75, for v3) and cleared the week 9 gate on 2026-12-11 (`manifests/week9_gate.json`).
 
 **Week 8 complete — 2026-12-04.** The test split was opened for the first time and v1 ran on it **once**, exactly as frozen: **400 of 400 episodes, 0 crashes**, 276 minutes over three sessions (two stopped by the system for low memory and resumed from checkpoints). The complete results table — B0, B1, B2, v1 and ablations A1–A4, with paired bootstrap intervals and the cost table — is in [`docs/test_results.md`](docs/test_results.md). **v1 does not beat the floor on test:** L1 recall **73.8%** against carry-forward (B0) **91.6%** and regex (B1) **95.7%**, paired −17.8 and −21.9 points; precision 91.0% (B0 92.6%). Started from B0's opening ledger (A4), the same run reaches 95.7%: the loss is the opening ledger, and 483 of the 801 bonds it costs are opening bonds read without a due year (P69). On the AI-25 v1 is level with B0 (82.9% vs 89.2%, interval crosses zero); on the 75-company generalisation set it is far behind (71.6% vs 92.2%). The investigators (A1) and the exhibits (A2) change no grade the interval can show; parallelism on one GPU buys 1.11× (A3). The signal contract held for 398 of 400 records; the two refused are wrong opening totals (P70) taken below zero (P68). Om Mali set and approved each week's plan for Weeks 3 to 8, delegated parts of the work to Claude Code and reviewed it, and cleared each gate on 2026-12-05 (`logs/RUN_LOG.md`; `manifests/week3_gate.json` … `week8_gate.json` keep the status of the time); the v1 git tag is not made.
 
 **Week 7 — 2026-11-27.** The tracker is frozen as **v1** (`manifests/v1_freeze.json`: 48 files hashed, the model digest, the settings; the git tag is the owner's to make) and ran the whole dev window unattended through the new batch scheduler: **95 of 95 episodes, 0 crashes, 70 minutes**, four companies at a time on one model slot, every decision made fresh. It now computes the §4.2 signals per company-quarter and for the sector, checked against a draft signal contract (`contracts/signals_v1.schema.json`): **94 of 95** company-quarter records and 12 of 12 sector records validate. The one refused record is a real defect: TeraWulf's total debt went below zero because three loan repayments were subtracted past what was owed (P68, open) — so the contract half of the week 7 check is **not met**. v1 accuracy on the 45 L1 episodes: recall **85.8%**, precision 93.8% (Week 6's agent start 90.1%, 95.5%; paired differences not shown either way); total debt within 2% on **32 of 79** (was 26). The opening-ledger reader's fixes (P62–P64) lift its recall on the same 94 reports from 89.7% to 96.8% and its total debt within 2% from 37 to 52 of 76; denominations and deal totals no longer become questions (P65); investigators now search 12 years of older filings and found 5 repaid bonds the opening ledger did not hold. A fresh held-out hand-check agrees on **5 of 5** reports, after P59 was fixed and narrowed. Om Mali set and approved each week's plan for Weeks 3 to 7, delegated parts of the work to Claude Code and reviewed it, and cleared each gate on 2026-12-05 (`logs/RUN_LOG.md`); transcriptions and labels are Claude's model judgment, reviewed by Om Mali. Weeks 1–2 gates: `manifests/week1_gate.json`, `manifests/week2_gate.json`.
 
+- [`docs/findings.md`](docs/findings.md) — what ten weeks showed: the headline, AI-25 vs the rest, what helped and what did not, the live replay, and what none of it shows.
+- [`docs/live.md`](docs/live.md) — week 10: v2 on the Q3 2026 reports (replay) beside B0 and B1, and the daily live runs waiting for their reports.
+- [`docs/demo.md`](docs/demo.md) — one company-quarter end to end (AMD, Q3 2026), written by `scripts/demo.py`.
+- [`proposal.md`](proposal.md), [`system_architecture.md`](system_architecture.md), [`data_architecture.md`](data_architecture.md) — the launch documents.
 - [`docs/v2_dev.md`](docs/v2_dev.md) — week 9: v2's fixes measured on dev beside v1 and B0, the changed opening totals, and the remaining failures by class (§9.6).
 - [`docs/v2_test.md`](docs/v2_test.md) — week 9: v2 run once on the test split beside v1, B0 and B1; where the change came from; the remaining failures by class (§9.6).
 - [`docs/test_results.md`](docs/test_results.md) — the test split, run once: v1 against B0, B1, B2 and the ablations; where v1 loses recall; cost; the Week 8 check.
@@ -59,7 +65,7 @@ The repo holds code, documents and small manifests. Everything bulky lives in a 
 | Filing cache, SEC monthly notes zips, run outputs | `AI_DEBT_DATA` (optionally reached through a `data` link in this folder) | no |
 | Python environment | `UV_PROJECT_ENVIRONMENT` | no |
 | Package cache | `UV_CACHE_DIR` | no |
-| Model weights (`qwen3:8b`, 4.9 GB) | `OLLAMA_MODELS` | no |
+| Model weights (`qwen3:4b`) | `OLLAMA_MODELS` | no |
 
 One-time setup (PowerShell, from this folder):
 
@@ -84,11 +90,32 @@ $env:OLLAMA_MODELS = "<your models directory>"; ollama serve
 ```powershell
 $env:UV_PROJECT_ENVIRONMENT = "<your venv directory>"; $env:UV_CACHE_DIR = "<your uv cache>"
 uv sync                      # Python 3.11+, installs mcp (<2), scipy, langgraph (+ SQLite checkpointer) and pytest
-uv run pytest                # 190 offline tests: parser, matcher, answer key, grader, B0, edgar_pit's cut-off rule,
+uv run pytest                # 214 offline tests: parser, matcher, answer key, grader, B0, edgar_pit's cut-off rule,
                              # document parsing and store, timeline, triage rules, value parsers, event reader, B1,
                              # ledger engine, self-checks, ledger server, the episode graph on fakes,
-                             # the batch scheduler, signals and the signal contract
+                             # the batch scheduler, signals and the signal contract, debt_signals, live mode
 ```
+
+## Run it yourself
+
+From a fresh clone, the demo runs the frozen v2 on one company-quarter and grades it ([`docs/demo.md`](docs/demo.md) is
+the transcript it writes). You need Python 3.11+ with `uv`, [Ollama](https://ollama.com), about 3 GB of disk for the
+model and 200 MB for the data, and an internet connection to sec.gov.
+
+```powershell
+Copy-Item .env.example .env       # fill in EDGAR_NAME and EDGAR_EMAIL (the SEC refuses requests without them) and AI_DEBT_DATA
+uv sync                           # the environment (set UV_PROJECT_ENVIRONMENT first to keep it outside the repo)
+ollama pull qwen3:4b              # the model v2 is frozen with
+ollama serve                      # in another window; leave it running
+$env:PYTHONPATH = "src;scripts"
+uv run python scripts/live.py check            # is this the v2 tree, and is the model v2's?
+uv run python scripts/demo.py --fresh          # one episode from scratch: downloads two months of the SEC's notes data
+                                               # (~110 MB), reads the filings, builds the ledger, grades it, queries debt_signals
+uv run pytest                                  # the offline tests
+```
+
+`demo.py` without `--fresh` reads the saved live-replay run instead (on the machine that ran it). The model's digest
+can differ if Ollama has re-published `qwen3:4b`; `demo.py` says so, and the run is then not v2 as frozen.
 
 ## Reproducing Week 1
 
@@ -256,6 +283,36 @@ uv run python scripts/run_week9.py check                        # the tree again
 uv run python scripts/run_week9.py test 4                       # v2 once on the test split; refuses without the approval
 uv run python scripts/week9_report.py score-test                # -> docs/v2_test.md (v2 beside v1, B0 and B1 on test, failure classes)
 uv run python -m ai_debt_tracker.mcp_servers.debt_signals       # the read-only signal server (stdio); AI_DEBT_SIGNALS_RUN picks the run
+```
+
+## The daily job
+
+`scripts/live_daily.ps1` is the job Windows Task Scheduler runs once a day (task **AI Debt Tracker daily**, 9:00, and as soon as the
+machine is on if it was off then). It reads every path from `.env`, starts Ollama with `OLLAMA_MODELS` if it is not already running,
+runs `scripts/live.py daily` (new notes data → v2 on every AI-25 company with new filings → grading, `docs/live.md`), and stops only
+the Ollama it started. A day with no new filings takes about a minute. Its log is `$AI_DEBT_DATA/logs/live_daily_<date>.log`.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\live_daily.ps1      # run it by hand
+Get-ScheduledTask -TaskName "AI Debt Tracker daily" | Get-ScheduledTaskInfo    # last run, result (0 = ok), next run
+Disable-ScheduledTask -TaskName "AI Debt Tracker daily"                        # pause it (Enable-ScheduledTask to resume)
+```
+
+The job refuses to run if v2's frozen code or the model has changed; it never changes code, clears a gate or writes to `data/verified/`.
+
+## Reproducing Week 10
+
+```powershell
+$env:PYTHONPATH = "src;scripts"
+uv run python scripts/live.py notes                             # any newer month of the SEC's notes data (the answer key's source)
+uv run python scripts/live.py episodes                          # -> manifests/live_q3.csv: the Q3 2026 episode of each company, from EDGAR's index
+uv run python scripts/live.py check                             # the tree and model against the v2 freeze (live mode refuses otherwise)
+uv run python scripts/live.py replay 4                          # v2 on the Q3 2026 reports, cut-off at each report -> $AI_DEBT_DATA/week10/live_q3/
+uv run python scripts/live.py now 4                             # the daily run on the AI-25, as of now -> $AI_DEBT_DATA/week10/live/<date>/
+uv run python scripts/live.py grade                             # every live ledger with a report graded (v2, B0, B1) -> docs/live.md
+uv run python scripts/live.py daily 4                           # notes, now, grade: the job to schedule once a day
+uv run python scripts/demo.py --write                           # -> docs/demo.md
+$env:AI_DEBT_SIGNALS_RUN = "week10/live/<date>"; uv run python -m ai_debt_tracker.mcp_servers.debt_signals   # serve the live ledgers
 ```
 
 ## Reproducing the feasibility numbers (Week 0)

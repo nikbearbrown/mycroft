@@ -363,6 +363,8 @@ due vs cash uses the cash on the opening report's balance sheet. The draft contr
 `contracts/signals_v1.schema.json` (`1.0-draft`); every record is validated before it is written
 (`signals/contract.py`).
 
+*Frozen in week 10:* `contracts/signals_1.0.schema.json` is contract **1.0**: the draft's rules unchanged, only the version (a test checks that the two schemas differ in nothing else). v2's code still writes `1.0-draft`, since it is frozen; live mode stamps each record `1.0` and validates it against the 1.0 schema before publishing. The draft file is kept as it was. Any change to a rule is a new version.
+
 ---
 
 # 5. Architecture at a glance
@@ -510,6 +512,8 @@ A daily job asks `edgar_pit` for new filings from the universe (cut-off = now), 
 triage → readers → merge → ledger → checks path for those documents, and updates the ledger and
 signals. When the next quarterly report appears, the live ledger is graded against it
 automatically — so the project keeps producing fresh, honest accuracy numbers after week 10.
+
+*As built in week 10* (`scripts/live.py`, `scripts/live_report.py`): `live.py daily` brings in any new month of the notes data, runs v2 **as frozen** on every AI-25 company as of now (opening = the latest report EDGAR shows, quarter = the next one, every filing since read), and grades every ledger whose report has appeared. A company whose filings have not changed since its last run is carried over, not run again (a fingerprint of the opening report and the filings in the window). Each day writes `$AI_DEBT_DATA/week10/live/<date>/`, the layout `debt_signals` serves. It refuses to run if a frozen file or the model digest has changed, so improving live mode needs a v3. Because the Q3 2026 reports had already been filed when live mode was built, they are run as a **replay** (`live.py replay`): the same frozen v2, with each company's cut-off at the moment its Q3 report was accepted, graded beside B0 and B1 (`docs/live.md`). Those reports were not used to build or test v2, so the replay is unseen; only the daily runs are made before their report exists. Scheduling the daily job (with Ollama started and stopped around it) is the owner's.
 
 ---
 
@@ -661,6 +665,8 @@ Removed bonds caught: 3 of 14 (B0: 1). The precision loss is 26 bonds added that
 *Week 9, v2 on dev* ([`docs/v2_dev.md`](docs/v2_dev.md)), the same 95 dev episodes, v1's triage decisions and readings reused and every opening report re-read with v2's code (P69 column half, P70, P72, P73, P68): L1 recall **96.2%** (94.1–98.0), precision 93.7% — v1 85.8%, 93.8%; paired v2 − v1 recall +10.5 points (+0.0 to +24.5), v2 − B0 **+5.3** (+3.0 to +7.9), precision +0.8 (−2.1 to +2.9); missed bonds 83 → 22 of 583; total debt within 2% 32 of 79 (v1 32, B0 40). **On dev v2 beats the floor** (v1 did not on test). P73 alone made the L1 gain: before it, v2 was level with v1. L2 (offering-level, 12 episodes): recall 84.5% both, precision 88.8% → 79.8% (Meta 2024-09-30's single notes, checked against its 10-K by Om Mali). The opening readings on their own (the same 93 reports as v1): recall and precision unchanged, total within 2% 51 of 75 (v1 51); instruments with a due year 610 → 725. The fixes change records the dev grader does not reach — IBM is graded L3 and its totals moved closer but not within 2%; Core Scientific's replaced totals have no key total — and the signal contract: **0 of 95 records refused** (v1: 1, TeraWulf). Dev is where these were found, so this is not an independent estimate; the test re-run as v2 is (§9.5). Remaining failures by code class (§9.6), after P73: of the 22 missed bonds, 9 were not in the opening ledger, 9 are in the same three annual-only episodes (Oracle and Intel now open from their annual lists and miss a few; Cipher Mining was not switched), 4 are new bonds not added; 24 bonds in the opening ledger that the key does not hold; 24 of the 47 wrong totals began with an opening total outside 2%.
 
 *Week 9, v2 on the test split, run once* ([`docs/v2_test.md`](docs/v2_test.md)): v2 as frozen in `manifests/v2_freeze.json` (53 files, the model digest the same as v1's), run after Om Mali approved it; the same 400 episodes, 329 graded at L1; v1's triage decisions and readings reused, every opening report re-read with v2's code; **400 of 400, 0 crashes**, 30.6 minutes. v1, B0 and B1 are Week 8's runs graded again (v1 73.8%, B0 91.6%, B1 95.7%, as in Week 8). **v2: L1 recall 79.1%** (75.0–83.1), precision 89.1% (85.1–92.2); paired v2 − v1 recall **+5.3 points** (+2.3 to +9.0), precision −2.0 (−4.3 to −0.3). AI-25: 82.9% → 92.7%, v2 − B0 +3.6 (−0.6 to +8.3), level with the floor. Generalisation set: 71.6% → 75.9% (v2 − v1 +4.3, +1.7 to +7.3), still **16.3 points below B0** (−21.4 to −11.9). The gain is in seven companies (Gilead +74 bonds matched and Carnival +43, from the reader fixes; Oracle +36 and Intel +33, from P73), and no company matched fewer. The precision drop is mostly P73 at Hertz: its annual report also lists its vehicle-financing and asset-backed notes, which the key does not hold (+59 extra); Verizon, Core Scientific and Corteva add 23 more. Om Mali decided (2026-12-11) that such notes are out of the tracker's scope, as in the key: logged as P75, for v3. Totals within 2% 135 of 358 (v1 133). Signal contract: 0 of 400 refused (v1 2). The largest failure class is unchanged: 626 bonds in the start report but not in the opening ledger (v1 749).
+
+*Week 10, live replay on the Q3 2026 reports* ([`docs/live.md`](docs/live.md)): v2 as frozen, run by `scripts/live.py replay` on the 99 companies with a Q3 2026 report in EDGAR's index (`manifests/live_q3.csv`; one company had none yet), each cut off at the moment its report was accepted; **99 of 99, 0 crashes**, 73.3 minutes. 91 graded (the notes data runs to November 2026); 8 filed in December wait and are graded automatically. **v2: L1 recall 81.4%** (72.4–88.9), precision 91.6%; B0 95.7%, B1 98.9%; paired v2 − B0 −13.1 points (−21.8 to −5.6), v2 − B1 −16.3 (−24.9 to −9.5), 72 L1 episodes. AI-25: v2 99.0%, B0 89.7%, v2 − B0 +9.3 (+0.0 to +20.3) on 9 L1 episodes, v2 − B1 −1.0 (−4.9 to +0.0); new bonds caught 10 of 10 (B0 0). Generalisation set: v2 79.1%, v2 − B0 −16.0 (−25.1 to −8.0). Totals within 2% 24 of 83 (B0 34 of 82). Contract 1.0: 99 of 99 valid. Self-catch 21 of 54. The same picture as the test split one quarter later: level with or ahead of carry-forward on the AI-25, well behind on the generalisation set, behind B1 overall. The reports were not used to build or test v2, but the run is a replay, not a live run (§7.6).
 
 ## 9.4 Ablations
 
@@ -818,7 +824,8 @@ data/raw/AI_Debt_Tracker/
                    opening_eval.py  run_week6.py  week6_report.py                                    [week 6]
                    opening_w7.py  run_week7.py (freeze · run · score)  week7_report.py               [week 7]
                    run_week8.py (check · run · baselines · score)  week8_report.py                  [week 8]
-                   demo.py
+                   run_week9.py (dev · freeze · check · test)  week9_report.py                     [week 9]
+                   live.py (episodes · replay · now · notes · grade · daily)  live_report.py  demo.py  [week 10]
   manifests/       dev.csv  test.csv  generalisation.csv  week1_gate.json                            [week 1]
                    handcheck/<episode>.json   (13 transcriptions of printed debt tables)  week2_gate.json [week 2]
                    handcheck/ +5 (fresh held-out)  triage_labels.json  week3_gate.json               [week 3]
@@ -827,6 +834,8 @@ data/raw/AI_Debt_Tracker/
                    handcheck/ +5 (fresh held-out)  week6_gate.json                                   [week 6]
                    handcheck/ +5 (fresh held-out)  v1_freeze.json  week7_gate.json                   [week 7]
                    week8_gate.json                                                                   [week 8]
+                   v2_freeze.json  week9_gate.json                                                   [week 9]
+                   live_q3.csv (99 Q3 2026 replay episodes, from EDGAR's index)  week10_gate.json    [week 10]
   docs/            feasibility.md  worklog.md  universe_v1_review.md  answer_key_week1.md
                    bakeoff.md  bakeoff_set.md  week1_review.md                                       [week 1]
                    answer_key.md  baseline_b0.md  handcheck.md  changes_dev.md                       [week 2]
@@ -836,9 +845,12 @@ data/raw/AI_Debt_Tracker/
                    opening_reader.md  agent_start.md                                                 [week 6]
                    v1_run.md                                                                         [week 7]
                    test_results.md                                                                   [week 8]
+                   v2_dev.md  v2_test.md                                                             [week 9]
+                   live.md  findings.md  demo.md                                                     [week 10]
                    archive/   (superseded: universe_draft.json, run_log_pending.md)
-                   (later: findings.md, demo.md, mcp_server.md)
   contracts/       signals_v1.schema.json   (the draft signal contract, 1.0-draft)                   [week 7]
+                   signals_1.0.schema.json  (contract 1.0: the draft's rules, frozen)               [week 10]
+  proposal.md  system_architecture.md  data_architecture.md                                          [week 10]
   tests/
 ```
 
@@ -965,3 +977,9 @@ the A4 gap), investigators for the 53 open questions, loan facilities (capacity 
 *Then (10–11 December 2026):* Om tagged v1 and committed the week's work; v2 frozen (`manifests/v2_freeze.json`) and the test run approved by Om Mali; v2 run once on the test split (400 of 400, 0 crashes, 30.6 minutes) and graded beside v1, B0 and B1 with the test failures classified by the same code classes (`python scripts/week9_report.py score-test`, [`docs/v2_test.md`](docs/v2_test.md); §9.3).
 
 **Week 9 gate cleared** by Om Mali on 2026-12-11 (`manifests/week9_gate.json`), after reviewing the test report; Hertz's vehicle-financing notes were decided out of scope (P75, for v3). The v2 tag is the owner's, made when committing.
+
+*Done in week 10 (18 December 2026):* live mode (`scripts/live.py`, `live_report.py`; §7.6): the SEC's notes data for October and November 2026 brought in (the week 9 test grades regrade byte-identical with it); the Q3 2026 replay built from EDGAR's index and run with v2 as frozen (99 of 99, 0 crashes) and graded beside B0 and B1 (§9.3, [`docs/live.md`](docs/live.md)); the first daily run on the AI-25 as of 18 December, predicting the quarter ending 31 December, waiting for its reports. Signal contract **1.0** frozen (`contracts/signals_1.0.schema.json`, the draft's rules; §4.2). The launch documents: [`proposal.md`](proposal.md), [`system_architecture.md`](system_architecture.md), [`data_architecture.md`](data_architecture.md), [`docs/findings.md`](docs/findings.md), and [`docs/demo.md`](docs/demo.md) written by the re-runnable `scripts/demo.py` (AMD's Q3 2026 quarter: four new bonds caught, B0 none). The README's *Run it yourself* section. 3 new tests (214 pass).
+
+**Week 10 gate cleared** by Om Mali on 2026-12-18 (`manifests/week10_gate.json`), after reviewing `docs/live.md`, `docs/findings.md` and `docs/demo.md`. Om's decisions: contract 1.0 frozen as proposed; the Q3 2026 replay counts as the first live episodes graded automatically (recorded as a replay; the first grade of a ledger made before its report existed is carried forward to the daily runs); the demo check is met by the fresh-data-folder run. Differences from the plan, for the record: four MCP servers, not five (the grader is a package, §6); the daily job is built but its schedule is the owner's to set; the quarterly human-readable note (§4.2) is not written. Scheduling the daily job and the PR to the main branch are the owner's.
+
+*Then (18 December 2026):* the daily job scheduled at Om Mali's request: `scripts/live_daily.ps1` (paths from `.env`; starts Ollama if it is not running, runs `live.py daily`, stops only the Ollama it started), registered as the Windows Task Scheduler task "AI Debt Tracker daily" at 9:00 each day, run late if the machine was off. Tested by hand and once through the scheduler (result 0; no new filings, all 25 companies carried over; Ollama stopped after).

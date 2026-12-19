@@ -4,6 +4,42 @@ Newest first.
 
 ---
 
+## 2026-12-18 — Week 10: live mode, the Q3 2026 replay, contract 1.0 and the launch documents; gate cleared
+
+**Live mode.** `scripts/live.py` runs v2 exactly as frozen (it refuses if a frozen file or the model digest has changed)
+and `scripts/live_report.py` grades by code. The SEC's notes data for October and November 2026 brought in; the week 9
+test grades regrade byte-identical with it.
+
+**The Q3 2026 replay.** `docs/live.md`. The Q3 2026 reports were filed after the test split was built and nobody used
+them while building v2. 99 companies, each cut off at the moment its report was accepted: 99 of 99, 0 crashes, 73.3
+minutes. 91 graded: **L1 recall 81.4%** against carry-forward's 95.7% and regex's 98.9% (paired v2 − B0 −13.1 points,
+−21.8 to −5.6). AI-25: 99.0% against B0's 89.7% (+9.3, +0.0 to +20.3, 9 per-bond episodes), all 10 new bonds caught.
+Generalisation set: 79.1%, 16 points behind B0. The same picture as the test split, one quarter later. 8 December
+filers wait for the December notes data. Contract 1.0: 99 of 99 valid.
+
+**The daily run.** The AI-25 as of 18 December (25 of 25, 0 crashes, 19 minutes), predicting the quarter ending 31
+December (two companies' fiscal years: March 2027). A second run the same day carried all 25 over, run again: none.
+Graded automatically when the Q4 2026 reports appear.
+
+**Contract 1.0.** `contracts/signals_1.0.schema.json`: the draft's rules, only the version changed (a test checks it).
+Live mode stamps v2's records 1.0 and validates them; the draft file is kept.
+
+**Launch documents.** `proposal.md`, `system_architecture.md`, `data_architecture.md`, `docs/findings.md`, and
+`docs/demo.md` from the re-runnable `scripts/demo.py` (AMD's Q3 2026: four new bonds caught, B0 none). The README has a
+*Run it yourself* section; `demo.py --fresh` was run against an empty data folder to check it.
+
+**Delegated; review next.** Om Mali set the plan and delegated parts of the work to Claude Code. Om's review, the
+decision on contract 1.0, the week 10 gate (`manifests/week10_gate.json`, pending) and the PR are next.
+
+**Reviewed; gate cleared.** Om reviewed `docs/live.md`, `docs/findings.md` and `docs/demo.md` and found them good. Om froze
+contract 1.0, accepted the replay as the first live episodes graded automatically (recorded as a replay) and the fresh-folder
+demo run as the demo check, and cleared the week 10 gate. Next, the owner's: scheduling the daily job and the PR.
+
+**The daily job scheduled.** At Om's request: `scripts/live_daily.ps1`, run by Windows Task Scheduler ("AI Debt Tracker
+daily", 9:00). Tested by hand and through the scheduler: no new filings, all 25 companies carried over, Ollama stopped after.
+
+---
+
 ## 2026-12-11 — Week 9: v2 frozen and run once on the test split; gate cleared
 
 **Frozen and approved.** Om tagged v1 and committed the week's work, then approved the v2 test run; `run_week9.py freeze`

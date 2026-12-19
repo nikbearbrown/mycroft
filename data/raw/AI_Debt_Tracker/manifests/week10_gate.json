@@ -1,0 +1,25 @@
+{
+ "gate": "Week 10 check: someone else can run the demo from the README; the first live episode is graded automatically (DESIGN.md §11 week 10, §7.6, §9.5, P4). Also the launch: contract 1.0 frozen and the PR to the main branch",
+ "status": "CLEARED",
+ "cleared_by": "Om Mali",
+ "date": "2026-12-18",
+ "delegation": "Om Mali set the week's plan and delegated parts of the work to Claude Code (live mode, the replay and daily runs, the grading code, contract 1.0, the demo script and the launch documents), and reviewed everything it did. Om reviewed docs/live.md, docs/findings.md and docs/demo.md on 2026-12-18 and found them good.",
+ "decisions": [
+  "Contract 1.0 frozen as proposed: contracts/signals_1.0.schema.json, the week 7 draft's rules unchanged, only the version -- Om Mali, 2026-12-18",
+  "The Q3 2026 replay counts as the first live episodes graded automatically (option A): graded by code against reports nobody had seen; recorded that it is a replay at each report's filing moment, and the first grade of a ledger made before its report existed is carried forward to the daily runs (Q4 2026 reports, Feb - Apr 2027) -- Om Mali, 2026-12-18",
+  "The demo check is met by docs/demo.md and the `demo.py --fresh` run from an empty data folder following the README (option A) -- Om Mali, 2026-12-18"
+ ],
+ "open_choices": [
+  "Scheduling the daily job (scripts/live.py daily) and opening the PR to main: the owner's, not part of this gate"
+ ],
+ "handoff_condition": "docs/demo.md is written by scripts/demo.py from a run's own records, and `demo.py --fresh` runs the frozen v2 on one episode from an empty data folder following the README; live ledgers are graded by scripts/live.py grade with no hand step; contract 1.0 validates every live record; the five launch documents exist",
+ "measured": "Demo: docs/demo.md written by scripts/demo.py from the Q3 replay's records (AMD, Q3 2026: 8 of 8 bonds matched, 4 new bonds caught; B0 4 of 8); `demo.py --fresh` run with AI_DEBT_DATA set to an empty folder on this machine, following the README: it downloaded the two notes months, ran the frozen v2 on the episode from scratch in 121 s and wrote a transcript identical to docs/demo.md. Live: Q3 2026 replay 99 of 99, 0 crashes, 73.3 min; 91 graded automatically by scripts/live.py grade (docs/live.md): L1 recall 81.4% (72.4-88.9) vs B0 95.7% and B1 98.9%, paired v2 - B0 -13.1 points (-21.8 to -5.6); AI-25 99.0% vs B0 89.7% (+9.3, +0.0 to +20.3, 9 L1 episodes); 8 wait for the December notes data. Daily run 2026-12-18: 25 of 25 AI-25 companies, 0 crashes, 19.0 min; a second run carried all 25 over; 25 ledgers wait for their reports. Contract 1.0: 99 of 99 replay records and 25 of 25 daily records valid. Tests: 214 passed; conformance: all conform. Condition: met (Om Mali's decisions 2 and 3 above).",
+ "basis": "Every grade is code against the answer key (the SEC's notes data, October and November 2026 brought in this week); model decisions by qwen3:4b are flagged per record. The week 9 test grades regrade byte-identical with the new months in the answer key.",
+ "carried_forward": [
+  "v2 below carry-forward (B0) and regex (B1) overall and on the generalisation set, on test and on the Q3 2026 replay: the opening ledger is the weak step (626 test bonds in the start report but not in the opening ledger)",
+  "The first grade of a ledger made before its report existed: the daily ledgers of 2026-12-18, due with the Q4 2026 reports",
+  "8 Q3 2026 replay episodes wait for the December 2026 notes data; the daily ledgers wait for the Q4 2026 reports",
+  "P75, P74, P66, P67, P71 open; P69's label half left unread by decision",
+  "The quarterly human-readable note (DESIGN.md §4.2) not written; four MCP servers, not five (the grader is a package)"
+ ]
+}

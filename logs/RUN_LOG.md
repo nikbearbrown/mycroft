@@ -375,3 +375,37 @@
 - **Measured:** v1 `docs/test_results.md`; v2 on dev `docs/v2_dev.md` (96.2% vs v1 85.8%); v2 once on test `docs/v2_test.md` (79.1% vs v1 73.8%, paired +5.3, +2.3 to +9.0; precision 89.1% vs 91.0%); failures classified by code; `debt_signals` largest answer 2.8 KB. 211 tests pass; conformance passes. Condition: met.
 - **Decisions in the record:** P69 label year left unread; P73 fixed in v2, not when the latest report lists offerings; v2 test run approved; Hertz's securitisation notes out of scope (P75, v3).
 - **Carried forward:** v2 below B0 on the generalisation set (opening-ledger misses); P75, P74, P66, P67, P71 open; the v2 tag (owner's).
+
+## 2026-12-18 -- AI Debt Tracker: Week 10, notes data for October and November 2026
+
+- **Recipe:** `data/raw/AI_Debt_Tracker/DESIGN.md` §3.1 D4 (answer key). Run by Claude Code at Om Mali's request.
+- **Command:** `ai_debt_tracker.eval.fsn` download, then `extract_month` for 2026_10 and 2026_11 (the parallel extract in the module's main failed on Windows process pickling; re-run one month at a time, no code changed).
+- **Result:** 2026_10: 1,015 periodic filings, 15,761 debt dimensions, 63,119 numeric facts; 2026_11: 4,297 filings, 50,197 dimensions, 217,698 facts. Week 9's test grades regraded byte-identical with the new months; `docs/v2_test.md` unchanged.
+
+## 2026-12-18 -- AI Debt Tracker: Week 10, live mode and the Q3 2026 replay
+
+- **Recipe:** DESIGN.md §7.6, §9.5, §11 week 10. v2 as frozen (`manifests/v2_freeze.json`; `scripts/live.py check`: 0 files changed, model digest the same). Run by Claude Code.
+- **Code (new, not in the v2 freeze):** `scripts/live.py` (episodes, replay, now, notes, grade, daily), `scripts/live_report.py`, `scripts/demo.py`, `contracts/signals_1.0.schema.json`, `tests/test_live.py` (3 tests).
+- **Episodes:** `live.py episodes` -> `manifests/live_q3.csv`, 99 companies with a Q3 2026 report in EDGAR's index (1 had none yet).
+- **Replay:** `live.py replay 4` -> `week10/live_q3/` (data folder): 99 of 99, 0 crashes, 73.3 min; 3,147 saved decisions copied from week 9's test run. Each company cut off at the acceptance of its Q3 report.
+- **Graded:** `live.py grade` -> `docs/live.md`, `week10/live_grades.json`: 91 graded, 8 waiting for the December notes data. L1 recall v2 81.4% (72.4-88.9), B0 95.7%, B1 98.9%; paired v2 - B0 -13.1 (-21.8 to -5.6), v2 - B1 -16.3 (-24.9 to -9.5). AI-25 v2 99.0% vs B0 89.7% (+9.3, +0.0 to +20.3; 9 L1 episodes). Generalisation set v2 79.1%, v2 - B0 -16.0. Contract 1.0: 99 of 99 valid. Self-catch 21 of 54.
+- **Daily run:** `live.py now 4` -> `week10/live/2026-12-18/`: 25 of 25 AI-25 companies as of 2026-12-18T12:16, 0 crashes, 19.0 min (598 decisions copied from the replay; a first start was stopped after a few minutes to add that copy and restarted, no episode had finished). A second run at 12:35 carried all 25 over. 25 ledgers wait for their reports (23 for 2026-12-31, 2 for 2027-03-31).
+- **Demo:** `demo.py --write` -> `docs/demo.md` (AMD, Q3 2026). `demo.py --fresh` with an empty data folder: notes data downloaded, episode run from scratch in 121 s, transcript identical. Ollama started for these runs and stopped after.
+- **Docs:** `proposal.md`, `system_architecture.md`, `data_architecture.md`, `docs/findings.md`, DESIGN.md (§4.2, §7.6, §9.3, §14, §17), README (status, *Run it yourself*, Reproducing Week 10), worklog, `.env.example` (model line). 214 tests pass; conformance passes.
+- **Open:** Om's review; the decision on contract 1.0; the week 10 gate (`manifests/week10_gate.json`, PENDING); scheduling the daily job; the PR (owner's).
+
+## 2026-12-18 -- AI Debt Tracker: Week 10 reviewed and gate CLEARED by Om Mali
+
+- **Gate:** week 10 check, `data/raw/AI_Debt_Tracker/manifests/week10_gate.json` -- someone else can run the demo from the README; the first live episode is graded automatically (DESIGN.md §11).
+- **Review (Om Mali, 2026-12-18):** Om reviewed `docs/live.md`, `docs/findings.md` and `docs/demo.md` and found them good. Parts of the work were delegated to Claude Code and reviewed by Om.
+- **Decisions (Om Mali, 2026-12-18):** (1) contract 1.0 frozen as proposed (`contracts/signals_1.0.schema.json`, the draft's rules); (2) option A: the Q3 2026 replay counts as the first live episodes graded automatically, recorded as a replay -- the first grade of a ledger made before its report existed is carried forward to the daily runs; (3) option A: the demo check is met by the `demo.py --fresh` run from an empty data folder.
+- **Measured:** replay 99 of 99, 91 graded (v2 81.4%, B0 95.7%, B1 98.9%; AI-25 99.0% vs B0 89.7%); daily run 25 of 25; contract 1.0 valid for every live record; fresh demo identical to `docs/demo.md`; 214 tests; conformance passes. Condition: met.
+- **Carried forward:** v2 below B0 and B1 outside the AI-25; 8 replay episodes and 25 daily ledgers waiting for their reports; P75, P74, P66, P67, P71 open; the quarterly note not written. Owner's: scheduling the daily job, the PR.
+
+## 2026-12-18 -- AI Debt Tracker: Week 10, the daily job scheduled
+
+- **Recipe:** DESIGN.md §7.6. Scheduled by Claude Code at Om Mali's request (2026-12-18).
+- **Code:** `data/raw/AI_Debt_Tracker/scripts/live_daily.ps1` (new): reads the paths from `.env`, starts Ollama if it is not running, runs `scripts/live.py daily 4`, stops only the Ollama it started; log `logs/live_daily_<date>.log` in the data folder.
+- **Schedule:** Windows Task Scheduler task "AI Debt Tracker daily", daily at 09:00, runs late if the machine was off (StartWhenAvailable), at most 3 hours, one instance at a time, as the logged-in user. First scheduled run 2026-12-19 09:00.
+- **Tested:** by hand (exit 0, 66 s) and once through the scheduler (last result 0): notes data up to date (2026_11); 25 companies, 0 to run, 25 carried over; the live report regraded; Ollama stopped after both.
+- **Not changed:** v2's frozen files; the cleared week 10 gate.
