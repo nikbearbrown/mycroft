@@ -1,0 +1,9 @@
+# Tested together on 2026-12-13 (Python 3.13): pydantic 2.13, pandas 3.0, pandera 0.36,
+# duckdb 2.0, dbt-core 1.12 + dbt-duckdb 1.11, splink 5.0, pytest 9.1
+pydantic>=2.6,<3
+pandas>=2.2
+pandera>=0.24
+duckdb>=1.1
+dbt-duckdb>=1.9
+splink>=5,<6
+pytest>=8
