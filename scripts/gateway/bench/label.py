@@ -151,7 +151,8 @@ def clean_expected(expected: dict[str, Any]) -> dict[str, Any]:
 
 def label_from_sheet(sheet: list[dict[str, Any]], fixtures: list[dict[str, Any]],
                      policy: Policy, *, by: str, on: str,
-                     confirm=input) -> tuple[int, list[str]]:
+                     confirm=input,
+                     fixtures_dir: Path = fx.FIXTURES_DIR) -> tuple[int, list[str]]:
     """Apply an edited answer sheet. Validates everything before writing anything."""
     by_id = {f["id"]: f for f in fixtures}
     problems = []
@@ -212,7 +213,7 @@ def label_from_sheet(sheet: list[dict[str, Any]], fixtures: list[dict[str, Any]]
     for fixture, candidate in staged:
         fixture.clear()
         fixture.update(candidate)
-    save(fixtures)
+    save(fixtures, fixtures_dir)
     return len(changed), []
 
 
@@ -288,7 +289,8 @@ def _ask_expected(fixture: dict[str, Any], rule: dict[str, Any]) -> dict[str, An
 
 
 def label_interactively(pending: list[dict[str, Any]], fixtures: list[dict[str, Any]],
-                        policy: Policy, *, by: str, on: str) -> int:
+                        policy: Policy, *, by: str, on: str,
+                        fixtures_dir: Path = fx.FIXTURES_DIR) -> int:
     print(f"{len(pending)} fixture(s) to label. Type q at a tier prompt to stop; "
           f"progress is saved.")
     print("Tier = the cheapest tier you expect to get it RIGHT. "
@@ -331,7 +333,7 @@ def label_interactively(pending: list[dict[str, Any]], fixtures: list[dict[str, 
             continue
         fixture.clear()
         fixture.update(candidate)
-        save(fixtures)
+        save(fixtures, fixtures_dir)
         done += 1
         print("  saved.")
     return done
@@ -348,10 +350,21 @@ def main() -> int:
                         help="write an answer sheet to PATH and exit")
     parser.add_argument("--from", dest="from_file", metavar="PATH",
                         help="apply an edited answer sheet")
+    parser.add_argument("--dir", dest="folder", metavar="PATH",
+                        help="label a set outside the frozen directory, e.g. "
+                             "fixtures/pending while it is still being drafted")
     args = parser.parse_args()
 
+    folder = Path(args.folder) if args.folder else fx.FIXTURES_DIR
+    if not folder.is_dir():
+        print(f"No such directory: {folder}")
+        return 1
+
     policy = Policy.load(TierConfig.load())
-    fixtures = fx.validate(fx.load(), policy)
+    fixtures = fx.validate(fx.load(folder), policy)
+    if not fixtures:
+        print(f"No fixtures in {folder}.")
+        return 1
 
     if args.ids:
         wanted = _split(args.ids)
@@ -381,7 +394,10 @@ def main() -> int:
               f'--from {path}')
         return 0
 
-    if fx.MANIFEST_PATH.exists():
+    # The manifest hashes the frozen directory only. A draft set elsewhere is
+    # not in it and is not locked by it, so labelling one is not relabelling
+    # the locked set -- that is the whole point of drafting outside it.
+    if folder == fx.FIXTURES_DIR and fx.MANIFEST_PATH.exists():
         print("The fixture set is frozen (manifest.json exists). Relabeling changes "
               "the locked set: bump the version and log it before editing.")
         return 1
@@ -393,7 +409,8 @@ def main() -> int:
 
     if args.from_file:
         sheet = read_sheet(Path(args.from_file))
-        done, problems = label_from_sheet(sheet, fixtures, policy, by=args.by, on=today)
+        done, problems = label_from_sheet(sheet, fixtures, policy, by=args.by,
+                                          on=today, fixtures_dir=folder)
         for problem in problems:
             print(f"  {problem}")
         if problems:
@@ -401,7 +418,8 @@ def main() -> int:
             return 1
         print(f"\n{done} labeled.")
     else:
-        done = label_interactively(selected, fixtures, policy, by=args.by, on=today)
+        done = label_interactively(selected, fixtures, policy, by=args.by,
+                                    on=today, fixtures_dir=folder)
         print(f"\n{done} labeled this session.")
 
     remaining = sum(1 for f in fixtures if f["labeled_by"] == fx.UNREVIEWED)

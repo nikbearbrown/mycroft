@@ -1592,3 +1592,60 @@
   for `contradiction_report`; the two disputed benchmark fixtures; the Sprint 5
   and 7 RUN_LOG backfill; the duplicated FINDINGS section 16; Sprints 13-15
   still unmerged to `main` (PR 98).
+
+## 2026-12-20 -- Gateway Sprint 17: an answer key for the only task type without one
+
+- **Recipe:** `recipes/contradiction-detection-agent.md` (gateway step).
+- **Why:** Sprint 16 left the tier recommendation suspended pending repeats.
+  Before spending them: `contradiction_report` is the only one of seven task
+  types with no fixtures, so every pass rate Sprints 14 and 16 compared came
+  from `required_keys` -- a check that asks whether four fields are present
+  and nothing about what is in them. The repeats would have sharpened a number
+  whose meaning was never established.
+- **Demonstrated, no model call needed:** a report carrying FXD's ticker,
+  company and resolve id, answering FXA's request, **passes** `required_keys`.
+  The new answer key marks it wrong on three fields. Pinned in
+  `tests/test_report_fixtures.py::test_a_report_about_another_company_passes_the_check_sprints_14_and_16_used`.
+- **Built:** `scripts/gateway/bench/make_report_fixtures.py` derives 11
+  fixtures (9 easy, 2 hard) from the 11 non-empty handoff requests in
+  `logs/contradiction-detection-agent/runs/sample-001-clean/llm-handoff/`.
+  Identity fields come out of each request header, so the key can be
+  re-derived and compared against its source; a test does exactly that. No
+  model output was consulted, though runs from 2026-11-29 and 2026-12-14 exist
+  for all eleven.
+- **Where they live, and why not in `fixtures/`:** `fixtures/pending/`. A new
+  file in the frozen directory is drift, and `run.py`, `baseline.py` and
+  `judge_run.py` all exit on drift -- so drafting fixtures stops the whole
+  benchmark, and `freeze()` refuses to un-stop it while labels are
+  UNREVIEWED. Worse, had the drift check been loosened, `load()` would have
+  handed eleven untiered drafts to `run.py`, which scores agreement as
+  `routed_tier == expected_tier`; null never equals a tier, so they would have
+  counted as eleven silent disagreements. `load()` globs the top level only,
+  so `pending/` is invisible to all of it.
+- **Design gap, recorded not fixed:** `check_manifest` has no vocabulary for
+  "a fixture file being drafted." The module's own docstring says an
+  UNREVIEWED fixture "loads and tests," but the manifest makes one halt every
+  runner. Those two statements disagree (P6). Working outside the frozen
+  directory sidesteps it; it does not resolve it.
+- **Known hole in the key:** `grading.value_matches` passes when ANY accepted
+  value appears, so for FXC and FXP -- the two requests carrying two flags --
+  the key can confirm the report mentions one flag and cannot require both.
+  Dropping a flag is the likeliest real failure on this task. Pinned by a test
+  that fails if grading ever gains all-of matching.
+- **Changed:** `bench/label.py` gained `--dir`, so a draft set outside the
+  frozen directory can be labelled; the frozen-set guard now fires only for
+  the frozen directory. `save()` already took a directory; it was only
+  `main()` that assumed one.
+- **Checks:** 302 tests pass (290 before; 12 added). `node
+  scripts/conformance.mjs scripts/gateway` clean on 87 files. `run.py
+  --dry-run` still reports its 24 frozen fixtures, unaffected.
+- **Not done -- the gate:** all 11 are `labeled_by: UNREVIEWED` with no
+  `expected_tier`. An answer sheet is written to
+  `scripts/gateway/bench/fixtures/pending/answers.json`. Nothing measures
+  correctness until a named human sets those tiers and judges which requests
+  are thin enough to deserve INSUFFICIENT_EVIDENCE. No model may do it, and
+  none did.
+- **Open issues:** unchanged from 2026-12-14, less the merge (PR 98 merged
+  2026-12-14) and less the fixtures themselves, which are now drafted and
+  awaiting review: rotate the key; the repeats; the two disputed fixtures; the
+  Sprint 5 and 7 backfill; the duplicated FINDINGS section 16.
