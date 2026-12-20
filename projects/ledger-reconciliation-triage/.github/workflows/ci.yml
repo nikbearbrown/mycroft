@@ -1,0 +1,38 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Unit and break tests
+        run: pytest -q
+      - name: Generate seeded data
+        run: python scripts/tools/generate-seeded-data.py
+      - name: Answer key unchanged since freeze
+        run: |
+          if [ -f data/fixtures/answer-keys/ANSWER-KEY.lock.json ]; then
+            python scripts/tools/freeze-answer-key.py --verify
+          else
+            echo "No lock yet: the answer key has not been frozen."
+          fi
+      - name: Steps 1-5 on sample data (includes dbt build and dbt tests)
+        run: bash scripts/run-sample.sh
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image and run tests inside it
+        run: |
+          docker build -t recon-triage .
+          docker run --rm recon-triage
