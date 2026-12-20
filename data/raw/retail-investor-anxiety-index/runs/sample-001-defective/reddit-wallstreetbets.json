@@ -1,0 +1,122 @@
+{
+  "_provenance": {
+    "fixture_set": "defective",
+    "ingested_by": "scripts/ingest/retail-investor-anxiety-index-ingest-inputs.py",
+    "manifest_declared_rows": 7,
+    "manifest_declared_rows_basis": "data.children[] submissions",
+    "recipe": "recipes/retail-investor-anxiety-index.md",
+    "run_id": "sample-001",
+    "source_path": "data/raw/retail-investor-anxiety-index/sample/defective/reddit-wallstreetbets.json",
+    "source_sha256": "ac4677debcff224f03f1e3ab6145a33d2a20c719127789a637210385bd2560dd",
+    "transport_only": "The listing body is verbatim. This step does not recount, dedupe, drop, fill or coerce."
+  },
+  "classification": "ingest",
+  "fetched_at": "2026-12-08T12:00:00+00:00",
+  "live_call_performed": false,
+  "node": "Ingest declared inputs",
+  "records": {
+    "data": {
+      "after": null,
+      "before": null,
+      "children": [
+        {
+          "data": {
+            "created_utc": 1796724000,
+            "id": "dw1",
+            "num_comments": 210,
+            "score": 1020,
+            "subreddit": "wallstreetbets",
+            "title": "FAKEA puts printing while everyone else panics",
+            "upvote_ratio": 0.84
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796720400,
+            "id": "x777",
+            "num_comments": 150,
+            "score": 700,
+            "subreddit": "wallstreetbets",
+            "title": "Crossposting this because FAKEB keeps falling hard",
+            "upvote_ratio": 0.82
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796716800,
+            "id": "dw3",
+            "num_comments": 90,
+            "score": "1.2k",
+            "subreddit": "wallstreetbets",
+            "title": "Everyone piling into FAKEC after the rumour today",
+            "upvote_ratio": 0.8
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796713200000,
+            "id": "dw4",
+            "num_comments": 60,
+            "score": 450,
+            "subreddit": "wallstreetbets",
+            "title": "Bag holders of FAKED where are you all now",
+            "upvote_ratio": 0.77
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796709600,
+            "id": "dw5",
+            "num_comments": 41,
+            "score": 390,
+            "subreddit": "wallstreetbets",
+            "title": "FAKEC to zero",
+            "upvote_ratio": 0.7
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796706000,
+            "id": "dw6",
+            "num_comments": 220,
+            "score": 1300,
+            "subreddit": "wallstreetbets",
+            "title": "YOLO WSB style bet on FAKED this week",
+            "upvote_ratio": 0.76
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796702400,
+            "id": "dw7",
+            "num_comments": 95,
+            "score": 810,
+            "subreddit": "wallstreetbets",
+            "title": "$FAKEE 🚀🚀🚀",
+            "upvote_ratio": 0.72
+          },
+          "kind": "t3"
+        }
+      ],
+      "dist": 8
+    },
+    "kind": "Listing"
+  },
+  "records_note": "The listing body exactly as received: the posts are at records.data.children[].data. Fixture locators such as data.children[2] apply to records directly.",
+  "recount_note": "Deliberately absent. Recounting and comparing against source_declared_record_count is step 3.",
+  "recount_performed": false,
+  "rejects": [],
+  "sample_mode": true,
+  "source": "reddit r/wallstreetbets",
+  "source_declared_record_count": 8,
+  "source_declared_record_count_basis": "data.dist in the listing body",
+  "source_name": "Reddit r/wallstreetbets listing",
+  "source_type": "http_json",
+  "workflow": "Retail Investor Anxiety Index"
+}

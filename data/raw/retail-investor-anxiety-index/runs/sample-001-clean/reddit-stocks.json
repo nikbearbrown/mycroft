@@ -1,0 +1,134 @@
+{
+  "_provenance": {
+    "fixture_set": "clean",
+    "ingested_by": "scripts/ingest/retail-investor-anxiety-index-ingest-inputs.py",
+    "manifest_declared_rows": 8,
+    "manifest_declared_rows_basis": "data.children[] submissions",
+    "recipe": "recipes/retail-investor-anxiety-index.md",
+    "run_id": "sample-001",
+    "source_path": "data/raw/retail-investor-anxiety-index/sample/clean/reddit-stocks.json",
+    "source_sha256": "5b37ff053e649fc19b57b164abb0a1f15f6e7b431e7baad32f55f9d533448b10",
+    "transport_only": "The listing body is verbatim. This step does not recount, dedupe, drop, fill or coerce."
+  },
+  "classification": "ingest",
+  "fetched_at": "2026-12-08T12:00:00+00:00",
+  "live_call_performed": false,
+  "node": "Ingest declared inputs",
+  "records": {
+    "data": {
+      "after": null,
+      "before": null,
+      "children": [
+        {
+          "data": {
+            "created_utc": 1796724000,
+            "id": "s01",
+            "num_comments": 302,
+            "score": 1120,
+            "subreddit": "stocks",
+            "title": "FAKEA guidance raised and the stock is ripping higher today",
+            "upvote_ratio": 0.9
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796720400,
+            "id": "s02",
+            "num_comments": 266,
+            "score": 905,
+            "subreddit": "stocks",
+            "title": "Tech selloff deepens as FAKEB drops for a fourth session",
+            "upvote_ratio": 0.87
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796716800,
+            "id": "s03",
+            "num_comments": 310,
+            "score": 760,
+            "subreddit": "stocks",
+            "title": "Is FAKEC overvalued after a massive run this year?",
+            "upvote_ratio": 0.81
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796713200,
+            "id": "s04",
+            "num_comments": 97,
+            "score": 430,
+            "subreddit": "stocks",
+            "title": "Analysts split on whether FAKED can sustain its rally",
+            "upvote_ratio": 0.92
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796709600,
+            "id": "s05",
+            "num_comments": 158,
+            "score": 615,
+            "subreddit": "stocks",
+            "title": "Layoffs announced at FAKEE as costs keep climbing",
+            "upvote_ratio": 0.9
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796706000,
+            "id": "s06",
+            "num_comments": 45,
+            "score": 210,
+            "subreddit": "stocks",
+            "title": "Quiet week ahead with few earnings reports on deck",
+            "upvote_ratio": 0.96
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796702400,
+            "id": "s07",
+            "num_comments": 77,
+            "score": 380,
+            "subreddit": "stocks",
+            "title": "Bullish setup forming on the weekly chart for FAKEA",
+            "upvote_ratio": 0.85
+          },
+          "kind": "t3"
+        },
+        {
+          "data": {
+            "created_utc": 1796698800,
+            "id": "s08",
+            "num_comments": 133,
+            "score": 540,
+            "subreddit": "stocks",
+            "title": "Supply chain worries return after new tariff headlines",
+            "upvote_ratio": 0.93
+          },
+          "kind": "t3"
+        }
+      ],
+      "dist": 8
+    },
+    "kind": "Listing"
+  },
+  "records_note": "The listing body exactly as received: the posts are at records.data.children[].data. Fixture locators such as data.children[2] apply to records directly.",
+  "recount_note": "Deliberately absent. Recounting and comparing against source_declared_record_count is step 3.",
+  "recount_performed": false,
+  "rejects": [],
+  "sample_mode": true,
+  "source": "reddit r/stocks",
+  "source_declared_record_count": 8,
+  "source_declared_record_count_basis": "data.dist in the listing body",
+  "source_name": "Reddit r/stocks listing",
+  "source_type": "http_json",
+  "workflow": "Retail Investor Anxiety Index"
+}

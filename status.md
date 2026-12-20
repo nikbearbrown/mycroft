@@ -1,7 +1,7 @@
 ---
 project: mycroft
 status: active
-updated: 2026-12-08
+updated: 2026-12-15
 canonical: [SNICKERDOODLE.md, DOMAIN.md, AGENTS.md, outline.md, book.md, chapters/]
 next:
   - "Decide what multi-agents/ is: live work, finished artifact, or a demonstration the manuscript should cite"
@@ -28,7 +28,7 @@ _Read this first for current state._ `DOMAIN.md` = what the repo **is**; `logs/R
 
 ## Recently done (2026-12-08)
 
-- Started building `retail-investor-anxiety-index`, one of 82 recipes nobody had started: a frozen sample corpus (24 clean posts, 15 planted defects) and step 1 (verify provenance), 1/6 steps built. The original workflow's own code was run over the fixtures and its behaviour recorded: among other things it reports a subreddit with zero posts as a neutral 50.
+- Started building `retail-investor-anxiety-index`, one of 82 recipes nobody had started: a frozen sample corpus (24 clean posts, 15 planted defects), step 1 (verify provenance) and step 2 (ingest, which carries every listing in unchanged and checks every outside connection), 2/6 steps built. The original workflow's own code was run over the fixtures and its behaviour recorded: among other things it reports a subreddit with zero posts as a neutral 50.
 
 ## Earlier (2026-12-01)
 
