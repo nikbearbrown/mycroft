@@ -14,14 +14,15 @@ services:
       - ALERT_WEBHOOK_URL=http://n8n:5678/webhook/hallucination-alert
       - REDIS_URL=redis://redis-cache:6379/0
     restart: always
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/docs"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
     depends_on:
-      - n8n
-      - redis-cache
+      redis-cache:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
   redis-cache:
     image: redis:7-alpine
@@ -30,6 +31,12 @@ services:
       - "6379:6379"
     volumes:
       - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
     restart: always
 
   n8n:
@@ -67,7 +74,14 @@ services:
     ports:
       - "3000:80"
     depends_on:
-      - gatekeeper
+      gatekeeper:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:80/ > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
     restart: always
     
 volumes:

@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, status
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel
 import chromadb
@@ -11,7 +11,8 @@ import re
 import redis
 import json
 from datetime import timedelta
-
+from fastapi.responses import JSONResponse
+from prometheus_fastapi_instrumentator import Instrumentator
 # Auth imports
 from .auth import Token, User, create_access_token, get_current_user, ACCESS_TOKEN_EXPIRE_MINUTES, FAKE_USERS_DB, verify_password
 from . import dashboard
@@ -31,11 +32,16 @@ app.add_middleware(
 
 app.include_router(dashboard.router)
 
+# --WEEK 16: Ensure Prometheus instrumentation is registered and exposed at /metrics
+Instrumentator().instrument(app).expose(app, endpoint="/metrics")
+
 # --- WEEK 1 & 2: Infrastructure & Data ---
 model = SentenceTransformer('all-MiniLM-L6-v2')
 chroma_client = chromadb.PersistentClient(path="./chroma_db")
 collection = chroma_client.get_or_create_collection(name="financial_ledger")
 redis_client = redis.Redis.from_url(os.getenv("REDIS_URL", "redis://localhost:6379/0"), decode_responses=True)
+
+
 
 # --- WEEK 4: Tracking Log Initialization ---
 def init_db():
@@ -278,3 +284,31 @@ def get_dashboard_summary(current_user: User = Depends(get_current_user)):
             for row in rows
         ],
     }
+
+# WEEK 16
+@app.get("/health")
+def health_check():
+    checks = {"api": "ok", "redis": "ok", "sqlite": "ok"}
+    healthy = True
+
+    try:
+        if not redis_client.ping():
+            checks["redis"] = "error"
+            healthy = False
+    except Exception:
+        checks["redis"] = "unreachable"
+        healthy = False
+
+    try:
+        conn = sqlite3.connect("gatekeeper_logs.db")
+        conn.execute("SELECT 1")
+        conn.close()
+    except Exception:
+        checks["sqlite"] = "error"
+        healthy = False
+
+    http_status = status.HTTP_200_OK if healthy else status.HTTP_503_SERVICE_UNAVAILABLE
+    return JSONResponse(
+        status_code=http_status,
+        content={"status": "healthy" if healthy else "degraded", "checks": checks},
+    )
