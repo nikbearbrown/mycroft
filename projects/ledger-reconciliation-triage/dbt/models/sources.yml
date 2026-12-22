@@ -1,0 +1,10 @@
+version: 2
+sources:
+  - name: recon
+    schema: main
+    description: Validated extracts loaded by step 4 from step 3's verified output.
+    tables:
+      - name: subledger
+      - name: gl
+      - name: run_meta
+        description: One row - entity, period and the AR control account for this run.

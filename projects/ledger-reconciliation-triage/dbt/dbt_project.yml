@@ -1,0 +1,13 @@
+name: recon_triage
+version: "0.1.0"
+config-version: 2
+profile: recon_triage
+model-paths: ["models"]
+test-paths: ["tests"]
+target-path: target
+clean-targets: [target]
+models:
+  recon_triage:
+    +materialized: table
+flags:
+  send_anonymous_usage_stats: false
