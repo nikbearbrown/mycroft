@@ -1692,3 +1692,46 @@
   2026-12-14) and less the fixtures themselves, which are now drafted and
   awaiting review: rotate the key; the repeats; the two disputed fixtures; the
   Sprint 5 and 7 backfill; the duplicated FINDINGS section 16.
+
+## 2026-12-23 -- retail-investor-anxiety-index: step 3 (validate data shape), sample mode
+
+- **Added:** `scripts/gigo/retail-investor-anxiety-index-validate-data-shape.py` and its output
+  under `data/verified/retail-investor-anxiety-index/runs/sample-001-{clean,defective}/`: one
+  verified file per readable listing and a `validate-audit.md` per set. Step-3 checks added to the
+  self-test. Explored and planned in plan mode first, as CLAUDE.md requires for `data/verified/`.
+- **Contract kept without editing the recipe:** only `--sample` is documented, so the step validates
+  every fixture set the envelope names, as step 2 does. All five declared output fields
+  (`record_count`, `required_fields_present`, `missing_fields`, `parse_errors`, `schema_version`)
+  are present, plus `shape_errors` (the manifest's field for D02) and `count_mismatches`.
+- **Caught, each at the locator the manifest names:** D01 in `parse_errors` (the truncated stocks
+  file), D02 in `shape_errors` (`data.children[2]`, no data object), D03 and D04 in `missing_fields`
+  (`data.children[3]` blank title, `data.children[4]` no id), D15 in `record_count` (declared 8,
+  found 7). It also reports `data.children[5]` without an id -- true: D06's second id-less post.
+  Nothing belonging to steps 4-5 (duplicates, types, timestamps, ranges, tickers, empty buckets) is
+  reported here.
+- **Withholding rule (decided this session):** a post is withheld only if it is not a record, has no
+  data object, or has no usable title -- there is nothing to score. Every other missing field is
+  reported and the post is promoted. That matters for `id`: the manifest defines a fallback identity,
+  and step 4 must see both id-less posts to catch them as duplicates (D06). Withholding them here
+  would hide one defect behind another.
+- **Result:** clean set 24 found / 24 promoted / no findings. Defective set 15 found / 13 promoted /
+  2 withheld (D02, D03). Promoted posts are verbatim (checked against the raw source). The run
+  halts with exit 1 because the defective set has a parse and a shape error -- a JSON file that will
+  not parse halts the run -- after every finding is collected and every shape-clean post promoted. A
+  clean-only run does not halt.
+- **Commands:**
+  - `snickerdoodle run retail-investor-anxiety-index --step validate-data-shape --sample`: exit 1, as
+    designed. Rerun byte-identical.
+  - Self-test: 80/80 as expected (29 new for step 3). The step-3 catches are graded against the
+    manifest's own catalogue, so a drift between the step and the corpus fails the test.
+  - Mutation check: seven bugs planted in a copy of step 3 (withhold id-less posts, accept a blank
+    title, trust the declared count, skip an unparseable file, fill a missing id, never halt, report a
+    step-4 finding early); 7/7 caught by a named check. One planted bug was first written wrongly and
+    crashed instead of misbehaving; it was rewritten rather than counted.
+  - `snickerdoodle check`: no flag mismatches (5 template gate findings). `list`: 3/6 steps built.
+    `npm run verify`: passed (2,228 files).
+- **Not changed:** the recipe (another author's text); status stays `DRAFT`.
+- **Decision for later:** because the defective set halts step 3, a full `snickerdoodle run --sample`
+  over both sets cannot complete. A completed sample run (needed for RUNNABLE-SAMPLE) will be a run
+  whose envelope names only the clean set; the defective set exists to prove the halts.
+- **Next:** step 4 (transform and quality check): D05-D11 and D14.
