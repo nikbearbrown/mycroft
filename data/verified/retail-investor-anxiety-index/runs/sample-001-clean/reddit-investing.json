@@ -1,0 +1,132 @@
+{
+  "_provenance": {
+    "fixture_set": "clean",
+    "raw_input": "data/raw/retail-investor-anxiety-index/runs/sample-001-clean/reddit-investing.json",
+    "run_id": "sample-001",
+    "source": {
+      "fetched_at": "2026-12-08T12:00:00+00:00",
+      "sample_mode": true,
+      "source_name": "Reddit r/investing listing",
+      "source_path": "data/raw/retail-investor-anxiety-index/sample/clean/reddit-investing.json",
+      "source_sha256": "97771f864a17cf1922c7f6727341e4a07f982b4d36167848882548ce315b0668"
+    },
+    "validated_by": "scripts/gigo/retail-investor-anxiety-index-validate-data-shape.py"
+  },
+  "classification": "gigo",
+  "deferred_to_later_steps": [
+    "duplicates",
+    "value types",
+    "timestamps",
+    "value ranges",
+    "slang read as tickers",
+    "empty subreddits"
+  ],
+  "node": "Validate data shape",
+  "promoted_locators": [
+    "data.children[0].data",
+    "data.children[1].data",
+    "data.children[2].data",
+    "data.children[3].data",
+    "data.children[4].data",
+    "data.children[5].data",
+    "data.children[6].data",
+    "data.children[7].data"
+  ],
+  "record_count": 8,
+  "record_count_basis": "posts that passed shape validation and were promoted",
+  "records": [
+    {
+      "created_utc": 1796724000,
+      "id": "i01",
+      "num_comments": 156,
+      "score": 420,
+      "subreddit": "investing",
+      "title": "How should a beginner think about index fund allocation?",
+      "upvote_ratio": 0.96
+    },
+    {
+      "created_utc": 1796720400,
+      "id": "i02",
+      "num_comments": 201,
+      "score": 515,
+      "subreddit": "investing",
+      "title": "Worried about inflation eating into my bond returns",
+      "upvote_ratio": 0.94
+    },
+    {
+      "created_utc": 1796716800,
+      "id": "i03",
+      "num_comments": 88,
+      "score": 377,
+      "subreddit": "investing",
+      "title": "Long term holders seeing a healthy correction right now",
+      "upvote_ratio": 0.92
+    },
+    {
+      "created_utc": 1796713200,
+      "id": "i04",
+      "num_comments": 64,
+      "score": 290,
+      "subreddit": "investing",
+      "title": "Rebalancing my retirement portfolio before the end of year",
+      "upvote_ratio": 0.97
+    },
+    {
+      "created_utc": 1796709600,
+      "id": "i05",
+      "num_comments": 240,
+      "score": 688,
+      "subreddit": "investing",
+      "title": "Recession risk keeps rising according to three new surveys",
+      "upvote_ratio": 0.89
+    },
+    {
+      "created_utc": 1796706000,
+      "id": "i06",
+      "num_comments": 120,
+      "score": 455,
+      "subreddit": "investing",
+      "title": "Dividend growth stocks still look like a solid opportunity",
+      "upvote_ratio": 0.93
+    },
+    {
+      "created_utc": 1796702400,
+      "id": "i07",
+      "num_comments": 187,
+      "score": 512,
+      "subreddit": "investing",
+      "title": "Should I keep dollar cost averaging during this volatility?",
+      "upvote_ratio": 0.95
+    },
+    {
+      "created_utc": 1796698800,
+      "id": "i08",
+      "num_comments": 140,
+      "score": 333,
+      "subreddit": "investing",
+      "title": "Emergency fund first or start investing with what I have?",
+      "upvote_ratio": 0.98
+    }
+  ],
+  "required_fields": [
+    "id",
+    "title",
+    "subreddit",
+    "score",
+    "num_comments",
+    "created_utc",
+    "upvote_ratio"
+  ],
+  "schema_source": "data/raw/retail-investor-anxiety-index/sample/fixture-manifest.json",
+  "schema_version": "1.0.0",
+  "shape_validation": {
+    "count_matches_declared": true,
+    "missing_fields": [],
+    "posts_found": 8,
+    "posts_promoted": 8,
+    "posts_withheld": [],
+    "shape_errors": [],
+    "source_declared_record_count": 8
+  },
+  "workflow": "Retail Investor Anxiety Index"
+}
