@@ -1,0 +1,128 @@
+{
+ "recipe": "n8n-risk-management-agent",
+ "set": "quality-duplicate",
+ "record_count": 5,
+ "required_fields_present": true,
+ "missing_fields": [],
+ "parse_errors": [],
+ "schema_version": "n8n-risk-management-agent.inputs.v1",
+ "promoted_count": 5,
+ "rejected_count": 0,
+ "rejects": [],
+ "document": {
+  "_fixture_note": "Invented inputs for a Mycroft sample run. Not market data, not a real portfolio.",
+  "portfolio_rows": [
+   {
+    "Ticker": "NVDA",
+    "Shares": "50",
+    "Avg_Cost": "450.00",
+    "Portfolio_Value": "65098.13"
+   },
+   {
+    "Ticker": "MSFT",
+    "Shares": "30",
+    "Avg_Cost": "350.00",
+    "Portfolio_Value": "65098.13"
+   },
+   {
+    "Ticker": "GOOGL",
+    "Shares": "40",
+    "Avg_Cost": "140.00",
+    "Portfolio_Value": "65098.13"
+   },
+   {
+    "Ticker": "META",
+    "Shares": "25",
+    "Avg_Cost": "320.00",
+    "Portfolio_Value": "65098.13"
+   },
+   {
+    "Ticker": "AMD",
+    "Shares": "60",
+    "Avg_Cost": "120.00",
+    "Portfolio_Value": "65098.13"
+   }
+  ],
+  "quotes": [
+   {
+    "Global Quote": {
+     "01. symbol": "NVDA",
+     "02. open": "498.0000",
+     "03. high": "504.5625",
+     "04. low": "498.0000",
+     "05. price": "504.5625",
+     "06. volume": "1000000",
+     "07. latest trading day": "2026-10-09",
+     "08. previous close": "498.0000",
+     "09. change": "6.5625",
+     "10. change percent": "1.3178%"
+    }
+   },
+   {
+    "Global Quote": {
+     "01. symbol": "MSFT",
+     "02. open": "409.5000",
+     "03. high": "412.0000",
+     "04. low": "409.5000",
+     "05. price": "412.0000",
+     "06. volume": "1000000",
+     "07. latest trading day": "2026-10-09",
+     "08. previous close": "409.5000",
+     "09. change": "2.5000",
+     "10. change percent": "0.6105%"
+    }
+   },
+   {
+    "Global Quote": {
+     "01. symbol": "GOOGL",
+     "02. open": "166.0000",
+     "03. high": "166.0000",
+     "04. low": "166.0000",
+     "05. price": "166.0000",
+     "06. volume": "1000000",
+     "07. latest trading day": "2026-10-09",
+     "08. previous close": "166.0000",
+     "09. change": "0.0000",
+     "10. change percent": "0.0000%"
+    }
+   },
+   {
+    "Global Quote": {
+     "01. symbol": "META",
+     "02. open": "590.0000",
+     "03. high": "590.0000",
+     "04. low": "590.0000",
+     "05. price": "590.0000",
+     "06. volume": "1000000",
+     "07. latest trading day": "2026-10-09",
+     "08. previous close": "590.0000",
+     "09. change": "0.0000",
+     "10. change percent": "0.0000%"
+    }
+   },
+   {
+    "Global Quote": {
+     "01. symbol": "AMD",
+     "02. open": "104.2500",
+     "03. high": "104.2500",
+     "04. low": "102.0000",
+     "05. price": "102.0000",
+     "06. volume": "1000000",
+     "07. latest trading day": "2026-10-09",
+     "08. previous close": "104.2500",
+     "09. change": "-2.2500",
+     "10. change percent": "-2.1583%"
+    }
+   }
+  ],
+  "recorded_model_reply": {
+   "choices": [
+    {
+     "message": {
+      "content": "Risk is moderate. The position is sized above the 5% limit and has gained, so the action stays on the trim side. Watch the next day's change against the stop-loss."
+     }
+    }
+   ]
+  }
+ }
+}

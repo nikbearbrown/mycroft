@@ -1,0 +1,90 @@
+{
+ "recipe": "n8n-risk-management-agent",
+ "note": "Invented inputs for a Mycroft sample run. Not market data, not a real portfolio.",
+ "files": {
+  "clean/inputs.json": {
+   "sha256": "c39801b100f1993538f40c9284846a4c0e5c63cbe3f7a92df34e726181cec83d",
+   "set": "clean",
+   "kind": "derived",
+   "from": "the dashboard's and the fetcher's frozen files for set clean",
+   "exercises": "what the sheet, the quote API and the model would hand the workflow for the dashboard's clean set"
+  },
+  "quality-duplicate/inputs.json": {
+   "sha256": "c39801b100f1993538f40c9284846a4c0e5c63cbe3f7a92df34e726181cec83d",
+   "set": "quality-duplicate",
+   "kind": "derived",
+   "from": "the dashboard's and the fetcher's frozen files for set quality-duplicate",
+   "exercises": "the same ticker twice in the sheet, from the dashboard's quality-duplicate set"
+  },
+  "quality-far/inputs.json": {
+   "sha256": "e04c87109e7276b29562f33a4b7bca22f6cb9568ba489eacdcfa1f9d08f867dd",
+   "set": "quality-far",
+   "kind": "derived",
+   "from": "the dashboard's and the fetcher's frozen files for set quality-far",
+   "exercises": "a price far from its previous close, from the dashboard's quality-far set"
+  },
+  "quality-missing/inputs.json": {
+   "sha256": "93d9c75f516a45fb763a77688aefecbf05517c77e937fff913170382db0abe82",
+   "set": "quality-missing",
+   "kind": "derived",
+   "from": "the dashboard's and the fetcher's frozen files for set quality-missing",
+   "exercises": "one holding missing from the sheet, from the dashboard's quality-missing set"
+  },
+  "quality-move/inputs.json": {
+   "sha256": "d96fe1a970b115d0177fdc2e6874edf0c66d6f671d203b6f7b77b6654b9a498e",
+   "set": "quality-move",
+   "kind": "derived",
+   "from": "the dashboard's and the fetcher's frozen files for set quality-move",
+   "exercises": "a large one-day move, from the dashboard's quality-move set"
+  },
+  "odd-rate-limited/inputs.json": {
+   "sha256": "583c6552033a96092f382a9013915856a6a1247820ddc85b40f82c5c9dff88aa",
+   "set": "odd-rate-limited",
+   "kind": "invented",
+   "from": "the derived clean set, changed in one way",
+   "exercises": "one quote is the API's rate-limit message: no Global Quote key, so the node finds no symbol and throws"
+  },
+  "odd-empty-quote/inputs.json": {
+   "sha256": "bccd4a5bd5cd002f3ccd9e77f6a9c7e6a3bf135e1c49f28043b4537bc5c1d11b",
+   "set": "odd-empty-quote",
+   "kind": "invented",
+   "from": "the derived clean set, changed in one way",
+   "exercises": "one quote is an empty Global Quote object (what the API returns for an unknown symbol): the node throws"
+  },
+  "odd-price-text/inputs.json": {
+   "sha256": "b99849f3ce89f62454327876cda5d291ba5131668cb96897f1174ae67b1b0be7",
+   "set": "odd-price-text",
+   "kind": "invented",
+   "from": "the derived clean set, changed in one way",
+   "exercises": "one price is the text N/A: parseFloat gives NaN and every figure for that ticker is NaN"
+  },
+  "odd-zero-portfolio/inputs.json": {
+   "sha256": "0d7ee1fa9a12a760b6056f2e6cac9cd658987849ca1704c0eb3f17c86612d384",
+   "set": "odd-zero-portfolio",
+   "kind": "invented",
+   "from": "the derived clean set, changed in one way",
+   "exercises": "the sheet's Portfolio_Value is 0: every position is an infinite share of the portfolio"
+  },
+  "odd-zero-cost/inputs.json": {
+   "sha256": "144c4d0835ff647aeba0eb6186c2b2c973e310b9cf9c488615bd82af91f59fcc",
+   "set": "odd-zero-cost",
+   "kind": "invented",
+   "from": "the derived clean set, changed in one way",
+   "exercises": "one Avg_Cost is 0: the unrealized percent divides by zero and the stop-loss price becomes 0"
+  },
+  "odd-unknown-ticker/inputs.json": {
+   "sha256": "c7fab869f9758d0f4bff5186b226cabe3dffc62ce1ccd71f88b2614465f0f427",
+   "set": "odd-unknown-ticker",
+   "kind": "invented",
+   "from": "the derived clean set, changed in one way",
+   "exercises": "a quote names a symbol that is not in the sheet: the node throws 'No portfolio match'"
+  },
+  "odd-duplicate-rows/inputs.json": {
+   "sha256": "3cbbb9425915aacc15bcd260291964561bb5456cd51984c01054575ea9a8b856",
+   "set": "odd-duplicate-rows",
+   "kind": "invented",
+   "from": "the derived clean set, changed in one way",
+   "exercises": "the sheet lists NVDA twice with different shares and cost: both quotes join to the first row"
+  }
+ }
+}

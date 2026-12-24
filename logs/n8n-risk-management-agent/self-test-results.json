@@ -1,0 +1,344 @@
+{
+ "recipe": "n8n-risk-management-agent",
+ "checks": 56,
+ "passed": 56,
+ "deliberate_breaks": 34,
+ "results": [
+  {
+   "check": "toFixed rounds an exact tie half up (0.125 -> 0.13)",
+   "expected": "0.13",
+   "got": "0.13",
+   "passed": true
+  },
+  {
+   "check": "toFixed uses the binary value (1.005 -> 1.00)",
+   "expected": "1.00",
+   "got": "1.00",
+   "passed": true
+  },
+  {
+   "check": "toFixed keeps the sign of a small negative (-0.001 -> -0.00)",
+   "expected": "-0.00",
+   "got": "-0.00",
+   "passed": true
+  },
+  {
+   "check": "toFixed of NaN is the text NaN",
+   "expected": "NaN",
+   "got": "NaN",
+   "passed": true
+  },
+  {
+   "check": "toFixed of Infinity is the text Infinity",
+   "expected": "Infinity",
+   "got": "Infinity",
+   "passed": true
+  },
+  {
+   "check": "toFixed of 1e21 is exponent text",
+   "expected": "1e+21",
+   "got": "1e+21",
+   "passed": true
+  },
+  {
+   "check": "parseFloat reads a leading number (12abc -> 12)",
+   "expected": "12.0",
+   "got": "12.0",
+   "passed": true
+  },
+  {
+   "check": "parseFloat of N/A is NaN",
+   "expected": "nan",
+   "got": "nan",
+   "passed": true
+  },
+  {
+   "check": "parseFloat of undefined is NaN",
+   "expected": "nan",
+   "got": "nan",
+   "passed": true
+  },
+  {
+   "check": "parseFloat reads Infinity",
+   "expected": "inf",
+   "got": "inf",
+   "passed": true
+  },
+  {
+   "check": "Number to text: 1e-7",
+   "expected": "1e-7",
+   "got": "1e-7",
+   "passed": true
+  },
+  {
+   "check": "Number to text: 100 is 100",
+   "expected": "100",
+   "got": "100",
+   "passed": true
+  },
+  {
+   "check": "undefined === undefined is true (a quote with no symbol matches a row with no Ticker)",
+   "expected": "True",
+   "got": "True",
+   "passed": true
+  },
+  {
+   "check": "null === undefined is false",
+   "expected": "False",
+   "got": "False",
+   "passed": true
+  },
+  {
+   "check": "1 === '1' is false",
+   "expected": "False",
+   "got": "False",
+   "passed": true
+  },
+  {
+   "check": "0 / 0 is NaN",
+   "expected": "nan",
+   "got": "nan",
+   "passed": true
+  },
+  {
+   "check": "1 / 0 is Infinity",
+   "expected": "inf",
+   "got": "inf",
+   "passed": true
+  },
+  {
+   "check": "-1 / 0 is -Infinity",
+   "expected": "-inf",
+   "got": "-inf",
+   "passed": true
+  },
+  {
+   "check": "steps 1 to 5 write their outputs for a clean set",
+   "expected": "all three files exist",
+   "got": "{'validated.json': True, 'quality-checked.json': True, 'risk-output.json': True}",
+   "passed": true
+  },
+  {
+   "check": "a second run is byte-identical",
+   "expected": "same bytes",
+   "got": "compared",
+   "passed": true
+  },
+  {
+   "check": "step 6 writes a report and a log for a clean set",
+   "expected": "exit 0",
+   "got": "exit 0",
+   "passed": true
+  },
+  {
+   "check": "a text price flows through as NaN and reads as risk score 0, HOLD (null in JSON)",
+   "expected": "NVDA: score 0, HOLD, price NaN",
+   "got": "(0, 'HOLD')",
+   "passed": true
+  },
+  {
+   "check": "break: a changed byte in a frozen sample is caught at ingest",
+   "expected": "exit 1 and a SHA-256 reject",
+   "got": "exit 1, rejects [{'file': 'clean/inputs.json', 'reason': 'SHA-256 differs from the one frozen in the manifest'}]",
+   "passed": true
+  },
+  {
+   "check": "break: an envelope that approves live calls stops ingest and step 5",
+   "expected": "both exit 1",
+   "got": "ingest and step 5 both refused",
+   "passed": true
+  },
+  {
+   "check": "break: a missing manifest stops ingest",
+   "expected": "exit 1",
+   "got": "exit 1",
+   "passed": true
+  },
+  {
+   "check": "break: a workflow missing a node is caught at steps 1 and 2",
+   "expected": "both exit 1",
+   "got": "both exit 1",
+   "passed": true
+  },
+  {
+   "check": "break: something shaped like a real API key in the workflow stops step 1",
+   "expected": "exit 1",
+   "got": "exit 1",
+   "passed": true
+  },
+  {
+   "check": "break: a row without Avg_Cost is rejected at step 3 and not promoted",
+   "expected": "exit 1, nothing promoted",
+   "got": "exit 1, promoted 0, rejects 1",
+   "passed": true
+  },
+  {
+   "check": "break: fewer quotes than rows is rejected at step 3 and not promoted",
+   "expected": "exit 1, nothing promoted",
+   "got": "exit 1, promoted 0, rejects 1",
+   "passed": true
+  },
+  {
+   "check": "break: a quote with no Global Quote is rejected at step 3 and not promoted",
+   "expected": "exit 1, nothing promoted",
+   "got": "exit 1, promoted 0, rejects 1",
+   "passed": true
+  },
+  {
+   "check": "break: a quote with an empty Global Quote is rejected at step 3 and not promoted",
+   "expected": "exit 1, nothing promoted",
+   "got": "exit 1, promoted 0, rejects 2",
+   "passed": true
+  },
+  {
+   "check": "break: a row whose Shares is a list is rejected at step 3 and not promoted",
+   "expected": "exit 1, nothing promoted",
+   "got": "exit 1, promoted 0, rejects 1",
+   "passed": true
+  },
+  {
+   "check": "break: a document that is not an object is rejected at step 3 and not promoted",
+   "expected": "exit 1, nothing promoted",
+   "got": "exit 1, promoted 0, rejects 1",
+   "passed": true
+  },
+  {
+   "check": "break: a quote for a symbol that is not in the sheet is a reject and step 5 does not run it",
+   "expected": "a reject and no step-5 output",
+   "got": "flags ['stale-quote'], rejects 1, step 5 ran: False",
+   "passed": true
+  },
+  {
+   "check": "break: a price of N/A is flagged",
+   "expected": "flag price-not-a-number",
+   "got": "flags ['positions-do-not-sum-to-portfolio-value', 'price-not-a-number', 'stale-quote'], rejects 0, step 5 ran: True",
+   "passed": true
+  },
+  {
+   "check": "break: a portfolio value of 0 is flagged",
+   "expected": "flag portfolio-value-not-positive",
+   "got": "flags ['portfolio-value-not-positive', 'stale-quote'], rejects 0, step 5 ran: True",
+   "passed": true
+  },
+  {
+   "check": "break: an Avg_Cost of 0 is flagged",
+   "expected": "flag avg-cost-not-positive",
+   "got": "flags ['avg-cost-not-positive', 'stale-quote'], rejects 0, step 5 ran: True",
+   "passed": true
+  },
+  {
+   "check": "break: negative shares are flagged",
+   "expected": "flag shares-not-positive",
+   "got": "flags ['positions-do-not-sum-to-portfolio-value', 'shares-not-positive', 'stale-quote'], rejects 0, step 5 ran: True",
+   "passed": true
+  },
+  {
+   "check": "break: a repeated ticker is flagged",
+   "expected": "flag duplicate-ticker",
+   "got": "flags ['duplicate-ticker', 'positions-do-not-sum-to-portfolio-value', 'stale-quote'], rejects 0, step 5 ran: True",
+   "passed": true
+  },
+  {
+   "check": "break: a price far from its previous close is flagged",
+   "expected": "flag far-from-previous-close",
+   "got": "flags ['change-not-price-minus-previous-close', 'far-from-previous-close', 'positions-do-not-sum-to-portfolio-value', 'stale-quote'], rejects 0, step 5 ran: True",
+   "passed": true
+  },
+  {
+   "check": "break: a reported change that is not price minus previous close is flagged",
+   "expected": "flag change-not-price-minus-previous-close",
+   "got": "flags ['change-not-price-minus-previous-close', 'stale-quote'], rejects 0, step 5 ran: True",
+   "passed": true
+  },
+  {
+   "check": "break: an old trading day is flagged as stale",
+   "expected": "flag stale-quote",
+   "got": "flags ['stale-quote'], rejects 0, step 5 ran: True",
+   "passed": true
+  },
+  {
+   "check": "break: sheet rows that disagree on Portfolio_Value are flagged",
+   "expected": "flag portfolio-value-differs-between-rows",
+   "got": "flags ['portfolio-value-differs-between-rows', 'position-over-100-percent', 'stale-quote'], rejects 0, step 5 ran: True",
+   "passed": true
+  },
+  {
+   "check": "break: a changed volatility constant in the port (252 -> 250) is caught by the Node parity check",
+   "expected": "exit 1 with differences",
+   "got": "exit 1",
+   "passed": true
+  },
+  {
+   "check": "break: a changed risk increment in the port (+40 -> +45) is caught by the Node parity check",
+   "expected": "exit 1 with differences",
+   "got": "exit 1",
+   "passed": true
+  },
+  {
+   "check": "break: a changed alert threshold in the port (70 -> 71) is caught by the Node parity check",
+   "expected": "exit 1 with differences",
+   "got": "exit 1",
+   "passed": true
+  },
+  {
+   "check": "break: step 6 refuses an envelope that approves live calls and writes nothing",
+   "expected": "exit 2",
+   "got": "exit 2",
+   "passed": true
+  },
+  {
+   "check": "break: step 6 refuses when step 2's SHA-256 is not the manifest's",
+   "expected": "exit 2",
+   "got": "exit 2",
+   "passed": true
+  },
+  {
+   "check": "break: gate 1 fails on an empty tree",
+   "expected": "exit 1",
+   "got": "exit 1",
+   "passed": true
+  },
+  {
+   "check": "break: gate 2 fails on an empty tree",
+   "expected": "exit 1",
+   "got": "exit 1",
+   "passed": true
+  },
+  {
+   "check": "break: gate 3 fails on an empty tree",
+   "expected": "exit 1",
+   "got": "exit 1",
+   "passed": true
+  },
+  {
+   "check": "break: gate 4 fails on an empty tree",
+   "expected": "exit 1",
+   "got": "exit 1",
+   "passed": true
+  },
+  {
+   "check": "break: gate 5 fails on an empty tree",
+   "expected": "exit 1",
+   "got": "exit 1",
+   "passed": true
+  },
+  {
+   "check": "break: gate 6 fails on an empty tree",
+   "expected": "exit 1",
+   "got": "exit 1",
+   "passed": true
+  },
+  {
+   "check": "break: gate 5 fails when a log records a live call and no approval record exists",
+   "expected": "exit 1",
+   "got": "exit 1",
+   "passed": true
+  },
+  {
+   "check": "break: gate 3 fails on a corrupt JSON file beside valid ones",
+   "expected": "exit 1",
+   "got": "exit 1",
+   "passed": true
+  }
+ ]
+}

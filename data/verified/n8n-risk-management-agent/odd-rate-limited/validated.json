@@ -1,0 +1,20 @@
+{
+ "recipe": "n8n-risk-management-agent",
+ "set": "odd-rate-limited",
+ "record_count": 5,
+ "required_fields_present": false,
+ "missing_fields": [
+  "quotes[1].Global Quote"
+ ],
+ "parse_errors": [],
+ "schema_version": "n8n-risk-management-agent.inputs.v1",
+ "promoted_count": 0,
+ "rejected_count": 1,
+ "rejects": [
+  {
+   "where": "quotes[1]",
+   "reason": "no Global Quote object (the shape of a rate-limit or error reply)"
+  }
+ ],
+ "document": null
+}

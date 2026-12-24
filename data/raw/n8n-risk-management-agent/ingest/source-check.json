@@ -1,0 +1,100 @@
+{
+ "recipe": "n8n-risk-management-agent",
+ "workflow": "data/mycroft-main/n8n-workflows/originals/n8n_Workflows/Risk_Management_Agent/Json_code.json",
+ "mode": "sample",
+ "approval_record": null,
+ "nodes": [
+  {
+   "node": "Manual Trigger",
+   "type": "n8n-nodes-base.manualTrigger",
+   "role": "trigger: a person clicks run",
+   "status": "skipped",
+   "reason": "no click in sample mode; the run envelope stands in for it",
+   "credential_placeholders": [],
+   "approval_record_present": false
+  },
+  {
+   "node": "Get Portfolio from Sheets",
+   "type": "n8n-nodes-base.googleSheets",
+   "role": "source: reads the Portfolio sheet of a Google Sheet",
+   "status": "approval-required",
+   "reason": "a read of an external sheet; sample mode reads 12 frozen portfolio documents instead",
+   "credential_placeholders": [
+    "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+    "YOUR_GOOGLE_SHEET_ID"
+   ],
+   "approval_record_present": false
+  },
+  {
+   "node": "Fetch Live Prices",
+   "type": "n8n-nodes-base.httpRequest",
+   "role": "source: one Alpha Vantage GLOBAL_QUOTE call per portfolio row",
+   "status": "approval-required",
+   "reason": "a live network call that needs an API key; sample mode reads frozen quote responses instead",
+   "credential_placeholders": [
+    "YOUR_ALPHA_VANTAGE_KEY"
+   ],
+   "approval_record_present": false
+  },
+  {
+   "node": "Calculate Advanced Risk",
+   "type": "n8n-nodes-base.code",
+   "role": "calculation: position share, unrealized profit and loss, volatility from the day's change, stop-loss, risk score, action",
+   "status": "available",
+   "reason": "local code, no source; run as a Python port in step 5 and checked against the original in Node",
+   "credential_placeholders": [],
+   "approval_record_present": false
+  },
+  {
+   "node": "Prepare for LLM",
+   "type": "n8n-nodes-base.code",
+   "role": "calculation: builds the summary the model is asked about",
+   "status": "available",
+   "reason": "local code; run as a port in step 5",
+   "credential_placeholders": [],
+   "approval_record_present": false
+  },
+  {
+   "node": "Call Groq API",
+   "type": "n8n-nodes-base.httpRequest",
+   "role": "source: a chat-completion call to a hosted model",
+   "status": "approval-required",
+   "reason": "a model call over the network with an API key; declined, so Format Report uses its own fallback text",
+   "credential_placeholders": [
+    "YOUR_GROQ_API_KEY"
+   ],
+   "approval_record_present": false
+  },
+  {
+   "node": "Format Report",
+   "type": "n8n-nodes-base.code",
+   "role": "calculation: alert level and the report row",
+   "status": "available",
+   "reason": "local code; run as a port in step 5",
+   "credential_placeholders": [],
+   "approval_record_present": false
+  },
+  {
+   "node": "Log to Sheets",
+   "type": "n8n-nodes-base.googleSheets",
+   "role": "sink: appends the report row to a Google Sheet",
+   "status": "approval-required",
+   "reason": "an external write; declined (no_write), whatever the approval state",
+   "credential_placeholders": [
+    "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+    "YOUR_GOOGLE_SHEET_ID",
+    "YOUR_SHEET_GID"
+   ],
+   "approval_record_present": false
+  }
+ ],
+ "step1": {
+  "found": true,
+  "file": "logs/n8n-risk-management-agent-provenance-2026-12-24.json",
+  "readable": true,
+  "result": "passed",
+  "checked_at": "2026-12-24T00:00:00Z",
+  "approval_state": "none: no approval record exists, so no live call, external write or model call may run"
+ },
+ "problems": []
+}
