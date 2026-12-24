@@ -1,0 +1,487 @@
+{
+ "recipe": "n8n-risk-management-agent",
+ "set": "odd-zero-portfolio",
+ "input_path": "data/verified/n8n-risk-management-agent/odd-zero-portfolio/validated.json",
+ "model_call": "declined: Format Report used its own fallback",
+ "stopped": false,
+ "stop": null,
+ "item_count": 5,
+ "items": [
+  {
+   "risk": {
+    "ticker": "NVDA",
+    "timestamp": "2026-12-24T00:00:00.000Z",
+    "metrics": {
+     "shares": 50.0,
+     "avg_cost": "450.00",
+     "current_price": "504.56",
+     "position_value": "25228.13",
+     "position_percent": "Infinity",
+     "portfolio_value": 0.0
+    },
+    "performance": {
+     "unrealized_pl": "2728.13",
+     "unrealized_pl_percent": "12.13",
+     "daily_change": 6.5625,
+     "volatility": "20.65"
+    },
+    "risk": {
+     "risk_score": 40,
+     "risk_factors": [
+      "Position severely oversized"
+     ],
+     "stop_loss_price": "406.57",
+     "trailing_stop_price": "464.20",
+     "max_position_percent": 5
+    },
+    "recommendation": {
+     "action": "TRIM 50%",
+     "urgency": "MEDIUM",
+     "rationale": "Position severely oversized"
+    }
+   },
+   "llm_input": {
+    "original_data": {
+     "ticker": "NVDA",
+     "timestamp": "2026-12-24T00:00:00.000Z",
+     "metrics": {
+      "shares": 50.0,
+      "avg_cost": "450.00",
+      "current_price": "504.56",
+      "position_value": "25228.13",
+      "position_percent": "Infinity",
+      "portfolio_value": 0.0
+     },
+     "performance": {
+      "unrealized_pl": "2728.13",
+      "unrealized_pl_percent": "12.13",
+      "daily_change": 6.5625,
+      "volatility": "20.65"
+     },
+     "risk": {
+      "risk_score": 40,
+      "risk_factors": [
+       "Position severely oversized"
+      ],
+      "stop_loss_price": "406.57",
+      "trailing_stop_price": "464.20",
+      "max_position_percent": 5
+     },
+     "recommendation": {
+      "action": "TRIM 50%",
+      "urgency": "MEDIUM",
+      "rationale": "Position severely oversized"
+     }
+    },
+    "risk_summary": {
+     "ticker": "NVDA",
+     "risk_score": 40,
+     "current_price": "504.56",
+     "unrealized_pl_percent": "12.13",
+     "volatility": "20.65",
+     "risk_factors": "Position severely oversized",
+     "recommended_action": "TRIM 50%",
+     "urgency": "MEDIUM"
+    }
+   },
+   "report": {
+    "timestamp": "2026-12-24T00:00:00.000Z",
+    "ticker": "NVDA",
+    "risk_score": 40,
+    "alert_level": "WARNING",
+    "current_price": "504.56",
+    "position_value": "25228.13",
+    "unrealized_pl": "2728.13",
+    "risk_factors": "Position severely oversized",
+    "action": "TRIM 50%",
+    "urgency": "MEDIUM",
+    "position_percent": "Infinity",
+    "stop_loss_price": "406.57",
+    "volatility": "20.65",
+    "ai_analysis": "Analysis pending"
+   }
+  },
+  {
+   "risk": {
+    "ticker": "MSFT",
+    "timestamp": "2026-12-24T00:00:00.000Z",
+    "metrics": {
+     "shares": 30.0,
+     "avg_cost": "350.00",
+     "current_price": "412.00",
+     "position_value": "12360.00",
+     "position_percent": "Infinity",
+     "portfolio_value": 0.0
+    },
+    "performance": {
+     "unrealized_pl": "1860.00",
+     "unrealized_pl_percent": "17.71",
+     "daily_change": 2.5,
+     "volatility": "9.63"
+    },
+    "risk": {
+     "risk_score": 40,
+     "risk_factors": [
+      "Position severely oversized"
+     ],
+     "stop_loss_price": "319.30",
+     "trailing_stop_price": "379.04",
+     "max_position_percent": 5
+    },
+    "recommendation": {
+     "action": "TRIM 50%",
+     "urgency": "MEDIUM",
+     "rationale": "Position severely oversized"
+    }
+   },
+   "llm_input": {
+    "original_data": {
+     "ticker": "MSFT",
+     "timestamp": "2026-12-24T00:00:00.000Z",
+     "metrics": {
+      "shares": 30.0,
+      "avg_cost": "350.00",
+      "current_price": "412.00",
+      "position_value": "12360.00",
+      "position_percent": "Infinity",
+      "portfolio_value": 0.0
+     },
+     "performance": {
+      "unrealized_pl": "1860.00",
+      "unrealized_pl_percent": "17.71",
+      "daily_change": 2.5,
+      "volatility": "9.63"
+     },
+     "risk": {
+      "risk_score": 40,
+      "risk_factors": [
+       "Position severely oversized"
+      ],
+      "stop_loss_price": "319.30",
+      "trailing_stop_price": "379.04",
+      "max_position_percent": 5
+     },
+     "recommendation": {
+      "action": "TRIM 50%",
+      "urgency": "MEDIUM",
+      "rationale": "Position severely oversized"
+     }
+    },
+    "risk_summary": {
+     "ticker": "MSFT",
+     "risk_score": 40,
+     "current_price": "412.00",
+     "unrealized_pl_percent": "17.71",
+     "volatility": "9.63",
+     "risk_factors": "Position severely oversized",
+     "recommended_action": "TRIM 50%",
+     "urgency": "MEDIUM"
+    }
+   },
+   "report": {
+    "timestamp": "2026-12-24T00:00:00.000Z",
+    "ticker": "MSFT",
+    "risk_score": 40,
+    "alert_level": "WARNING",
+    "current_price": "412.00",
+    "position_value": "12360.00",
+    "unrealized_pl": "1860.00",
+    "risk_factors": "Position severely oversized",
+    "action": "TRIM 50%",
+    "urgency": "MEDIUM",
+    "position_percent": "Infinity",
+    "stop_loss_price": "319.30",
+    "volatility": "9.63",
+    "ai_analysis": "Analysis pending"
+   }
+  },
+  {
+   "risk": {
+    "ticker": "GOOGL",
+    "timestamp": "2026-12-24T00:00:00.000Z",
+    "metrics": {
+     "shares": 40.0,
+     "avg_cost": "140.00",
+     "current_price": "166.00",
+     "position_value": "6640.00",
+     "position_percent": "Infinity",
+     "portfolio_value": 0.0
+    },
+    "performance": {
+     "unrealized_pl": "1040.00",
+     "unrealized_pl_percent": "18.57",
+     "daily_change": 0.0,
+     "volatility": "0.00"
+    },
+    "risk": {
+     "risk_score": 40,
+     "risk_factors": [
+      "Position severely oversized"
+     ],
+     "stop_loss_price": "128.80",
+     "trailing_stop_price": "152.72",
+     "max_position_percent": 5
+    },
+    "recommendation": {
+     "action": "TRIM 50%",
+     "urgency": "MEDIUM",
+     "rationale": "Position severely oversized"
+    }
+   },
+   "llm_input": {
+    "original_data": {
+     "ticker": "GOOGL",
+     "timestamp": "2026-12-24T00:00:00.000Z",
+     "metrics": {
+      "shares": 40.0,
+      "avg_cost": "140.00",
+      "current_price": "166.00",
+      "position_value": "6640.00",
+      "position_percent": "Infinity",
+      "portfolio_value": 0.0
+     },
+     "performance": {
+      "unrealized_pl": "1040.00",
+      "unrealized_pl_percent": "18.57",
+      "daily_change": 0.0,
+      "volatility": "0.00"
+     },
+     "risk": {
+      "risk_score": 40,
+      "risk_factors": [
+       "Position severely oversized"
+      ],
+      "stop_loss_price": "128.80",
+      "trailing_stop_price": "152.72",
+      "max_position_percent": 5
+     },
+     "recommendation": {
+      "action": "TRIM 50%",
+      "urgency": "MEDIUM",
+      "rationale": "Position severely oversized"
+     }
+    },
+    "risk_summary": {
+     "ticker": "GOOGL",
+     "risk_score": 40,
+     "current_price": "166.00",
+     "unrealized_pl_percent": "18.57",
+     "volatility": "0.00",
+     "risk_factors": "Position severely oversized",
+     "recommended_action": "TRIM 50%",
+     "urgency": "MEDIUM"
+    }
+   },
+   "report": {
+    "timestamp": "2026-12-24T00:00:00.000Z",
+    "ticker": "GOOGL",
+    "risk_score": 40,
+    "alert_level": "WARNING",
+    "current_price": "166.00",
+    "position_value": "6640.00",
+    "unrealized_pl": "1040.00",
+    "risk_factors": "Position severely oversized",
+    "action": "TRIM 50%",
+    "urgency": "MEDIUM",
+    "position_percent": "Infinity",
+    "stop_loss_price": "128.80",
+    "volatility": "0.00",
+    "ai_analysis": "Analysis pending"
+   }
+  },
+  {
+   "risk": {
+    "ticker": "META",
+    "timestamp": "2026-12-24T00:00:00.000Z",
+    "metrics": {
+     "shares": 25.0,
+     "avg_cost": "320.00",
+     "current_price": "590.00",
+     "position_value": "14750.00",
+     "position_percent": "Infinity",
+     "portfolio_value": 0.0
+    },
+    "performance": {
+     "unrealized_pl": "6750.00",
+     "unrealized_pl_percent": "84.38",
+     "daily_change": 0.0,
+     "volatility": "0.00"
+    },
+    "risk": {
+     "risk_score": 45,
+     "risk_factors": [
+      "Position severely oversized",
+      "Strong gains - monitor closely"
+     ],
+     "stop_loss_price": "294.40",
+     "trailing_stop_price": "542.80",
+     "max_position_percent": 5
+    },
+    "recommendation": {
+     "action": "TRIM 50%",
+     "urgency": "MEDIUM",
+     "rationale": "Position severely oversized; Strong gains - monitor closely"
+    }
+   },
+   "llm_input": {
+    "original_data": {
+     "ticker": "META",
+     "timestamp": "2026-12-24T00:00:00.000Z",
+     "metrics": {
+      "shares": 25.0,
+      "avg_cost": "320.00",
+      "current_price": "590.00",
+      "position_value": "14750.00",
+      "position_percent": "Infinity",
+      "portfolio_value": 0.0
+     },
+     "performance": {
+      "unrealized_pl": "6750.00",
+      "unrealized_pl_percent": "84.38",
+      "daily_change": 0.0,
+      "volatility": "0.00"
+     },
+     "risk": {
+      "risk_score": 45,
+      "risk_factors": [
+       "Position severely oversized",
+       "Strong gains - monitor closely"
+      ],
+      "stop_loss_price": "294.40",
+      "trailing_stop_price": "542.80",
+      "max_position_percent": 5
+     },
+     "recommendation": {
+      "action": "TRIM 50%",
+      "urgency": "MEDIUM",
+      "rationale": "Position severely oversized; Strong gains - monitor closely"
+     }
+    },
+    "risk_summary": {
+     "ticker": "META",
+     "risk_score": 45,
+     "current_price": "590.00",
+     "unrealized_pl_percent": "84.38",
+     "volatility": "0.00",
+     "risk_factors": "Position severely oversized, Strong gains - monitor closely",
+     "recommended_action": "TRIM 50%",
+     "urgency": "MEDIUM"
+    }
+   },
+   "report": {
+    "timestamp": "2026-12-24T00:00:00.000Z",
+    "ticker": "META",
+    "risk_score": 45,
+    "alert_level": "WARNING",
+    "current_price": "590.00",
+    "position_value": "14750.00",
+    "unrealized_pl": "6750.00",
+    "risk_factors": "Position severely oversized, Strong gains - monitor closely",
+    "action": "TRIM 50%",
+    "urgency": "MEDIUM",
+    "position_percent": "Infinity",
+    "stop_loss_price": "294.40",
+    "volatility": "0.00",
+    "ai_analysis": "Analysis pending"
+   }
+  },
+  {
+   "risk": {
+    "ticker": "AMD",
+    "timestamp": "2026-12-24T00:00:00.000Z",
+    "metrics": {
+     "shares": 60.0,
+     "avg_cost": "120.00",
+     "current_price": "102.00",
+     "position_value": "6120.00",
+     "position_percent": "Infinity",
+     "portfolio_value": 0.0
+    },
+    "performance": {
+     "unrealized_pl": "-1080.00",
+     "unrealized_pl_percent": "-15.00",
+     "daily_change": -2.25,
+     "volatility": "35.02"
+    },
+    "risk": {
+     "risk_score": 105,
+     "risk_factors": [
+      "Position severely oversized",
+      "Below stop loss",
+      "Moderate loss"
+     ],
+     "stop_loss_price": "107.04",
+     "trailing_stop_price": "93.84",
+     "max_position_percent": 5
+    },
+    "recommendation": {
+     "action": "SELL",
+     "urgency": "HIGH",
+     "rationale": "Position severely oversized; Below stop loss; Moderate loss"
+    }
+   },
+   "llm_input": {
+    "original_data": {
+     "ticker": "AMD",
+     "timestamp": "2026-12-24T00:00:00.000Z",
+     "metrics": {
+      "shares": 60.0,
+      "avg_cost": "120.00",
+      "current_price": "102.00",
+      "position_value": "6120.00",
+      "position_percent": "Infinity",
+      "portfolio_value": 0.0
+     },
+     "performance": {
+      "unrealized_pl": "-1080.00",
+      "unrealized_pl_percent": "-15.00",
+      "daily_change": -2.25,
+      "volatility": "35.02"
+     },
+     "risk": {
+      "risk_score": 105,
+      "risk_factors": [
+       "Position severely oversized",
+       "Below stop loss",
+       "Moderate loss"
+      ],
+      "stop_loss_price": "107.04",
+      "trailing_stop_price": "93.84",
+      "max_position_percent": 5
+     },
+     "recommendation": {
+      "action": "SELL",
+      "urgency": "HIGH",
+      "rationale": "Position severely oversized; Below stop loss; Moderate loss"
+     }
+    },
+    "risk_summary": {
+     "ticker": "AMD",
+     "risk_score": 105,
+     "current_price": "102.00",
+     "unrealized_pl_percent": "-15.00",
+     "volatility": "35.02",
+     "risk_factors": "Position severely oversized, Below stop loss, Moderate loss",
+     "recommended_action": "SELL",
+     "urgency": "HIGH"
+    }
+   },
+   "report": {
+    "timestamp": "2026-12-24T00:00:00.000Z",
+    "ticker": "AMD",
+    "risk_score": 105,
+    "alert_level": "CRITICAL",
+    "current_price": "102.00",
+    "position_value": "6120.00",
+    "unrealized_pl": "-1080.00",
+    "risk_factors": "Position severely oversized, Below stop loss, Moderate loss",
+    "action": "SELL",
+    "urgency": "HIGH",
+    "position_percent": "Infinity",
+    "stop_loss_price": "107.04",
+    "volatility": "35.02",
+    "ai_analysis": "Analysis pending"
+   }
+  }
+ ]
+}

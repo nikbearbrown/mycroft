@@ -1,0 +1,73 @@
+{
+ "recipe": "n8n-risk-management-agent",
+ "set": "quality-move",
+ "input_path": "data/verified/n8n-risk-management-agent/quality-move/validated.json",
+ "verified_records": [
+  {
+   "index": 0,
+   "ticker": "NVDA"
+  },
+  {
+   "index": 1,
+   "ticker": "MSFT"
+  },
+  {
+   "index": 2,
+   "ticker": "GOOGL"
+  },
+  {
+   "index": 3,
+   "ticker": "META"
+  },
+  {
+   "index": 4,
+   "ticker": "AMD"
+  }
+ ],
+ "record_count": 5,
+ "duplicates": [],
+ "rejects": [],
+ "flags": [
+  {
+   "flag": "stale-quote",
+   "ticker": "NVDA",
+   "evidence": "latest trading day 2026-10-09 is 76 days before the run's date 2026-12-24"
+  },
+  {
+   "flag": "stale-quote",
+   "ticker": "MSFT",
+   "evidence": "latest trading day 2026-10-09 is 76 days before the run's date 2026-12-24"
+  },
+  {
+   "flag": "stale-quote",
+   "ticker": "GOOGL",
+   "evidence": "latest trading day 2026-10-09 is 76 days before the run's date 2026-12-24"
+  },
+  {
+   "flag": "stale-quote",
+   "ticker": "META",
+   "evidence": "latest trading day 2026-10-09 is 76 days before the run's date 2026-12-24"
+  },
+  {
+   "flag": "far-from-previous-close",
+   "ticker": "AMD",
+   "evidence": "price 62.00 against previous close 104.25 (-40.5%)"
+  },
+  {
+   "flag": "stale-quote",
+   "ticker": "AMD",
+   "evidence": "latest trading day 2026-10-09 is 76 days before the run's date 2026-12-24"
+  }
+ ],
+ "quality_notes": [
+  "The rules can add up to 150 points (the largest points of each rule group: [40, 50, 30, 10, 20]), but the prompt to the model says the score is out of 100.",
+  "'Volatility' in the code is the size of one day's change divided by the price, times the square root of 252 times 100: a single day's move scaled to a year, not a measured volatility. The stop-loss width and the High volatility rule both move with it."
+ ],
+ "parameters": {
+  "far_from_previous_close_pct": 20.0,
+  "stale_quote_days": 7,
+  "positions_vs_portfolio_value_pct": 1.0,
+  "change_mismatch_abs": 0.01,
+  "note": "These thresholds are ours, a judgment, not the workflow's."
+ }
+}

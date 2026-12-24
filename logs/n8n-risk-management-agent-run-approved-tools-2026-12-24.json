@@ -1,0 +1,140 @@
+{
+ "recipe": "n8n-risk-management-agent",
+ "step": "run-approved-tools",
+ "mode": "sample",
+ "date": "2026-12-24",
+ "runs": [
+  {
+   "tool_name": "n8n-risk-management-agent-run-approved-tools (Python port of Calculate Advanced Risk, Prepare for LLM, Format Report)",
+   "input_path": "data/verified/n8n-risk-management-agent/clean/validated.json",
+   "output_path": "data/verified/n8n-risk-management-agent/clean/risk-output.json",
+   "set": "clean",
+   "action_taken": "ran three local code nodes as a port",
+   "approval_id": null,
+   "no_write_mode": true,
+   "items": 5
+  },
+  {
+   "tool_name": "n8n-risk-management-agent-run-approved-tools (Python port of Calculate Advanced Risk, Prepare for LLM, Format Report)",
+   "input_path": "data/verified/n8n-risk-management-agent/odd-duplicate-rows/validated.json",
+   "output_path": "data/verified/n8n-risk-management-agent/odd-duplicate-rows/risk-output.json",
+   "set": "odd-duplicate-rows",
+   "action_taken": "ran three local code nodes as a port",
+   "approval_id": null,
+   "no_write_mode": true,
+   "items": 6
+  },
+  {
+   "tool_name": "n8n-risk-management-agent-run-approved-tools (Python port of Calculate Advanced Risk, Prepare for LLM, Format Report)",
+   "input_path": "data/verified/n8n-risk-management-agent/odd-price-text/validated.json",
+   "output_path": "data/verified/n8n-risk-management-agent/odd-price-text/risk-output.json",
+   "set": "odd-price-text",
+   "action_taken": "ran three local code nodes as a port",
+   "approval_id": null,
+   "no_write_mode": true,
+   "items": 5
+  },
+  {
+   "tool_name": "n8n-risk-management-agent-run-approved-tools (Python port of Calculate Advanced Risk, Prepare for LLM, Format Report)",
+   "input_path": "data/verified/n8n-risk-management-agent/odd-zero-cost/validated.json",
+   "output_path": "data/verified/n8n-risk-management-agent/odd-zero-cost/risk-output.json",
+   "set": "odd-zero-cost",
+   "action_taken": "ran three local code nodes as a port",
+   "approval_id": null,
+   "no_write_mode": true,
+   "items": 5
+  },
+  {
+   "tool_name": "n8n-risk-management-agent-run-approved-tools (Python port of Calculate Advanced Risk, Prepare for LLM, Format Report)",
+   "input_path": "data/verified/n8n-risk-management-agent/odd-zero-portfolio/validated.json",
+   "output_path": "data/verified/n8n-risk-management-agent/odd-zero-portfolio/risk-output.json",
+   "set": "odd-zero-portfolio",
+   "action_taken": "ran three local code nodes as a port",
+   "approval_id": null,
+   "no_write_mode": true,
+   "items": 5
+  },
+  {
+   "tool_name": "n8n-risk-management-agent-run-approved-tools (Python port of Calculate Advanced Risk, Prepare for LLM, Format Report)",
+   "input_path": "data/verified/n8n-risk-management-agent/quality-duplicate/validated.json",
+   "output_path": "data/verified/n8n-risk-management-agent/quality-duplicate/risk-output.json",
+   "set": "quality-duplicate",
+   "action_taken": "ran three local code nodes as a port",
+   "approval_id": null,
+   "no_write_mode": true,
+   "items": 5
+  },
+  {
+   "tool_name": "n8n-risk-management-agent-run-approved-tools (Python port of Calculate Advanced Risk, Prepare for LLM, Format Report)",
+   "input_path": "data/verified/n8n-risk-management-agent/quality-far/validated.json",
+   "output_path": "data/verified/n8n-risk-management-agent/quality-far/risk-output.json",
+   "set": "quality-far",
+   "action_taken": "ran three local code nodes as a port",
+   "approval_id": null,
+   "no_write_mode": true,
+   "items": 5
+  },
+  {
+   "tool_name": "n8n-risk-management-agent-run-approved-tools (Python port of Calculate Advanced Risk, Prepare for LLM, Format Report)",
+   "input_path": "data/verified/n8n-risk-management-agent/quality-missing/validated.json",
+   "output_path": "data/verified/n8n-risk-management-agent/quality-missing/risk-output.json",
+   "set": "quality-missing",
+   "action_taken": "ran three local code nodes as a port",
+   "approval_id": null,
+   "no_write_mode": true,
+   "items": 4
+  },
+  {
+   "tool_name": "n8n-risk-management-agent-run-approved-tools (Python port of Calculate Advanced Risk, Prepare for LLM, Format Report)",
+   "input_path": "data/verified/n8n-risk-management-agent/quality-move/validated.json",
+   "output_path": "data/verified/n8n-risk-management-agent/quality-move/risk-output.json",
+   "set": "quality-move",
+   "action_taken": "ran three local code nodes as a port",
+   "approval_id": null,
+   "no_write_mode": true,
+   "items": 5
+  }
+ ],
+ "declined_handoffs": [
+  {
+   "node": "Manual Trigger",
+   "type": "trigger",
+   "reason": "starts a run by hand; the run envelope stands in for the click",
+   "executed": false,
+   "live_call_performed": false,
+   "approved_for_live_action": false
+  },
+  {
+   "node": "Get Portfolio from Sheets",
+   "type": "googleSheets read",
+   "reason": "a read of a Google Sheet (placeholder id YOUR_GOOGLE_SHEET_ID); sample mode reads the frozen portfolio rows instead",
+   "executed": false,
+   "live_call_performed": false,
+   "approved_for_live_action": false
+  },
+  {
+   "node": "Fetch Live Prices",
+   "type": "httpRequest",
+   "reason": "a live call to Alpha Vantage (placeholder key YOUR_ALPHA_VANTAGE_KEY); sample mode reads frozen quote responses instead",
+   "executed": false,
+   "live_call_performed": false,
+   "approved_for_live_action": false
+  },
+  {
+   "node": "Call Groq API",
+   "type": "httpRequest",
+   "reason": "a model call to api.groq.com (placeholder key YOUR_GROQ_API_KEY); declined, so Format Report uses its own fallback",
+   "executed": false,
+   "live_call_performed": false,
+   "approved_for_live_action": false
+  },
+  {
+   "node": "Log to Sheets",
+   "type": "googleSheets append",
+   "reason": "an external write to a Google Sheet; declined (no_write)",
+   "executed": false,
+   "live_call_performed": false,
+   "approved_for_live_action": false
+  }
+ ]
+}

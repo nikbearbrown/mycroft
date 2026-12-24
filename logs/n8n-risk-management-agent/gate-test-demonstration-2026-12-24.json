@@ -1,0 +1,73 @@
+{
+ "recipe": "n8n-risk-management-agent",
+ "date": "2026-12-24",
+ "note": "Scratch trees only; nothing under this repository's data, logs or reports is touched. ripgrep stand-in used for rg (see the script's header).",
+ "gates": [
+  {
+   "gate": 1,
+   "name": "Source gate",
+   "recipe_test": "test -f \"recipes/n8n-risk-management-agent.md\" && rg -n \"\\[TODO: DEFINE]\" \"recipes/n8n-risk-management-agent.md\" || true",
+   "scratch_tree": "no recipe file and no workflow at all",
+   "recipe_test_exit": 0,
+   "recipe_test_output": "",
+   "recipe_test_verdict": "passes (exit 0)",
+   "this_script_passes": false,
+   "finding": "the recipe's test exits 0 although the gate's condition is broken: it cannot fail here"
+  },
+  {
+   "gate": 2,
+   "name": "Scope gate",
+   "recipe_test": "python3 -m json.tool data/raw/n8n-risk-management-agent/run-envelope.json",
+   "scratch_tree": "a run envelope that declares live mode and approves live calls, with no approval record",
+   "recipe_test_exit": 0,
+   "recipe_test_output": "{\n    \"mode\": \"live\",\n    \"live_calls_approved\": true,\n    \"as_of\": \"2026-12-24T00:00:00Z\"\n}",
+   "recipe_test_verdict": "passes (exit 0)",
+   "this_script_passes": false,
+   "finding": "the recipe's test exits 0 although the gate's condition is broken: it cannot fail here"
+  },
+  {
+   "gate": 3,
+   "name": "Data-shape gate",
+   "recipe_test": "find data/raw/n8n-risk-management-agent data/verified/n8n-risk-management-agent -name \"*.json\" -print -exec python3 -m json.tool {} \\;",
+   "scratch_tree": "one raw JSON file that is not valid JSON, beside a valid one in each folder the test searches",
+   "recipe_test_exit": 0,
+   "recipe_test_output": "data/raw/n8n-risk-management-agent/ok.json\n{}\ndata/raw/n8n-risk-management-agent/broken.json\ndata/verified/n8n-risk-management-agent/ok.json\n{}\nExpecting property name enclosed in double quotes: line ",
+   "recipe_test_verdict": "passes (exit 0)",
+   "this_script_passes": false,
+   "finding": "the recipe's test exits 0 although the gate's condition is broken: it cannot fail here"
+  },
+  {
+   "gate": 4,
+   "name": "Script-readiness gate",
+   "recipe_test": "test -f scripts/ingest/n8n-risk-management-agent-ingest-inputs.py || rg --fixed-strings \"[TODO: DEV]\" \"recipes/n8n-risk-management-agent.md\"",
+   "scratch_tree": "no step script exists, and the recipe's step-level [TODO: DEV] markers are gone (only the gate's own test text still contains the string)",
+   "recipe_test_exit": 0,
+   "recipe_test_output": "4. Script-readiness gate: Every step script exists or is represented by a typed development TODO. Test: `test -f scripts/ingest/n8n-risk-management-agent-ingest-inputs.py || rg --fixed-strings \"[TODO:",
+   "recipe_test_verdict": "passes (exit 0)",
+   "this_script_passes": false,
+   "finding": "the recipe's test exits 0 although the gate's condition is broken: it cannot fail here"
+  },
+  {
+   "gate": 5,
+   "name": "Approval gate",
+   "recipe_test": "test -f logs/gate-decisions/n8n-risk-management-agent-approval.json || rg --fixed-strings \"[TODO: APPROVE]\" \"recipes/n8n-risk-management-agent.md\"",
+   "scratch_tree": "a log that records a live call, no approval record, and no [TODO: APPROVE] marker left except inside the gate's own test text",
+   "recipe_test_exit": 0,
+   "recipe_test_output": "5. Approval gate: Live network calls, external writes, credentials, production databases, emails, dashboards, publishing, or model calls with sensitive data require an approval record. Test: `test -f ",
+   "recipe_test_verdict": "passes (exit 0)",
+   "this_script_passes": false,
+   "finding": "the recipe's test exits 0 although the gate's condition is broken: it cannot fail here"
+  },
+  {
+   "gate": 6,
+   "name": "Report gate",
+   "recipe_test": "test -f logs/n8n-risk-management-agent-[DATE].json && test -f reports/generated/n8n-risk-management-agent-[DATE].md",
+   "scratch_tree": "every report and log present under the run's date (nothing is missing)",
+   "recipe_test_exit": 1,
+   "recipe_test_output": "",
+   "recipe_test_verdict": "fails (exit 1)",
+   "this_script_passes": true,
+   "finding": "the recipe's test fails although every file the gate asks about is present: it cannot pass"
+  }
+ ]
+}
