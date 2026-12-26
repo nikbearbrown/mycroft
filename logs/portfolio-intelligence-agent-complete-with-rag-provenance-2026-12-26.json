@@ -1,0 +1,19 @@
+{
+ "recipe": "portfolio-intelligence-agent-complete-with-rag",
+ "workflow": "data/mycroft-main/n8n-workflows/originals/n8n_Workflows/Portfolio_Intelligence_Agent/Portfolio Intelligence Agent - Complete with RAG.json",
+ "exists": true,
+ "parsed_ok": true,
+ "node_table_match": true,
+ "checked_at": "2026-12-26T00:00:00Z",
+ "approval_state": "none",
+ "live_call_performed": false,
+ "sha256": "6e34b70a6f1b6dae7f438abf5ebeae0b7e0b752513094947307398e5a3aad5cf",
+ "node_count": 23,
+ "in_workflow_not_in_recipe": [],
+ "in_recipe_not_in_workflow": [],
+ "hardcoded_values": {
+  "email_addresses": 0,
+  "local_user_file_paths": 6,
+  "bearer_token_present": false
+ }
+}

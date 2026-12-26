@@ -1,0 +1,74 @@
+{
+ "passed": 17,
+ "total": 17,
+ "results": [
+  {
+   "test": "toFixed rounds 0.125 up, as JavaScript does",
+   "passed": true
+  },
+  {
+   "test": "parseFloat reads a leading number and gives NaN for text",
+   "passed": true
+  },
+  {
+   "test": "clean-week: a return is computed",
+   "passed": true
+  },
+  {
+   "test": "clean-week: the email still shows 0.00",
+   "passed": true
+  },
+  {
+   "test": "clean-week: history loaded but none analysed",
+   "passed": true
+  },
+  {
+   "test": "clean-week: notes retrieved, rag_used false",
+   "passed": true
+  },
+  {
+   "test": "a failed fetch lowers the total",
+   "passed": true
+  },
+  {
+   "test": "no prices at all stops the run",
+   "passed": true
+  },
+  {
+   "test": "reach test reports a change when the request does carry prices and notes",
+   "passed": true
+  },
+  {
+   "test": "all six gates pass on the repository",
+   "passed": true
+  },
+  {
+   "test": "every gate fails on an empty tree",
+   "passed": true
+  },
+  {
+   "test": "break: a changed sample file is rejected",
+   "passed": true
+  },
+  {
+   "test": "break: a live-mode envelope is refused",
+   "passed": true
+  },
+  {
+   "test": "break: a node missing from the recipe table fails provenance",
+   "passed": true
+  },
+  {
+   "test": "break: a changed rule in the port is caught by parity",
+   "passed": true
+  },
+  {
+   "test": "break: a live call in the step 5 log fails gate 5",
+   "passed": true
+  },
+  {
+   "test": "break: a missing report fails gate 6",
+   "passed": true
+  }
+ ]
+}

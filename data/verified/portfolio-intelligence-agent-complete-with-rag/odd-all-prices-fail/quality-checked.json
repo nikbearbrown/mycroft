@@ -1,0 +1,36 @@
+{
+ "recipe": "portfolio-intelligence-agent-complete-with-rag",
+ "set": "odd-all-prices-fail",
+ "verified_records": [],
+ "record_count": 0,
+ "duplicates": [],
+ "rejects": [
+  {
+   "ticker": "QNTA",
+   "reason": "no usable price; the workflow leaves this holding out of the total"
+  },
+  {
+   "ticker": "BRVL",
+   "reason": "no usable price; the workflow leaves this holding out of the total"
+  },
+  {
+   "ticker": "HLDX",
+   "reason": "no usable price; the workflow leaves this holding out of the total"
+  },
+  {
+   "ticker": "ORBN",
+   "reason": "no usable price; the workflow leaves this holding out of the total"
+  },
+  {
+   "ticker": "MSHP",
+   "reason": "no usable price; the workflow leaves this holding out of the total"
+  }
+ ],
+ "flags": [
+  {
+   "flag": "holding_left_out_of_total",
+   "detail": "QNTA, BRVL, HLDX, ORBN, MSHP"
+  }
+ ],
+ "quality_notes": "Flags describe the input. They are not a judgement about any security."
+}

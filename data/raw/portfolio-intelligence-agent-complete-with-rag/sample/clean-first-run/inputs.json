@@ -1,0 +1,91 @@
+{
+ "label": "INVENTED SAMPLE DATA. Not market data, not a real portfolio, not advice.",
+ "holdings": [
+  {
+   "ticker": "QNTA",
+   "quantity": 10,
+   "sector": "Chips"
+  },
+  {
+   "ticker": "BRVL",
+   "quantity": 15,
+   "sector": "Cloud"
+  },
+  {
+   "ticker": "HLDX",
+   "quantity": 8,
+   "sector": "Tooling"
+  },
+  {
+   "ticker": "ORBN",
+   "quantity": 12,
+   "sector": "Chips"
+  },
+  {
+   "ticker": "MSHP",
+   "quantity": 6,
+   "sector": "Models"
+  }
+ ],
+ "quotes": {
+  "QNTA": {
+   "chart": {
+    "result": [
+     {
+      "meta": {
+       "regularMarketPrice": 188.4
+      }
+     }
+    ]
+   }
+  },
+  "BRVL": {
+   "chart": {
+    "result": [
+     {
+      "meta": {
+       "regularMarketPrice": 402.15
+      }
+     }
+    ]
+   }
+  },
+  "HLDX": {
+   "chart": {
+    "result": [
+     {
+      "meta": {
+       "regularMarketPrice": 331.0
+      }
+     }
+    ]
+   }
+  },
+  "ORBN": {
+   "chart": {
+    "result": [
+     {
+      "meta": {
+       "regularMarketPrice": 229.75
+      }
+     }
+    ]
+   }
+  },
+  "MSHP": {
+   "chart": {
+    "result": [
+     {
+      "meta": {
+       "regularMarketPrice": 618.2
+      }
+     }
+    ]
+   }
+  }
+ },
+ "portfolio_history_csv": "date,ticker,quantity,price,value,weight,sector\n",
+ "daily_summaries_csv": "date,total_value,daily_return,top_holding,top_holding_weight,ai_summary\n",
+ "knowledge_base_csv": "id,date,category,content,relevance_score\n1,2026-12-20,pattern,\"Invented note: QNTA has moved more than the other four names\",high\n2,2026-12-20,risk_tolerance,\"Invented note: the reader reviews any fall larger than 10 percent\",high\n3,2026-12-20,concentration_risk,\"Invented note: a single position above 35 percent is reviewed for concentration\",high\n4,2026-12-20,user_preference,\"Invented note: the reader prefers short notes about risk\",high\n5,2026-12-20,observation,\"Invented note: BRVL weight has drifted upward\",medium\n6,2026-12-20,recovery_pattern,\"Invented note: recovery from a drawdown is watched for five days\",medium\n7,2026-12-20,sector_insight,\"Invented note: two of five names are in one sector\",medium\n8,2026-12-20,correlation,\"Invented note: the five names tend to move together\",low\n",
+ "model_reply": "Invented recorded reply: without portfolio details, only general points can be offered."
+}

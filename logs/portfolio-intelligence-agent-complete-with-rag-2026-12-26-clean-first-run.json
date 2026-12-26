@@ -1,0 +1,36 @@
+{
+ "workflow": "portfolio-intelligence-agent-complete-with-rag",
+ "run_id": "2026-12-26-clean-first-run",
+ "mode": "sample",
+ "steps_completed": 6,
+ "records_seen": 5,
+ "rejects": [],
+ "duplicates": [],
+ "flags": [
+  "no_previous_day"
+ ],
+ "stop_conditions": [
+  "hardcoded local file paths in the workflow export (recipe stop condition 1)"
+ ],
+ "todo_items": [
+  "[TODO: APPROVE] live quote calls, the model call, the email and the file appends stay declined",
+  "[TODO: DEFINE] which data the model request should carry",
+  "[TODO: DEFINE] which node owns the daily return, and where it reads yesterday's value",
+  "[TODO: DEFINE] what a failed price fetch should do to the total"
+ ],
+ "source_files": [
+  "data/mycroft-main/n8n-workflows/originals/n8n_Workflows/Portfolio_Intelligence_Agent/Portfolio Intelligence Agent - Complete with RAG.json",
+  "data/raw/portfolio-intelligence-agent-complete-with-rag/sample/clean-first-run/inputs.json"
+ ],
+ "gate_decisions": "none recorded by a person",
+ "generated_at": "2026-12-26T00:00:00Z",
+ "raw_output_paths": [
+  "data/raw/portfolio-intelligence-agent-complete-with-rag/ingest/clean-first-run/ingested.json"
+ ],
+ "verified_output_paths": [
+  "data/verified/portfolio-intelligence-agent-complete-with-rag/clean-first-run/validated.json",
+  "data/verified/portfolio-intelligence-agent-complete-with-rag/clean-first-run/quality-checked.json",
+  "data/verified/portfolio-intelligence-agent-complete-with-rag/clean-first-run/run-output.json"
+ ],
+ "report_path": "reports/generated/portfolio-intelligence-agent-complete-with-rag-2026-12-26-clean-first-run.md"
+}
