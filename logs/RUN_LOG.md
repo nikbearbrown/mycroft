@@ -409,3 +409,47 @@
 - **Schedule:** Windows Task Scheduler task "AI Debt Tracker daily", daily at 09:00, runs late if the machine was off (StartWhenAvailable), at most 3 hours, one instance at a time, as the logged-in user. First scheduled run 2026-12-19 09:00.
 - **Tested:** by hand (exit 0, 66 s) and once through the scheduler (last result 0): notes data up to date (2026_11); 25 companies, 0 to run, 25 carried over; the live report regraded; Ollama stopped after both.
 - **Not changed:** v2's frozen files; the cleared week 10 gate.
+
+## 2026-12-25 -- AI Debt Tracker: the daily job, 19 to 25 December
+
+- **Recipe:** `data/raw/AI_Debt_Tracker/DESIGN.md` §7.6; scheduled task "AI Debt Tracker daily" (`scripts/live_daily.ps1`). Read by Claude Code from the job's logs (`logs/live_daily_<date>.log` in the data folder).
+- **2026-12-19, 2026-12-20:** failed before running anything: another Ollama was already running on port 11434 without `qwen3:4b` (not the project's model directory). Nothing was written.
+- **2026-12-21 to 2026-12-25:** exit 0 each day; notes data still up to 2026_11 (December's not yet published). New filings re-ran Core Scientific (22nd), Vistra (22nd and 23rd), Marvell and Constellation Energy (23rd): 5 episodes, 0 crashes; the rest carried over. `docs/live.md` regenerated each day. Graded: 0 (8 replay episodes and 25 daily ledgers waiting).
+
+## 2026-12-25 -- AI Debt Tracker: daily job fixed for another Ollama on the machine
+
+- **Code:** `data/raw/AI_Debt_Tracker/scripts/live_daily.ps1`: if the Ollama on 11434 lacks `qwen3:4b`, the job leaves it alone, starts the project's own Ollama on a second port (`OLLAMA_JOB_PORT` in `.env`, default 11435) and points `live.py` at it through `OLLAMA_HOST` (read by `config.py`). v2's frozen files unchanged.
+- **Tested:** a model-less Ollama started on 11434 by Claude Code as a stand-in; the job used its own on 11435, `live.py daily` exit 0 (25 carried over; the freeze check passed through the second port), stopped only the Ollama it started; the stand-in stopped after. No Ollama left running.
+
+## 2026-12-25 -- AI Debt Tracker: the quarterly note for Q3 2026 (awaiting review)
+
+- **Recipe:** DESIGN.md §2 item 4, §4.2 (the human-readable note, not done in week 10). Built by Claude Code at Om Mali's request.
+- **Code:** `data/raw/AI_Debt_Tracker/scripts/quarterly_note.py` (write, check), `tests/test_quarterly_note.py` (4 tests; 218 pass).
+- **Output:** `docs/notes/2026-Q3.md` from the replay's contract 1.0 records and the grader's results: 25 of 25 AI-25 records valid; 19 graded, 6 waiting; 96 of 97 bonds found in the 9 quarters graded bond by bond; totals within 2% for 6 of 17; 9 companies' zero "due in 12 months" flagged as undercounts (bonds with no due year).
+- **Check:** `quarterly_note.py check` reads every table cell back and compares it with the records: pass. Break test (one total changed, one invented row): 3 mismatches, exit 1; restored: pass. Conformance passes.
+- **Open:** Om's review; the next-step decision (`manifests/week11_gate.json`, PENDING).
+
+## 2026-12-25 -- AI Debt Tracker: quarterly note reviewed by Om Mali
+
+- **Review (Om Mali, 2026-12-25):** Om reviewed `data/raw/AI_Debt_Tracker/docs/notes/2026-Q3.md` and found it clear.
+- **Open:** the next-step decision (A, B or C in `manifests/week11_gate.json`); the week 11 gate stays PENDING until then.
+
+## 2026-12-25 -- AI Debt Tracker: six-week extension approved by Om Mali; week 11 started
+
+- **Decision (Om Mali, 2026-12-25):** the project is extended by six weeks, weeks 11 to 16, ending 2027-01-31; the plan is in `data/raw/AI_Debt_Tracker/DESIGN.md` §11.1. The next-step choice of the week 11 gate is settled by it (step A, v3, inside the extension).
+- **Week 11 work started** (Claude Code, at Om's request): `scripts/run_week11.py episodes` -> `manifests/gen_dev.csv`: a practice set for the 75 generalisation companies from the dev window (Sep 2024 - Jun 2025), since the dev split holds only the AI-25: 300 episodes, 75 companies (L1 263, L2 4, L3 33; P19 4; none dropped). `run_week11.py run 4`: v2 as frozen on it, started (Ollama started for the run). dev.csv and test.csv unchanged; no test quarter used.
+
+## 2026-12-25 -- AI Debt Tracker: week 11, v2 measured on the non-AI practice set
+
+- **Run:** `scripts/run_week11.py run 4`: v2 as frozen (`manifests/v2_freeze.json`) on `manifests/gen_dev.csv`: 300 of 300 episodes, 0 crashes, 227.3 minutes; outputs under `$AI_DEBT_DATA/week11/gen_dev_v2/`. The Ollama started for the run was stopped after it.
+- **Grade:** `run_week11.py grade` -> `data/raw/AI_Debt_Tracker/docs/gen_dev.md` and `$AI_DEBT_DATA/week11/gen_dev_grades.json`. 249 episodes graded bond by bond: v2 L1 recall 77.2% (71.9-81.7), precision 92.3%; B0 recall 93.8%, precision 92.4%; paired v2 - B0 recall -16.6 points (-21.7 to -12.2), precision -0.1 (-2.0 to +1.8). Totals within 2%: v2 87 of 267, B0 119 of 267.
+- **Failures:** the largest class is still the opening ledger: 621 bonds in the start report never reach it. Broken down by code: rows read, none kept as bonds 257; bonds read with years, but not these 214; rows read, most kept as 'other' 86; a different report read 42; nothing read 22. 240 opening rows whose label names a coupon or notes and a due year were kept as offering, facility or other (Devon 47, O'Reilly 35, Danaher 32, QVC 30): candidates, counted by pattern.
+- **P75:** Hertz's ledgers hold securitisation series as bonds in all 4 practice episodes (7 to 17 rows each), and in 3 of the 4 without a P73 switch, so the fix must cover every opening reading. Hertz is graded L3 in this window (no bond-by-bond key), so its effect on recall and precision cannot be graded here. No other company holds such series as bonds (receivables facilities elsewhere are kept as facilities); the AI-25 dev ledgers (week 9) hold none.
+- **Fixed during the week:** the first breakdown put 579 misses under "debt table found, nothing read": the classifier looked for rows in the saved opening reading, which keeps only tables and totals. It now reads the opening ledger; the table above is the corrected one.
+- **Open:** which failure classes v3 fixes -- Om Mali (`manifests/week11_gate.json`, PENDING).
+
+## 2026-12-25 -- AI Debt Tracker: week 11 gate cleared by Om Mali; v3 fixes chosen
+
+- **Review (Om Mali, 2026-12-25):** `data/raw/AI_Debt_Tracker/docs/gen_dev.md` reviewed and found good.
+- **Decision (Om Mali, 2026-12-25):** v3's fixes for week 12: (1) keep opening rows that name a coupon or notes and a due year as bonds; (2) P75: leave securitisation and asset-backed series out at every opening reading, not only P73's switch; (3) the remaining opening misses after (1). Measured on the non-AI practice set and the AI-25 dev split only (DESIGN.md §11.1).
+- **Gate:** `manifests/week11_gate.json` CLEARED by Om Mali, 2026-12-25.

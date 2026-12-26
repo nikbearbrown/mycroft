@@ -730,6 +730,25 @@ new — the contribution record.
 **Buffer:** weeks 6 and 9 hold slack. If you're behind, drop the generalisation set to ~40 companies
 and ablations A2/A5 — never cut the grader, the frozen test split, or the point-in-time rule.
 
+## 11.1 Extension: weeks 11 to 16 (approved by Om Mali, 2026-12-25)
+
+After the ten-week plan, six more weeks, Friday to Friday, ending 31 January 2027. The rules of §11 hold: each week ends
+with a check, a commit, a worklog entry and a gate a human clears; v2 stays frozen and keeps running daily until a
+version replaces it by decision.
+
+| Week (Friday) | Build | End-of-week check | Data |
+|---|---|---|---|
+| **11 (25 Dec)** | The quarterly note (§4.2) and the daily job's Ollama fix (done). **A practice set for the non-AI companies**: the dev split holds only the AI-25, so the 75 generalisation companies get dev-window episodes (Sep 2024 – Jun 2025, `manifests/gen_dev.csv`, `scripts/run_week11.py`). v2 as frozen run on it and graded beside B0; every failure classified (§9.6), the opening misses broken down. P75 measured on it. | v2 and B0 graded on the practice set; the failure classes written (`docs/gen_dev.md`); the v3 fixes chosen from them. | Answer key and EDGAR: on disk / fetched by the ingest code |
+| **12 (1 Jan)** | v3: fix the top 2–3 causes (P75 and the opening misses), measured on the non-AI practice set and the AI-25 dev split only. The daily job moved to a frozen copy of v2 so v3's changes cannot stop it. Freeze **v3**. | v3 beats v2 on the practice set by an interval clear of zero, or the fixes are recorded as not helping; `manifests/v3_freeze.json`. | On disk |
+| **13 (8 Jan)** | v3 run **once** on the Q3 2026 replay episodes, graded beside v2, B0 and B1; the 8 waiting replay episodes graded when the December notes data appears. | v3's result recorded beside v2's, whatever it is. | On disk; December notes data expected early January |
+| **14 (15 Jan)** | Capital spending read from each report (XBRL, by code), filling *debt vs capital spending*; contract **1.1** (a new field rule is a new version). | Every record valid under 1.1; capital spending checked against the reports for 10 company-quarters. | In the notes data on disk and in each report |
+| **15 (22 Jan)** | New-bond alerts: the daily job writes a dated alert for each new bond it reads (amount, coupon, maturity, cited filing). The daily job switched to v3 if Om decides v3 won. | An alert for every new bond in the Q3 2026 replay matches the ledger. | Daily EDGAR filings |
+| **16 (29 Jan)** | The first grades of ledgers made before their report existed, for the companies that have filed (last year by 31 January: Applied Digital, Intel, Microsoft, Meta), graded from the filing's own XBRL until the January notes data appears; the Q4 2026 note for the graded companies; findings and README updated; the PR. | At least one in-advance ledger graded automatically, or a record of why none could be. | Partly: about 4 of 25 companies report by 31 January |
+
+**Risks.** v3 may not beat B0 outside the AI-25: that is a result, recorded as one. Week 16 depends on filing dates;
+the daily job grades the rest automatically after the extension. The non-AI practice set uses the same companies as the
+test split (as the AI-25 dev split does), at earlier quarters.
+
 ---
 
 # 12. Feasibility before commitment
@@ -983,3 +1002,9 @@ the A4 gap), investigators for the 53 open questions, loan facilities (capacity 
 **Week 10 gate cleared** by Om Mali on 2026-12-18 (`manifests/week10_gate.json`), after reviewing `docs/live.md`, `docs/findings.md` and `docs/demo.md`. Om's decisions: contract 1.0 frozen as proposed; the Q3 2026 replay counts as the first live episodes graded automatically (recorded as a replay; the first grade of a ledger made before its report existed is carried forward to the daily runs); the demo check is met by the fresh-data-folder run. Differences from the plan, for the record: four MCP servers, not five (the grader is a package, §6); the daily job is built but its schedule is the owner's to set; the quarterly human-readable note (§4.2) is not written. Scheduling the daily job and the PR to the main branch are the owner's.
 
 *Then (18 December 2026):* the daily job scheduled at Om Mali's request: `scripts/live_daily.ps1` (paths from `.env`; starts Ollama if it is not running, runs `live.py daily`, stops only the Ollama it started), registered as the Windows Task Scheduler task "AI Debt Tracker daily" at 9:00 each day, run late if the machine was off. Tested by hand and once through the scheduler (result 0; no new filings, all 25 companies carried over; Ollama stopped after).
+
+*After the plan (25 December 2026):* the quarterly human-readable note (§2 item 4, §4.2), not done in week 10, is built: `scripts/quarterly_note.py` writes [`docs/notes/2026-Q3.md`](docs/notes/2026-Q3.md) from the Q3 2026 replay's contract 1.0 records and the grader's results for the AI-25, and its `check` reads the note back and compares every table cell with the records (a changed or invented number fails). The daily job's first week: 19 and 20 December failed before running (another Ollama on the machine without `qwen3:4b`); 21 to 25 December ran clean and re-ran four companies on new filings. `live_daily.ps1` now starts the project's own Ollama on a second port when that happens. 4 new tests (218 pass). Week 11 gate PENDING (`manifests/week11_gate.json`): Om's review of the note and the choice of next step.
+
+*Week 11 (25 December 2026, §11.1):* the non-AI practice set is built (`manifests/gen_dev.csv`, 300 episodes from the 75 generalisation companies, dev window only) and v2 as frozen run on it: 300 of 300, 0 crashes. v2 L1 recall **77.2%** (71.9–81.7) against B0's 93.8%, paired −16.6 points (−21.7 to −12.2); precision level (92.3% vs 92.4%). The opening ledger is again the largest failure class (621 bonds); 240 opening rows that name a coupon or notes and a due year were kept as offering, facility or other. P75: Hertz holds securitisation series as bonds in all 4 practice episodes, 3 of them without a P73 switch, so v3's fix belongs at every opening reading; Hertz is graded L3 in this window, so the fix cannot be graded bond by bond here. Full report: [`docs/gen_dev.md`](docs/gen_dev.md). Week 11 gate PENDING: Om chooses the v3 fixes.
+
+**Week 11 gate cleared** by Om Mali on 2026-12-25 (`manifests/week11_gate.json`), after reviewing `docs/gen_dev.md`. v3's fixes for week 12, chosen by Om: (1) opening rows that name a coupon or notes and a due year kept as bonds; (2) P75 at every opening reading; (3) the remaining opening misses after (1).

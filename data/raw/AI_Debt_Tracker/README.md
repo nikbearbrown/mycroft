@@ -11,6 +11,8 @@ runs on local models only (Ollama on an 8 GB laptop GPU) — no paid APIs.
 
 ## Status
 
+**After the plan — 2026-12-25, awaiting review.** The daily job has run on its own since 19 December (see *The daily job*); nothing is graded yet, since the December notes data and the year-end reports have not appeared. The quarterly human-readable note is written: [`docs/notes/2026-Q3.md`](docs/notes/2026-Q3.md), every number pulled from the contract 1.0 records and checked against them by `scripts/quarterly_note.py check`. Week 11 gate PENDING (`manifests/week11_gate.json`).
+
 **Week 10 — 2026-12-18, launch; gate cleared.** Live mode is built: `scripts/live.py` runs v2 **exactly as frozen** on the newest quarter and grades each ledger automatically when the company's next report and its answer key appear. On the Q3 2026 reports, which nobody used while building v2, it was replayed at each report's filing moment for 99 companies (99 of 99, 0 crashes) and 91 are graded so far ([`docs/live.md`](docs/live.md)): L1 recall **81.4%** against carry-forward's 95.7% and regex's 98.9% (paired v2 − B0 −13.1 points, −21.8 to −5.6); on the AI-25 **99.0%** against B0's 89.7% (+9.3, +0.0 to +20.3, 9 per-bond episodes; all 10 new bonds caught, B0 none). The same picture as the test split, one quarter later. The first daily run (the AI-25 as of 18 December, predicting 31 December) waits for its reports. Signal contract **1.0** is frozen (`contracts/signals_1.0.schema.json`, the draft's rules). The launch documents are written: [`proposal.md`](proposal.md), [`system_architecture.md`](system_architecture.md), [`data_architecture.md`](data_architecture.md), [`docs/findings.md`](docs/findings.md) and [`docs/demo.md`](docs/demo.md), from `scripts/demo.py`, which anyone can re-run from a fresh clone (*Run it yourself*, below). Om Mali set the plan, delegated parts of the work to Claude Code and reviewed it; Om froze contract 1.0, accepted the replay as the first live episodes graded automatically and the fresh-folder demo run as the demo check, and cleared the week 10 gate on 2026-12-18 (`manifests/week10_gate.json`).
 
 **Week 9 — 2026-12-11, gate cleared.** The week's fixes were made and measured on dev only: P69's column half (a due year in its own column, read by code), P72 (header dates in figures), P70 (a total checked against the bonds read), P68 (a repayment capped at the loans held; a negative total withheld and flagged) and P73 (bonds taken from the annual report when the quarterly report does not list them, found by classifying the remaining failures). On the 95 dev episodes v2's L1 recall is **96.2%** against v1's 85.8% and carry-forward's 90.9% (paired v2 − B0 +5.3 points, +3.0 to +7.9), precision 93.7%, and the signal contract holds for 95 of 95 ([`docs/v2_dev.md`](docs/v2_dev.md)). These are dev numbers, where the fixes were made; the test run as v2 is the measurement. The read-only `debt_signals` MCP server answers its four tools with bounded output. Om Mali set the plan, delegated parts of the work to Claude Code and reviewed the code and the dev report; Om decided to leave a lone year in a bond's label unread and to fix P73 in v2. Om then approved the v2 freeze, and v2 ran once on the 400 test episodes ([`docs/v2_test.md`](docs/v2_test.md)): L1 recall **79.1%** against v1's 73.8% (paired +5.3 points, +2.3 to +9.0), precision 89.1% (v1 91.0%); level with carry-forward on the AI-25 (92.7%), still 16 points below it on the generalisation set. Om reviewed the test report, decided Hertz's vehicle-financing notes are out of scope (P75, for v3) and cleared the week 9 gate on 2026-12-11 (`manifests/week9_gate.json`).
@@ -20,6 +22,7 @@ runs on local models only (Ollama on an 8 GB laptop GPU) — no paid APIs.
 **Week 7 — 2026-11-27.** The tracker is frozen as **v1** (`manifests/v1_freeze.json`: 48 files hashed, the model digest, the settings; the git tag is the owner's to make) and ran the whole dev window unattended through the new batch scheduler: **95 of 95 episodes, 0 crashes, 70 minutes**, four companies at a time on one model slot, every decision made fresh. It now computes the §4.2 signals per company-quarter and for the sector, checked against a draft signal contract (`contracts/signals_v1.schema.json`): **94 of 95** company-quarter records and 12 of 12 sector records validate. The one refused record is a real defect: TeraWulf's total debt went below zero because three loan repayments were subtracted past what was owed (P68, open) — so the contract half of the week 7 check is **not met**. v1 accuracy on the 45 L1 episodes: recall **85.8%**, precision 93.8% (Week 6's agent start 90.1%, 95.5%; paired differences not shown either way); total debt within 2% on **32 of 79** (was 26). The opening-ledger reader's fixes (P62–P64) lift its recall on the same 94 reports from 89.7% to 96.8% and its total debt within 2% from 37 to 52 of 76; denominations and deal totals no longer become questions (P65); investigators now search 12 years of older filings and found 5 repaid bonds the opening ledger did not hold. A fresh held-out hand-check agrees on **5 of 5** reports, after P59 was fixed and narrowed. Om Mali set and approved each week's plan for Weeks 3 to 7, delegated parts of the work to Claude Code and reviewed it, and cleared each gate on 2026-12-05 (`logs/RUN_LOG.md`); transcriptions and labels are Claude's model judgment, reviewed by Om Mali. Weeks 1–2 gates: `manifests/week1_gate.json`, `manifests/week2_gate.json`.
 
 - [`docs/findings.md`](docs/findings.md) — what ten weeks showed: the headline, AI-25 vs the rest, what helped and what did not, the live replay, and what none of it shows.
+- [`docs/notes/2026-Q3.md`](docs/notes/2026-Q3.md) — the quarterly note on the AI-25's debt, Q3 2026: by group, who borrowed, every company, and how far to trust each number.
 - [`docs/live.md`](docs/live.md) — week 10: v2 on the Q3 2026 reports (replay) beside B0 and B1, and the daily live runs waiting for their reports.
 - [`docs/demo.md`](docs/demo.md) — one company-quarter end to end (AMD, Q3 2026), written by `scripts/demo.py`.
 - [`proposal.md`](proposal.md), [`system_architecture.md`](system_architecture.md), [`data_architecture.md`](data_architecture.md) — the launch documents.
@@ -290,7 +293,8 @@ uv run python -m ai_debt_tracker.mcp_servers.debt_signals       # the read-only 
 `scripts/live_daily.ps1` is the job Windows Task Scheduler runs once a day (task **AI Debt Tracker daily**, 9:00, and as soon as the
 machine is on if it was off then). It reads every path from `.env`, starts Ollama with `OLLAMA_MODELS` if it is not already running,
 runs `scripts/live.py daily` (new notes data → v2 on every AI-25 company with new filings → grading, `docs/live.md`), and stops only
-the Ollama it started. A day with no new filings takes about a minute. Its log is `$AI_DEBT_DATA/logs/live_daily_<date>.log`.
+the Ollama it started. If another Ollama without the project's model is already running (the desktop app, say), the job leaves it
+alone and starts its own on port 11435 (`OLLAMA_JOB_PORT` in `.env`). A day with no new filings takes about a minute. Its log is `$AI_DEBT_DATA/logs/live_daily_<date>.log`.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\live_daily.ps1      # run it by hand
@@ -313,6 +317,14 @@ uv run python scripts/live.py grade                             # every live led
 uv run python scripts/live.py daily 4                           # notes, now, grade: the job to schedule once a day
 uv run python scripts/demo.py --write                           # -> docs/demo.md
 $env:AI_DEBT_SIGNALS_RUN = "week10/live/<date>"; uv run python -m ai_debt_tracker.mcp_servers.debt_signals   # serve the live ledgers
+```
+
+## The quarterly note
+
+```powershell
+$env:PYTHONPATH = "src;scripts"
+uv run python scripts/quarterly_note.py write 2026-09-30     # -> docs/notes/2026-Q3.md, then checks it
+uv run python scripts/quarterly_note.py check 2026-09-30     # every table cell read back against the contract 1.0 records
 ```
 
 ## Reproducing the feasibility numbers (Week 0)

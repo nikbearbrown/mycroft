@@ -4,6 +4,50 @@ Newest first.
 
 ---
 
+## 2026-12-25 — Week 11: testing the agent on practice data for the other companies; gate cleared
+
+**Why.** Every fix so far was made on the AI-25 only, because the practice (dev) data held no other companies. The
+75 other companies appeared only in the final test, so v3's fixes for them had nowhere to be tried first.
+
+**What was built.** A practice set for those 75 companies from the same earlier quarters (Sep 2024 – Jun 2025):
+300 episodes, `manifests/gen_dev.csv`, made by `scripts/run_week11.py` from the answer key and EDGAR. No test quarter
+is used.
+
+**What was run.** v2, unchanged, on all 300: no crashes, about 3.8 hours. Graded beside B0 (carry the last report
+forward): v2 finds 77% of bonds, B0 94%; both are about 92% precise. So outside the AI-25, v2 is still about 17
+points below the simple baseline, as in the week 9 test.
+
+**Why it misses** (`docs/gen_dev.md`). Most misses are in the opening ledger, the bonds the company already had:
+621 bonds. In many cases the agent read the right rows but did not keep them as bonds; Devon's "5.25% due September
+15, 2024" and O'Reilly's "Senior Notes due 2026" are examples (240 such rows). Hertz's securitisation notes (P75)
+appear in all four of its practice quarters, not only where the week 9 annual-report switch applies.
+
+**Decided (Om Mali, 25 December).** The report is good; v3 fixes, in week 12: bond rows kept as bonds, Hertz-style securitisation notes left out at every opening reading, then the remaining opening misses. Week 11 gate cleared.
+
+---
+
+## 2026-12-25 — After the plan: the quarterly note and a sturdier daily job (awaiting review)
+
+**The daily job's first week.** It ran on its own from 19 to 25 December. The first two days failed before running
+anything: another Ollama was already running on the machine without the project's model. From 21 December it ran
+every morning and re-ran four companies on new filings (Core Scientific, Vistra, Marvell, Constellation Energy), with
+no crashes. Nothing is graded yet: the December notes data is not published, and the daily ledgers wait for the
+year-end reports.
+
+**Fix.** When the Ollama on the usual port lacks the model, the job now starts the project's own on a second port and
+points the tracker at it; it still stops only what it started. Tested with a model-less stand-in on the usual port.
+
+**The quarterly note** (`docs/notes/2026-Q3.md`, `scripts/quarterly_note.py`), the plan's one deliverable not done in
+week 10. A short note on the AI-25's debt for Q3 2026, every number pulled by code from the contract 1.0 records and the
+grader's results, and checked against them by reading the note back. It opens with how far to trust the numbers: 96 of
+97 bonds found where graded bond by bond, but totals within 2% for only 6 of 17, and nine zeros in "due in 12 months"
+that are undercounts (bonds read without a due year).
+
+**Open.** Om's review of the note, and the next step: a v3 round on dev (P75 and the opening ledger outside the AI-25)
+or keep v2 running and wait for the Q4 grades (`manifests/week11_gate.json`, PENDING).
+
+---
+
 ## 2026-12-18 — Week 10: live mode, the Q3 2026 replay, contract 1.0 and the launch documents; gate cleared
 
 **Live mode.** `scripts/live.py` runs v2 exactly as frozen (it refuses if a frozen file or the model digest has changed)

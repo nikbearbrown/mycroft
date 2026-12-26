@@ -1,0 +1,22 @@
+{
+ "gate": "Week 11 check (extension, DESIGN.md §11.1): the quarterly note exists and passes its check; the daily job survives another Ollama; a non-AI practice set is built, v2 and B0 graded on it, every failure classified, and the v3 fixes chosen from the classes",
+ "status": "CLEARED",
+ "cleared_by": "Om Mali",
+ "date": "2026-12-25",
+ "delegation": "Om Mali set the week's work and delegated parts of it to Claude Code (the note script and its check, the daily-job fix, the records); Om reviews it before clearing.",
+ "handoff_condition": "docs/notes/2026-Q3.md is written by scripts/quarterly_note.py from the replay's contract 1.0 records and the grader's results, and `quarterly_note.py check` passes; a deliberate change to a number fails the check; the daily job, with a model-less Ollama on port 11434, runs on its own Ollama and stops only what it started; manifests/gen_dev.csv built from the dev window only; v2 as frozen run on it and graded beside B0 with paired intervals; every failure classified in docs/gen_dev.md",
+ "measured": "Note: 25 of 25 AI-25 records, contract 1.0 valid 25 of 25; 19 graded, 6 waiting; 96 of 97 bonds found in the 9 quarters graded bond by bond; totals within 2% for 6 of 17; 15 companies show nothing due in 12 months, 9 of them holding bonds with no due year (flagged in the note). check: pass. Break test: one total changed and one invented row added -> 3 mismatches, exit 1; restored -> pass. Daily job: runs 2026-12-21 to 2026-12-25 exit 0 (Core Scientific, Vistra, Marvell and Constellation Energy re-run on new filings, 0 crashes); 2026-12-19 and 2026-12-20 failed before running (another Ollama on 11434 without qwen3:4b); after the fix, a test with a model-less Ollama on 11434: the job used its own on 11435, exit 0, stopped only what it started. Tests: 218 passed; conformance: all conform. Practice set: manifests/gen_dev.csv, 300 episodes from 75 companies (dev window only; L1 263, L3 33, L2 4). v2 as frozen: 300 of 300, 0 crashes, 227.3 min. 249 graded bond by bond: v2 L1 recall 77.2% (71.9-81.7), precision 92.3%; B0 93.8%, 92.4%; paired v2 - B0 recall -16.6 points (-21.7 to -12.2), precision -0.1 (-2.0 to +1.8); totals within 2% v2 87 of 267, B0 119 of 267. Every failure classified (docs/gen_dev.md); opening misses 621 (rows read, none kept as bonds 257; bonds read with years but not these 214; most kept as 'other' 86; different report 42; nothing read 22); 240 opening rows naming a coupon or notes and a due year not kept as bonds. P75: Hertz holds securitisation series as bonds in 4 of 4 practice episodes (3 without a P73 switch); graded L3, so not gradable bond by bond; no other company, and no AI-25 dev ledger, holds such series as bonds.",
+ "decisions_needed": [],
+ "carried_forward": [
+  "The first grade of a ledger made before its report existed: the daily ledgers, due with the Q4 2026 reports",
+  "8 Q3 2026 replay episodes wait for the December 2026 notes data (the daily job brings it in when the SEC publishes it)",
+  "P75, P74, P66, P67, P71 open",
+  "The PR to the main branch (owner's)"
+ ],
+ "decisions": [
+  "The quarterly note docs/notes/2026-Q3.md reviewed and found clear -- Om Mali, 2026-12-25",
+  "The six-week extension (weeks 11 to 16, DESIGN.md §11.1) approved -- Om Mali, 2026-12-25",
+  "docs/gen_dev.md reviewed and found good -- Om Mali, 2026-12-25",
+  "v3 (week 12) fixes: (1) keep rows that name a coupon or notes and a due year as bonds; (2) P75 at every opening reading; (3) the remaining opening misses after (1) -- Om Mali, 2026-12-25"
+ ]
+}

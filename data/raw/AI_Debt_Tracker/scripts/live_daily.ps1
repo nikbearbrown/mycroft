@@ -3,6 +3,9 @@
 # Every machine-specific path comes from this project's gitignored .env (AI_DEBT_DATA, UV_PROJECT_ENVIRONMENT,
 # OLLAMA_MODELS), so the script holds none. Output goes to $AI_DEBT_DATA/logs/live_daily_<date>.log.
 # An Ollama that was already running is used and left running; only a process this script started is stopped.
+# If the running Ollama does not have the project's model (for example the Ollama desktop app, which uses its own
+# model directory), the job starts the project's own Ollama on a second port (OLLAMA_JOB_PORT in .env, default 11435)
+# and points live.py at it through OLLAMA_HOST, which config.py reads; v2's frozen files are not touched.
 #
 # Run by hand:     powershell -NoProfile -ExecutionPolicy Bypass -File scripts\live_daily.ps1
 # Scheduled:       Windows Task Scheduler, task "AI Debt Tracker daily" (see README, "The daily job")
@@ -35,27 +38,43 @@ function Write-Log($msg) {
     Add-Content -Path $log -Value $line -Encoding utf8
 }
 
-function Test-Ollama {
-    try { Invoke-RestMethod -Uri "http://localhost:11434/api/tags" -TimeoutSec 5 } catch { $null }
+function Test-Ollama($port) {
+    try { Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/tags" -TimeoutSec 5 } catch { $null }
+}
+
+function Test-Model($tags) { [bool]($tags.models | Where-Object { $_.name -eq "qwen3:4b" }) }
+
+function Start-ProjectOllama($port) {
+    $env:OLLAMA_MODELS = $cfg["OLLAMA_MODELS"]
+    $env:OLLAMA_NUM_PARALLEL = "1"
+    $env:OLLAMA_HOST = "127.0.0.1:$port"
+    $p = Start-Process -FilePath "ollama" -ArgumentList "serve" -WindowStyle Hidden -PassThru
+    Write-Log "started Ollama on port $port (process $($p.Id))"
+    $t = $null
+    for ($i = 0; $i -lt 30 -and $null -eq $t; $i++) { Start-Sleep -Seconds 2; $t = Test-Ollama $port }
+    if ($null -eq $t) { throw "Ollama did not answer on port $port within 60 s" }
+    return @($p, $t)
 }
 
 Write-Log "start"
 $started = $null
 try {
-    $tags = Test-Ollama
+    $port = 11434
+    $tags = Test-Ollama $port
     if ($null -eq $tags) {
-        $env:OLLAMA_MODELS = $cfg["OLLAMA_MODELS"]
-        $env:OLLAMA_NUM_PARALLEL = "1"
-        $started = Start-Process -FilePath "ollama" -ArgumentList "serve" -WindowStyle Hidden -PassThru
-        Write-Log "started Ollama (process $($started.Id))"
-        for ($i = 0; $i -lt 30 -and $null -eq $tags; $i++) { Start-Sleep -Seconds 2; $tags = Test-Ollama }
-        if ($null -eq $tags) { throw "Ollama did not answer within 60 s" }
+        $started, $tags = Start-ProjectOllama $port
+    } elseif (Test-Model $tags) {
+        Write-Log "Ollama already running with qwen3:4b; using it and leaving it running"
     } else {
-        Write-Log "Ollama already running; using it and leaving it running"
+        $port = if ($cfg.ContainsKey("OLLAMA_JOB_PORT")) { [int]$cfg["OLLAMA_JOB_PORT"] } else { 11435 }
+        Write-Log "an Ollama without qwen3:4b is running on 11434 (left alone); using the project's own on port $port"
+        $tags = Test-Ollama $port
+        if ($null -eq $tags) { $started, $tags = Start-ProjectOllama $port }
     }
-    if (-not ($tags.models | Where-Object { $_.name -eq "qwen3:4b" })) {
-        throw "the running Ollama has no qwen3:4b (is it using the project's model directory?)"
+    if (-not (Test-Model $tags)) {
+        throw "the Ollama on port $port has no qwen3:4b (is it using the project's model directory?)"
     }
+    $env:OLLAMA_HOST = "http://127.0.0.1:$port"
 
     $env:PYTHONPATH = "src;scripts"
     $env:PYTHONIOENCODING = "utf-8"
