@@ -1,0 +1,91 @@
+{
+ "label": "INVENTED SAMPLE DATA. Not market data, not a real portfolio, not advice.",
+ "holdings": [
+  {
+   "ticker": "QNTA",
+   "quantity": 10,
+   "sector": "Chips"
+  },
+  {
+   "ticker": "BRVL",
+   "quantity": 15,
+   "sector": "Cloud"
+  },
+  {
+   "ticker": "HLDX",
+   "quantity": 8,
+   "sector": "Tooling"
+  },
+  {
+   "ticker": "ORBN",
+   "quantity": 12,
+   "sector": "Chips"
+  },
+  {
+   "ticker": "MSHP",
+   "quantity": 6,
+   "sector": "Models"
+  }
+ ],
+ "quotes": {
+  "QNTA": {
+   "chart": {
+    "result": [
+     {
+      "meta": {
+       "regularMarketPrice": 188.4
+      }
+     }
+    ]
+   }
+  },
+  "BRVL": {
+   "chart": {
+    "result": [
+     {
+      "meta": {
+       "regularMarketPrice": 402.15
+      }
+     }
+    ]
+   }
+  },
+  "HLDX": {
+   "chart": {
+    "result": [
+     {
+      "meta": {
+       "regularMarketPrice": 331.0
+      }
+     }
+    ]
+   }
+  },
+  "ORBN": {
+   "chart": {
+    "result": [
+     {
+      "meta": {
+       "regularMarketPrice": 229.75
+      }
+     }
+    ]
+   }
+  },
+  "MSHP": {
+   "chart": {
+    "result": [
+     {
+      "meta": {
+       "regularMarketPrice": "618.20"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "portfolio_history_csv": "date,ticker,quantity,price,value,weight,sector\n2026-12-19,QNTA,10,178.98,1789.80,0.1106,Chips\n2026-12-19,BRVL,15,382.04,5730.60,0.3542,Cloud\n2026-12-19,HLDX,8,314.45,2515.60,0.1555,Tooling\n2026-12-19,ORBN,12,218.26,2619.12,0.1619,Chips\n2026-12-19,MSHP,6,587.29,3523.74,0.2178,Models\n2026-12-20,QNTA,10,180.86,1808.60,0.1106,Chips\n2026-12-20,BRVL,15,386.06,5790.90,0.3542,Cloud\n2026-12-20,HLDX,8,317.76,2542.08,0.1555,Tooling\n2026-12-20,ORBN,12,220.56,2646.72,0.1619,Chips\n2026-12-20,MSHP,6,593.47,3560.82,0.2178,Models\n2026-12-21,QNTA,10,182.75,1827.50,0.1106,Chips\n2026-12-21,BRVL,15,390.09,5851.35,0.3542,Cloud\n2026-12-21,HLDX,8,321.07,2568.56,0.1555,Tooling\n2026-12-21,ORBN,12,222.86,2674.32,0.1619,Chips\n2026-12-21,MSHP,6,599.65,3597.90,0.2178,Models\n2026-12-22,QNTA,10,183.69,1836.90,0.1106,Chips\n2026-12-22,BRVL,15,392.10,5881.50,0.3542,Cloud\n2026-12-22,HLDX,8,322.72,2581.76,0.1555,Tooling\n2026-12-22,ORBN,12,224.01,2688.12,0.1619,Chips\n2026-12-22,MSHP,6,602.75,3616.50,0.2178,Models\n2026-12-23,QNTA,10,184.63,1846.30,0.1106,Chips\n2026-12-23,BRVL,15,394.11,5911.65,0.3542,Cloud\n2026-12-23,HLDX,8,324.38,2595.04,0.1555,Tooling\n2026-12-23,ORBN,12,225.16,2701.92,0.1619,Chips\n2026-12-23,MSHP,6,605.84,3635.04,0.2178,Models\n2026-12-24,QNTA,10,186.52,1865.20,0.1106,Chips\n2026-12-24,BRVL,15,398.13,5971.95,0.3542,Cloud\n2026-12-24,HLDX,8,327.69,2621.52,0.1555,Tooling\n2026-12-24,ORBN,12,227.45,2729.40,0.1619,Chips\n2026-12-24,MSHP,6,612.02,3672.12,0.2178,Models\n2026-12-25,QNTA,10,187.46,1874.60,0.1106,Chips\n2026-12-25,BRVL,15,400.14,6002.10,0.3542,Cloud\n2026-12-25,HLDX,8,329.34,2634.72,0.1555,Tooling\n2026-12-25,ORBN,12,228.60,2743.20,0.1619,Chips\n2026-12-25,MSHP,6,615.11,3690.66,0.2178,Models\n",
+ "daily_summaries_csv": "date,total_value,daily_return,top_holding,top_holding_weight,ai_summary\n2026-12-19,16561.61,0.0000,BRVL,0.3800,\"Invented summary.\"\n2026-12-20,16627.86,0.0040,BRVL,0.3800,\"Invented summary.\"\n2026-12-21,16727.63,0.0060,BRVL,0.3800,\"Invented summary.\"\n2026-12-22,16694.17,-0.0020,BRVL,0.3800,\"Invented summary.\"\n2026-12-23,16777.64,0.0050,BRVL,0.3800,\"Invented summary.\"\n2026-12-24,16827.98,0.0030,BRVL,0.3800,\"Invented summary.\"\n2026-12-25,16895.29,0.0040,BRVL,0.3800,\"Invented summary.\"\n",
+ "knowledge_base_csv": "id,date,category,content,relevance_score\n1,2026-12-20,pattern,\"Invented note: QNTA has moved more than the other four names\",high\n2,2026-12-20,risk_tolerance,\"Invented note: the reader reviews any fall larger than 10 percent\",high\n3,2026-12-20,concentration_risk,\"Invented note: a single position above 35 percent is reviewed for concentration\",high\n4,2026-12-20,user_preference,\"Invented note: the reader prefers short notes about risk\",high\n5,2026-12-20,observation,\"Invented note: BRVL weight has drifted upward\",medium\n6,2026-12-20,recovery_pattern,\"Invented note: recovery from a drawdown is watched for five days\",medium\n7,2026-12-20,sector_insight,\"Invented note: two of five names are in one sector\",medium\n8,2026-12-20,correlation,\"Invented note: the five names tend to move together\",low\n",
+ "model_reply": "Invented recorded reply: without portfolio details, only general points can be offered."
+}

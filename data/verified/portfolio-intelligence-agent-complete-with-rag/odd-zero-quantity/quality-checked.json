@@ -1,0 +1,41 @@
+{
+ "recipe": "portfolio-intelligence-agent-complete-with-rag",
+ "set": "odd-zero-quantity",
+ "verified_records": [
+  {
+   "ticker": "QNTA",
+   "quantity": 0,
+   "sector": "Chips"
+  },
+  {
+   "ticker": "BRVL",
+   "quantity": 0,
+   "sector": "Cloud"
+  },
+  {
+   "ticker": "HLDX",
+   "quantity": 0,
+   "sector": "Tooling"
+  },
+  {
+   "ticker": "ORBN",
+   "quantity": 0,
+   "sector": "Chips"
+  },
+  {
+   "ticker": "MSHP",
+   "quantity": 0,
+   "sector": "Models"
+  }
+ ],
+ "record_count": 5,
+ "duplicates": [],
+ "rejects": [],
+ "flags": [
+  {
+   "flag": "portfolio_value_zero",
+   "detail": "every quantity is zero; weights are undefined"
+  }
+ ],
+ "quality_notes": "Flags describe the input. They are not a judgement about any security."
+}

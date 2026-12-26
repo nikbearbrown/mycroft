@@ -1,0 +1,14 @@
+{
+ "recipe": "portfolio-intelligence-agent-complete-with-rag",
+ "set": "odd-holdings-not-a-list",
+ "stopped": "Holdings must be an array",
+ "computed_then_not_used": {
+  "daily_return_pct": null,
+  "yesterday_value": null,
+  "summary_count": null,
+  "kb_updates_count": null
+ },
+ "history_rows_loaded": 0,
+ "history_days_in_analysis": null,
+ "input_reach": []
+}

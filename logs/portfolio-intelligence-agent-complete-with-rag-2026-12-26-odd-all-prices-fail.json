@@ -1,0 +1,58 @@
+{
+ "workflow": "portfolio-intelligence-agent-complete-with-rag",
+ "run_id": "2026-12-26-odd-all-prices-fail",
+ "mode": "sample",
+ "steps_completed": 6,
+ "records_seen": 5,
+ "rejects": [
+  {
+   "ticker": "QNTA",
+   "reason": "no usable price; the workflow leaves this holding out of the total"
+  },
+  {
+   "ticker": "BRVL",
+   "reason": "no usable price; the workflow leaves this holding out of the total"
+  },
+  {
+   "ticker": "HLDX",
+   "reason": "no usable price; the workflow leaves this holding out of the total"
+  },
+  {
+   "ticker": "ORBN",
+   "reason": "no usable price; the workflow leaves this holding out of the total"
+  },
+  {
+   "ticker": "MSHP",
+   "reason": "no usable price; the workflow leaves this holding out of the total"
+  }
+ ],
+ "duplicates": [],
+ "flags": [
+  "holding_left_out_of_total"
+ ],
+ "stop_conditions": [
+  "hardcoded local file paths in the workflow export (recipe stop condition 1)",
+  "run stopped: No holdings data"
+ ],
+ "todo_items": [
+  "[TODO: APPROVE] live quote calls, the model call, the email and the file appends stay declined",
+  "[TODO: DEFINE] which data the model request should carry",
+  "[TODO: DEFINE] which node owns the daily return, and where it reads yesterday's value",
+  "[TODO: DEFINE] what a failed price fetch should do to the total"
+ ],
+ "source_files": [
+  "data/mycroft-main/n8n-workflows/originals/n8n_Workflows/Portfolio_Intelligence_Agent/Portfolio Intelligence Agent - Complete with RAG.json",
+  "data/raw/portfolio-intelligence-agent-complete-with-rag/sample/odd-all-prices-fail/inputs.json"
+ ],
+ "gate_decisions": "none recorded by a person",
+ "generated_at": "2026-12-26T00:00:00Z",
+ "raw_output_paths": [
+  "data/raw/portfolio-intelligence-agent-complete-with-rag/ingest/odd-all-prices-fail/ingested.json"
+ ],
+ "verified_output_paths": [
+  "data/verified/portfolio-intelligence-agent-complete-with-rag/odd-all-prices-fail/validated.json",
+  "data/verified/portfolio-intelligence-agent-complete-with-rag/odd-all-prices-fail/quality-checked.json",
+  "data/verified/portfolio-intelligence-agent-complete-with-rag/odd-all-prices-fail/run-output.json"
+ ],
+ "report_path": "reports/generated/portfolio-intelligence-agent-complete-with-rag-2026-12-26-odd-all-prices-fail.md"
+}
