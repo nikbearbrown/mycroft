@@ -1,0 +1,83 @@
+{
+ "label": "INVENTED SAMPLE DATA. Not market data, not a real portfolio, not advice.",
+ "files": {
+  "clean-first-run/inputs.json": {
+   "set": "clean-first-run",
+   "kind": "clean",
+   "what": "no earlier days",
+   "sha256": "e279decc1e9ccb0742d8057175739fdb3bdaccfff370aadf782bffc277088f3d"
+  },
+  "clean-week/inputs.json": {
+   "set": "clean-week",
+   "kind": "clean",
+   "what": "seven earlier days, a small rise today",
+   "sha256": "89a871c26096ea3db5e250d3e1d765c0142c9cdf765d1260b6432b5abf1592fa"
+  },
+  "clean-rise-day/inputs.json": {
+   "set": "clean-rise-day",
+   "kind": "clean",
+   "what": "seven earlier days, a 4 percent rise today",
+   "sha256": "ca433abb79f07a8890d86d077776dc1a34934e9fdf5ac4ab126c6037f2bf3585"
+  },
+  "clean-fall-day/inputs.json": {
+   "set": "clean-fall-day",
+   "kind": "clean",
+   "what": "seven earlier days, a 5 percent fall today",
+   "sha256": "3dad5271b3d6957da1b331733dc057557c0b777f44bb9749c92ab143fa817d0c"
+  },
+  "quality-price-fetch-fails/inputs.json": {
+   "set": "quality-price-fetch-fails",
+   "kind": "quality",
+   "what": "one of five price fetches fails",
+   "sha256": "59077fe77d629d63ee176c95bb5ca316c460884eb92c350ac2fbd093d1d76cb5"
+  },
+  "quality-price-text/inputs.json": {
+   "set": "quality-price-text",
+   "kind": "quality",
+   "what": "one price arrives as text",
+   "sha256": "fb215db6167ff40f2089afbf3094332bc1acae64d494e2d16fdb271dd3f29f59"
+  },
+  "quality-appended-text/inputs.json": {
+   "set": "quality-appended-text",
+   "kind": "quality",
+   "what": "a multi-line model reply appended under the summaries file",
+   "sha256": "20ace307a9736f57394b69ca9aa055d024ebe67f32c12576254aad1033d53f67"
+  },
+  "quality-concentrated/inputs.json": {
+   "set": "quality-concentrated",
+   "kind": "quality",
+   "what": "one position above 35 percent",
+   "sha256": "e238cbb4ce30ba403e09b239d711ceebcbb1a5d701fb6fcf3c1b1d9cf4bffb56"
+  },
+  "quality-empty-knowledge/inputs.json": {
+   "set": "quality-empty-knowledge",
+   "kind": "quality",
+   "what": "knowledge file has a header only",
+   "sha256": "fe03f1ddaf7fcc844a02a8d4a41f8065eeb43462b148a7ed3a3adb0717779d50"
+  },
+  "odd-all-prices-fail/inputs.json": {
+   "set": "odd-all-prices-fail",
+   "kind": "odd",
+   "what": "every price fetch fails",
+   "sha256": "a0763727665487f34b258e5738a99fdde05cac06f1a2b877b2162628d87149c3"
+  },
+  "odd-duplicate-ticker/inputs.json": {
+   "set": "odd-duplicate-ticker",
+   "kind": "odd",
+   "what": "the same ticker listed twice",
+   "sha256": "8767faef47337019912e8af826eaf3d1a3af7847e1d43b40b550da73fe7d980d"
+  },
+  "odd-zero-quantity/inputs.json": {
+   "set": "odd-zero-quantity",
+   "kind": "odd",
+   "what": "every quantity is zero",
+   "sha256": "9de1a9c623c13d3d252858b328b9a67b3948b69bb87596df67913d889ffc328d"
+  },
+  "odd-holdings-not-a-list/inputs.json": {
+   "set": "odd-holdings-not-a-list",
+   "kind": "odd",
+   "what": "the holdings file is an object, not a list",
+   "sha256": "eeb7f61ae8056fe3fed082da0b0aa5ad697dcefcde7e2b3f755a6957d9ef6586"
+  }
+ }
+}

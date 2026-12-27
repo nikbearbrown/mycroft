@@ -1,0 +1,52 @@
+{
+ "recipe": "portfolio-intelligence-agent-complete-with-rag",
+ "set": "clean-fall-day",
+ "stopped": null,
+ "model_request": "{\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"max_tokens\": 1500,\n  \"temperature\": 0.7,\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are Mycroft, an AI portfolio analyst. Provide 4-5 concise, educational bullet points about portfolio performance and risk.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Analyze this portfolio and provide insights.\"\n    }\n  ]\n}",
+ "email": {
+  "date": "2026-12-26",
+  "total_value": "17030.45",
+  "daily_return": "0.0000",
+  "daily_return_pct": "0.00",
+  "top_holding": "BRVL",
+  "top_holding_weight": 0.3542,
+  "rag_used": false,
+  "rag_context_count": 0,
+  "ai_summary_raw": "Invented recorded reply: without portfolio details, only general points can be offered."
+ },
+ "context_retrieved": 7,
+ "computed_then_not_used": {
+  "daily_return_pct": "-5.00",
+  "yesterday_value": 17926.79,
+  "summary_count": 7,
+  "kb_updates_count": 3
+ },
+ "history_rows_loaded": 35,
+ "history_days_in_analysis": 0,
+ "input_reach": [
+  {
+   "input": "quotes",
+   "changed_for_this_test": true,
+   "email_changes": true,
+   "model_request_changes": false
+  },
+  {
+   "input": "portfolio_history_csv",
+   "changed_for_this_test": true,
+   "email_changes": false,
+   "model_request_changes": false
+  },
+  {
+   "input": "daily_summaries_csv",
+   "changed_for_this_test": true,
+   "email_changes": false,
+   "model_request_changes": false
+  },
+  {
+   "input": "knowledge_base_csv",
+   "changed_for_this_test": true,
+   "email_changes": false,
+   "model_request_changes": false
+  }
+ ]
+}

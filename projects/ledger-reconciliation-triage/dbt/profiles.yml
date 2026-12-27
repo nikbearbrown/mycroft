@@ -1,0 +1,9 @@
+# Used with: dbt build --project-dir dbt --profiles-dir dbt
+# The step-4 script sets RECON_DUCKDB to the run's DuckDB file.
+recon_triage:
+  target: sample
+  outputs:
+    sample:
+      type: duckdb
+      path: "{{ env_var('RECON_DUCKDB', '../data/verified/subledger-to-gl-reconciliation-triage/recon-2026-10.duckdb') }}"
+      threads: 1

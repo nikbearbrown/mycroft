@@ -1,0 +1,25 @@
+{
+ "recipe": "n8n-risk-management-agent",
+ "set": "odd-empty-quote",
+ "record_count": 5,
+ "required_fields_present": false,
+ "missing_fields": [
+  "quotes[2].01. symbol",
+  "quotes[2].05. price"
+ ],
+ "parse_errors": [],
+ "schema_version": "n8n-risk-management-agent.inputs.v1",
+ "promoted_count": 0,
+ "rejected_count": 1,
+ "rejects": [
+  {
+   "where": "quotes[2]",
+   "reason": "Global Quote has no '01. symbol' (an empty object is what the API returns for an unknown symbol)"
+  },
+  {
+   "where": "quotes[2]",
+   "reason": "Global Quote has no '05. price' (an empty object is what the API returns for an unknown symbol)"
+  }
+ ],
+ "document": null
+}

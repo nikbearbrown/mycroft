@@ -1,0 +1,26 @@
+{
+ "workflow": "data/mycroft-main/n8n-workflows/originals/n8n_Workflows/Risk_Management_Agent/Json_code.json",
+ "source_paths": [
+  "data/mycroft-main/n8n-workflows/originals/n8n_Workflows/Risk_Management_Agent/Json_code.json"
+ ],
+ "exists": true,
+ "parsed_ok": true,
+ "approval_state": "none: no approval record exists, so no live call, external write or model call may run",
+ "checked_at": "2026-12-24T00:00:00Z",
+ "node_table_match": true,
+ "workflow_sha256": "2281266994364c528baacb8172239572e6775a1236cd7018ba8c6aba9d7d46f2",
+ "workflow_node_count": 8,
+ "placeholders": [
+  "YOUR_ALPHA_VANTAGE_KEY",
+  "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+  "YOUR_GOOGLE_SHEET_ID",
+  "YOUR_GROQ_API_KEY",
+  "YOUR_SHEET_GID"
+ ],
+ "credential_scan": {
+  "patterns_checked": 4,
+  "looks_like_a_real_key": false,
+  "note": "pattern scan only; a clean scan does not prove there is no secret"
+ },
+ "findings": []
+}

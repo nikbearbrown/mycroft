@@ -1,0 +1,132 @@
+{
+  "_provenance": {
+    "fixture_set": "clean",
+    "raw_input": "data/raw/retail-investor-anxiety-index/runs/sample-001-clean/reddit-stocks.json",
+    "run_id": "sample-001",
+    "source": {
+      "fetched_at": "2026-12-08T12:00:00+00:00",
+      "sample_mode": true,
+      "source_name": "Reddit r/stocks listing",
+      "source_path": "data/raw/retail-investor-anxiety-index/sample/clean/reddit-stocks.json",
+      "source_sha256": "5b37ff053e649fc19b57b164abb0a1f15f6e7b431e7baad32f55f9d533448b10"
+    },
+    "validated_by": "scripts/gigo/retail-investor-anxiety-index-validate-data-shape.py"
+  },
+  "classification": "gigo",
+  "deferred_to_later_steps": [
+    "duplicates",
+    "value types",
+    "timestamps",
+    "value ranges",
+    "slang read as tickers",
+    "empty subreddits"
+  ],
+  "node": "Validate data shape",
+  "promoted_locators": [
+    "data.children[0].data",
+    "data.children[1].data",
+    "data.children[2].data",
+    "data.children[3].data",
+    "data.children[4].data",
+    "data.children[5].data",
+    "data.children[6].data",
+    "data.children[7].data"
+  ],
+  "record_count": 8,
+  "record_count_basis": "posts that passed shape validation and were promoted",
+  "records": [
+    {
+      "created_utc": 1796724000,
+      "id": "s01",
+      "num_comments": 302,
+      "score": 1120,
+      "subreddit": "stocks",
+      "title": "FAKEA guidance raised and the stock is ripping higher today",
+      "upvote_ratio": 0.9
+    },
+    {
+      "created_utc": 1796720400,
+      "id": "s02",
+      "num_comments": 266,
+      "score": 905,
+      "subreddit": "stocks",
+      "title": "Tech selloff deepens as FAKEB drops for a fourth session",
+      "upvote_ratio": 0.87
+    },
+    {
+      "created_utc": 1796716800,
+      "id": "s03",
+      "num_comments": 310,
+      "score": 760,
+      "subreddit": "stocks",
+      "title": "Is FAKEC overvalued after a massive run this year?",
+      "upvote_ratio": 0.81
+    },
+    {
+      "created_utc": 1796713200,
+      "id": "s04",
+      "num_comments": 97,
+      "score": 430,
+      "subreddit": "stocks",
+      "title": "Analysts split on whether FAKED can sustain its rally",
+      "upvote_ratio": 0.92
+    },
+    {
+      "created_utc": 1796709600,
+      "id": "s05",
+      "num_comments": 158,
+      "score": 615,
+      "subreddit": "stocks",
+      "title": "Layoffs announced at FAKEE as costs keep climbing",
+      "upvote_ratio": 0.9
+    },
+    {
+      "created_utc": 1796706000,
+      "id": "s06",
+      "num_comments": 45,
+      "score": 210,
+      "subreddit": "stocks",
+      "title": "Quiet week ahead with few earnings reports on deck",
+      "upvote_ratio": 0.96
+    },
+    {
+      "created_utc": 1796702400,
+      "id": "s07",
+      "num_comments": 77,
+      "score": 380,
+      "subreddit": "stocks",
+      "title": "Bullish setup forming on the weekly chart for FAKEA",
+      "upvote_ratio": 0.85
+    },
+    {
+      "created_utc": 1796698800,
+      "id": "s08",
+      "num_comments": 133,
+      "score": 540,
+      "subreddit": "stocks",
+      "title": "Supply chain worries return after new tariff headlines",
+      "upvote_ratio": 0.93
+    }
+  ],
+  "required_fields": [
+    "id",
+    "title",
+    "subreddit",
+    "score",
+    "num_comments",
+    "created_utc",
+    "upvote_ratio"
+  ],
+  "schema_source": "data/raw/retail-investor-anxiety-index/sample/fixture-manifest.json",
+  "schema_version": "1.0.0",
+  "shape_validation": {
+    "count_matches_declared": true,
+    "missing_fields": [],
+    "posts_found": 8,
+    "posts_promoted": 8,
+    "posts_withheld": [],
+    "shape_errors": [],
+    "source_declared_record_count": 8
+  },
+  "workflow": "Retail Investor Anxiety Index"
+}

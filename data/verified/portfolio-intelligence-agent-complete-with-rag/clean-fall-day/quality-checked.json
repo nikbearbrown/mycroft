@@ -1,0 +1,36 @@
+{
+ "recipe": "portfolio-intelligence-agent-complete-with-rag",
+ "set": "clean-fall-day",
+ "verified_records": [
+  {
+   "ticker": "QNTA",
+   "quantity": 10,
+   "sector": "Chips"
+  },
+  {
+   "ticker": "BRVL",
+   "quantity": 15,
+   "sector": "Cloud"
+  },
+  {
+   "ticker": "HLDX",
+   "quantity": 8,
+   "sector": "Tooling"
+  },
+  {
+   "ticker": "ORBN",
+   "quantity": 12,
+   "sector": "Chips"
+  },
+  {
+   "ticker": "MSHP",
+   "quantity": 6,
+   "sector": "Models"
+  }
+ ],
+ "record_count": 5,
+ "duplicates": [],
+ "rejects": [],
+ "flags": [],
+ "quality_notes": "Flags describe the input. They are not a judgement about any security."
+}

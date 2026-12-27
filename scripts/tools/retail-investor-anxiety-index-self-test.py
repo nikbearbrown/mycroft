@@ -5,8 +5,8 @@ Side effects: Creates and removes a temporary directory outside the repository. 
 Idempotent: Yes.
 Recipe: recipes/retail-investor-anxiety-index.md
 
-Covers the fixture corpus, step 1 (verify provenance) and step 2 (ingest declared inputs).
-Each later step adds its checks here.
+Covers the fixture corpus, step 1 (verify provenance), step 2 (ingest declared inputs) and
+step 3 (validate data shape). Each later step adds its checks here.
 """
 
 from __future__ import annotations
@@ -25,6 +25,7 @@ SLUG = 'retail-investor-anxiety-index'
 SAMPLE = ROOT / f'data/raw/{SLUG}/sample'
 STEP1 = ROOT / f'scripts/tools/{SLUG}-verify-provenance.py'
 STEP2 = ROOT / f'scripts/ingest/{SLUG}-ingest-inputs.py'
+STEP3 = ROOT / f'scripts/gigo/{SLUG}-validate-data-shape.py'
 
 results: list[tuple[bool, str, str]] = []
 
@@ -294,10 +295,148 @@ def step2_checks() -> None:
     check('step 2: imports no network library', not net, f'{net}')
 
 
+# --- step 3 ---------------------------------------------------------------------------
+
+def _caught_at_step3(defect: dict, r: dict) -> bool:
+    """Is a catalogued step-3 defect reported in the field the manifest names, at its locator?"""
+    field = defect['expected_detection']['output_field']
+    name = Path(defect['file']).name
+    if field == 'parse_errors':
+        return any(e['file'].endswith(name) for e in r['parse_errors'])
+    if field == 'shape_errors':
+        return any(e['file'].endswith(name) and e['locator'] == defect['locator'] for e in r['shape_errors'])
+    if field == 'missing_fields':
+        return any(e['file'].endswith(name) and e['locator'] == defect['locator'] and e['field'] == defect['field']
+                   for e in r['missing_fields'])
+    if field == 'record_count':
+        counts = r['record_count'].get('defective', {}).get(name, {})
+        return counts.get('declared') is not None and counts.get('declared') != counts.get('found')
+    return False
+
+
+def step3_checks() -> None:
+    step1, step2, step3 = load(STEP1), load(STEP2), load(STEP3)
+    manifest = json.loads((SAMPLE / 'fixture-manifest.json').read_text(encoding='utf-8'))
+    due = [d for d in manifest['defects'] if d['expected_detection']['step'] == 3]
+
+    with tempfile.TemporaryDirectory() as raw:
+        base = mirror(step1, Path(raw) / 'base')
+        step2.ingest_inputs({}, root=base)
+        r = step3.validate_data_shape({}, root=base)
+        verified = base / f'data/verified/{SLUG}/runs'
+
+        check('step 3: the recipe\'s five output fields are present',
+              all(k in r for k in ('record_count', 'required_fields_present', 'missing_fields', 'parse_errors', 'schema_version')))
+        for d in due:
+            check(f'step 3: catches {d["id"]} ({d["class"]}) in {d["expected_detection"]["output_field"]} at {d["locator"]}',
+                  _caught_at_step3(d, r))
+        check('step 3: the manifest assigns exactly five defects to step 3', [d['id'] for d in due] == ['D01', 'D02', 'D03', 'D04', 'D15'])
+
+        clean = r['summary']['clean']
+        check('step 3: clean set -- 24 found, 24 promoted, nothing withheld, no findings',
+              (clean['posts_found'], clean['posts_promoted'], clean['posts_withheld'], clean['missing_field_entries'],
+               clean['unparseable'], clean['count_mismatches']) == (24, 24, 0, 0, 0, 0), f'{clean}')
+        check('step 3: no clean-set entry in any finding list',
+              not any(e['fixture_set'] == 'clean' for k in ('parse_errors', 'shape_errors', 'missing_fields') for e in r[k]))
+
+        # Scope: exactly the findings this step owns, nothing from steps 4 and 5.
+        found = sorted((e['locator'], e['field']) for e in r['missing_fields'])
+        check('step 3: missing_fields is exactly D03 title, D04 id, and D06\'s second id-less post',
+              found == [('data.children[3].data', 'title'), ('data.children[4].data', 'id'), ('data.children[5].data', 'id')], f'{found}')
+        check('step 3: reports nothing that belongs to steps 4-5 (no flags, duplicates, type or timestamp findings)',
+              not any(k in r for k in ('flags', 'duplicates', 'type_errors', 'filtered_out')))
+
+        # The withholding rule.
+        inv = json.loads((verified / 'sample-001-defective/reddit-investing.json').read_text(encoding='utf-8'))
+        promoted_locs = inv['promoted_locators']
+        check('step 3: D02 and D03 withheld (no data object; blank title)',
+              'data.children[2]' not in ' '.join(promoted_locs) and 'data.children[3].data' not in promoted_locs)
+        check('step 3: both id-less posts promoted, so step 4 can catch them as duplicates (D04, D06)',
+              'data.children[4].data' in promoted_locs and 'data.children[5].data' in promoted_locs)
+        check('step 3: promoted_locators line up one-to-one with promoted records',
+              len(inv['promoted_locators']) == len(inv['records']) == inv['record_count'])
+
+        # Promoted posts are verbatim: nothing filled, nothing coerced.
+        verbatim = True
+        for s in ('clean', 'defective'):
+            for vf in (verified / f'sample-001-{s}').glob('reddit-*.json'):
+                v = json.loads(vf.read_text(encoding='utf-8'))
+                src = json.loads((base / f'data/raw/{SLUG}/sample/{s}/{vf.name}').read_text(encoding='utf-8'))
+                for loc, post in zip(v['promoted_locators'], v['records']):
+                    i = int(loc.split('[')[1].split(']')[0])
+                    verbatim &= src['data']['children'][i]['data'] == post
+        check('step 3: every promoted post is identical to its raw source (no repair, no coercion)', verbatim)
+        wsb = json.loads((verified / 'sample-001-defective/reddit-wallstreetbets.json').read_text(encoding='utf-8'))
+        check('step 3: D07 "1.2k" reaches the verified layer unchanged, for step 4 to flag',
+              any(p.get('score') == '1.2k' for p in wsb['records']))
+
+        check('step 3: halts (status stop) because the defective set has a parse and a shape error',
+              r['status'] == 'stop' and r['gate_3_evidence']['defective']['every_listing_parses'] is False
+              and r['gate_3_evidence']['clean'] == {**r['gate_3_evidence']['clean'], 'every_listing_parses': True, 'every_post_is_a_record': True})
+        check('step 3: writes only under data/verified/', all(p.startswith(f'data/verified/{SLUG}/') for p in r['verified_output_paths']))
+        check('step 3: an audit is written beside each set\'s data',
+              all((verified / f'sample-001-{s}/validate-audit.md').is_file() for s in ('clean', 'defective')))
+        audit = (verified / 'sample-001-defective/validate-audit.md').read_text(encoding='utf-8')
+        check('step 3: the audit never says "pass" as a verdict', not re.search(r'\bpass(ed|es)?\b', audit.replace('It does not say pass', '')))
+
+        before = {p: p.read_bytes() for p in verified.rglob('*') if p.is_file()}
+        step3.validate_data_shape({}, root=base)
+        after = {p: p.read_bytes() for p in verified.rglob('*') if p.is_file()}
+        check('step 3: a rerun produces byte-identical files', before == after)
+        check('step 3: no written file has CRLF line endings', all(b'\r\n' not in v for v in after.values()))
+
+        # Clean-only run: the envelope names one set.
+        r1 = step3.validate_data_shape({'fixture_sets': ['clean']}, root=base)
+        check('step 3: a clean-only run finds nothing and does not halt', r1['status'] == 'ok' and r1['required_fields_present'] is True)
+
+        # Break 1: step 2 has not run.
+        t = mirror(step1, Path(raw) / 'nostep2')
+        r = step3.validate_data_shape({}, root=t)
+        check('break: no step-2 output -> stop, and it says to run step 2',
+              r['status'] == 'stop' and any('Run step 2' in s for s in r['stop_conditions']) and not r['verified_output_paths'])
+
+        # Break 2: the schema is gone.
+        t = Path(shutil.copytree(base, Path(raw) / 'noschema'))
+        (t / f'data/raw/{SLUG}/sample/fixture-manifest.json').unlink()
+        r = step3.validate_data_shape({}, root=t)
+        check('break: no fixture manifest (the schema) -> stop', r['status'] == 'stop' and any('schema is missing' in s for s in r['stop_conditions']))
+
+        # Break 3: an ingested clean listing is corrupted after step 2.
+        t = Path(shutil.copytree(base, Path(raw) / 'corrupt'))
+        p = t / f'data/raw/{SLUG}/runs/sample-001-clean/reddit-stocks.json'
+        p.write_text(p.read_text(encoding='utf-8')[:-30], encoding='utf-8')
+        r = step3.validate_data_shape({'fixture_sets': ['clean']}, root=t)
+        check('break: a corrupted ingested listing -> parse error named, run halts',
+              r['status'] == 'stop' and any(e['file'].endswith('sample-001-clean/reddit-stocks.json') for e in r['parse_errors']))
+
+        # Break 4: a listing whose children are not a list.
+        t = Path(shutil.copytree(base, Path(raw) / 'nochildren'))
+        p = t / f'data/raw/{SLUG}/runs/sample-001-clean/reddit-investing.json'
+        e = json.loads(p.read_text(encoding='utf-8')); e['records']['data']['children'] = {'not': 'a list'}
+        p.write_text(json.dumps(e), encoding='utf-8')
+        r = step3.validate_data_shape({'fixture_sets': ['clean']}, root=t)
+        check('break: children not a list -> shape error, run halts',
+              r['status'] == 'stop' and any(e['locator'] == 'data.children' for e in r['shape_errors']))
+
+        # Break 5: a clean post loses its title after ingest.
+        t = Path(shutil.copytree(base, Path(raw) / 'notitle'))
+        p = t / f'data/raw/{SLUG}/runs/sample-001-clean/reddit-wallstreetbets.json'
+        e = json.loads(p.read_text(encoding='utf-8')); del e['records']['data']['children'][0]['data']['title']
+        p.write_text(json.dumps(e), encoding='utf-8')
+        r = step3.validate_data_shape({'fixture_sets': ['clean']}, root=t)
+        check('break: a post with no title key -> reported and withheld',
+              any(m['field'] == 'title' and m['reason'] == 'key_absent' and m['row_withheld'] for m in r['missing_fields'])
+              and r['summary']['clean']['posts_promoted'] == 23)
+
+    source = STEP3.read_text(encoding='utf-8')
+    net = re.findall(r'^\s*(?:import|from)\s+(requests|urllib|httpx|http\.client|socket|aiohttp)\b', source, re.M)
+    check('step 3: imports no network library', not net, f'{net}')
+
+
 def main() -> int:
     # A section that crashes is reported as a failed check, never as a bare traceback: a crash
     # says something broke without saying what, and the run must still print every result.
-    for section in (fixture_checks, step1_checks, step2_checks):
+    for section in (fixture_checks, step1_checks, step2_checks, step3_checks):
         try:
             section()
         except Exception as error:  # noqa: BLE001 -- reporting, not handling

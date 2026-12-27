@@ -1,0 +1,11 @@
+{
+ "recipe": "portfolio-intelligence-agent-complete-with-rag",
+ "set": "quality-price-fetch-fails",
+ "record_count": 5,
+ "required_fields_present": true,
+ "missing_fields": [],
+ "parse_errors": [
+  "quote for holdings[1]: no price in the response"
+ ],
+ "schema_version": "1"
+}

@@ -1,0 +1,163 @@
+{
+ "summary": {
+  "recipe": "n8n-risk-management-agent",
+  "node_version": "v26.5.0",
+  "clock_pinned_to": "2026-12-24T00:00:00.000Z",
+  "sets": 12,
+  "generated_cases": 400,
+  "runs_compared": 824,
+  "results": {
+   "identical": 672,
+   "both throw, same message": 152,
+   "DIFFERENT": 0
+  },
+  "generated_throwing": 73,
+  "differences": []
+ },
+ "sets": [
+  {
+   "set": "clean",
+   "model_reply": "pending",
+   "result": "identical",
+   "message": null
+  },
+  {
+   "set": "clean",
+   "model_reply": "reply",
+   "result": "identical",
+   "message": null
+  },
+  {
+   "set": "quality-duplicate",
+   "model_reply": "pending",
+   "result": "identical",
+   "message": null
+  },
+  {
+   "set": "quality-duplicate",
+   "model_reply": "reply",
+   "result": "identical",
+   "message": null
+  },
+  {
+   "set": "quality-far",
+   "model_reply": "pending",
+   "result": "identical",
+   "message": null
+  },
+  {
+   "set": "quality-far",
+   "model_reply": "reply",
+   "result": "identical",
+   "message": null
+  },
+  {
+   "set": "quality-missing",
+   "model_reply": "pending",
+   "result": "identical",
+   "message": null
+  },
+  {
+   "set": "quality-missing",
+   "model_reply": "reply",
+   "result": "identical",
+   "message": null
+  },
+  {
+   "set": "quality-move",
+   "model_reply": "pending",
+   "result": "identical",
+   "message": null
+  },
+  {
+   "set": "quality-move",
+   "model_reply": "reply",
+   "result": "identical",
+   "message": null
+  },
+  {
+   "set": "odd-rate-limited",
+   "model_reply": "pending",
+   "result": "both throw, same message",
+   "message": "No portfolio match for undefined"
+  },
+  {
+   "set": "odd-rate-limited",
+   "model_reply": "reply",
+   "result": "both throw, same message",
+   "message": "No portfolio match for undefined"
+  },
+  {
+   "set": "odd-empty-quote",
+   "model_reply": "pending",
+   "result": "both throw, same message",
+   "message": "No portfolio match for undefined"
+  },
+  {
+   "set": "odd-empty-quote",
+   "model_reply": "reply",
+   "result": "both throw, same message",
+   "message": "No portfolio match for undefined"
+  },
+  {
+   "set": "odd-price-text",
+   "model_reply": "pending",
+   "result": "identical",
+   "message": null
+  },
+  {
+   "set": "odd-price-text",
+   "model_reply": "reply",
+   "result": "identical",
+   "message": null
+  },
+  {
+   "set": "odd-zero-portfolio",
+   "model_reply": "pending",
+   "result": "identical",
+   "message": null
+  },
+  {
+   "set": "odd-zero-portfolio",
+   "model_reply": "reply",
+   "result": "identical",
+   "message": null
+  },
+  {
+   "set": "odd-zero-cost",
+   "model_reply": "pending",
+   "result": "identical",
+   "message": null
+  },
+  {
+   "set": "odd-zero-cost",
+   "model_reply": "reply",
+   "result": "identical",
+   "message": null
+  },
+  {
+   "set": "odd-unknown-ticker",
+   "model_reply": "pending",
+   "result": "both throw, same message",
+   "message": "No portfolio match for ZZZZ"
+  },
+  {
+   "set": "odd-unknown-ticker",
+   "model_reply": "reply",
+   "result": "both throw, same message",
+   "message": "No portfolio match for ZZZZ"
+  },
+  {
+   "set": "odd-duplicate-rows",
+   "model_reply": "pending",
+   "result": "identical",
+   "message": null
+  },
+  {
+   "set": "odd-duplicate-rows",
+   "model_reply": "reply",
+   "result": "identical",
+   "message": null
+  }
+ ]
+}

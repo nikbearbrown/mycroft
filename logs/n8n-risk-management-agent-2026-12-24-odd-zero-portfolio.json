@@ -1,0 +1,62 @@
+{
+ "workflow": "data/mycroft-main/n8n-workflows/originals/n8n_Workflows/Risk_Management_Agent/Json_code.json",
+ "run_id": "n8n-risk-management-agent-2026-12-24-odd-zero-portfolio",
+ "mode": "sample",
+ "steps_completed": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "records_seen": 5,
+ "rejects": [],
+ "duplicates": [],
+ "flags": [
+  "portfolio-value-not-positive",
+  "stale-quote",
+  "portfolio-value-not-positive",
+  "stale-quote",
+  "portfolio-value-not-positive",
+  "stale-quote",
+  "portfolio-value-not-positive",
+  "stale-quote",
+  "portfolio-value-not-positive",
+  "stale-quote"
+ ],
+ "stop_conditions": {
+  "credentials_or_ids_missing": [
+   "YOUR_ALPHA_VANTAGE_KEY",
+   "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+   "YOUR_GOOGLE_SHEET_ID",
+   "YOUR_GROQ_API_KEY",
+   "YOUR_SHEET_GID"
+  ],
+  "approval_record": "none",
+  "external_writes": "none performed (Log to Sheets declined)",
+  "contradiction_with_live_data": "not judged: no live data was fetched"
+ },
+ "todo_items": {
+  "DATA SOURCE": 2,
+  "DEFINE": 1,
+  "DEV": 15,
+  "APPROVE": 1
+ },
+ "source_files": [
+  "data/raw/n8n-risk-management-agent/sample/odd-zero-portfolio/inputs.json",
+  "data/mycroft-main/n8n-workflows/originals/n8n_Workflows/Risk_Management_Agent/Json_code.json"
+ ],
+ "gate_decisions": [],
+ "generated_at": "2026-12-24T00:00:00Z",
+ "raw_output_paths": [
+  "data/raw/n8n-risk-management-agent/ingest/odd-zero-portfolio/ingested.json",
+  "data/raw/n8n-risk-management-agent/ingest/source-check.json"
+ ],
+ "verified_output_paths": [
+  "data/verified/n8n-risk-management-agent/odd-zero-portfolio/validated.json",
+  "data/verified/n8n-risk-management-agent/odd-zero-portfolio/quality-checked.json",
+  "data/verified/n8n-risk-management-agent/odd-zero-portfolio/risk-output.json"
+ ],
+ "report_path": "reports/generated/n8n-risk-management-agent-2026-12-24-odd-zero-portfolio.md"
+}

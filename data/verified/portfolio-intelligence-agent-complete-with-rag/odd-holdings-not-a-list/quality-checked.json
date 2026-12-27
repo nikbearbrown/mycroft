@@ -1,0 +1,15 @@
+{
+ "recipe": "portfolio-intelligence-agent-complete-with-rag",
+ "set": "odd-holdings-not-a-list",
+ "verified_records": [],
+ "record_count": 0,
+ "duplicates": [],
+ "rejects": [],
+ "flags": [
+  {
+   "flag": "no_holdings",
+   "detail": "there is no list of holdings to price"
+  }
+ ],
+ "quality_notes": "Flags describe the input. They are not a judgement about any security."
+}

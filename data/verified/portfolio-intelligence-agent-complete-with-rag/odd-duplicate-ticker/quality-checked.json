@@ -1,0 +1,48 @@
+{
+ "recipe": "portfolio-intelligence-agent-complete-with-rag",
+ "set": "odd-duplicate-ticker",
+ "verified_records": [
+  {
+   "ticker": "QNTA",
+   "quantity": 10,
+   "sector": "Chips"
+  },
+  {
+   "ticker": "BRVL",
+   "quantity": 15,
+   "sector": "Cloud"
+  },
+  {
+   "ticker": "HLDX",
+   "quantity": 8,
+   "sector": "Tooling"
+  },
+  {
+   "ticker": "ORBN",
+   "quantity": 12,
+   "sector": "Chips"
+  },
+  {
+   "ticker": "MSHP",
+   "quantity": 6,
+   "sector": "Models"
+  },
+  {
+   "ticker": "QNTA",
+   "quantity": 10,
+   "sector": "Chips"
+  }
+ ],
+ "record_count": 6,
+ "duplicates": [
+  "QNTA"
+ ],
+ "rejects": [],
+ "flags": [
+  {
+   "flag": "duplicate_ticker",
+   "detail": "QNTA"
+  }
+ ],
+ "quality_notes": "Flags describe the input. They are not a judgement about any security."
+}

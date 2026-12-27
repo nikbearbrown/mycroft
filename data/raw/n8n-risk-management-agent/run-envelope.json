@@ -1,0 +1,7 @@
+{
+ "recipe": "n8n-risk-management-agent",
+ "mode": "sample",
+ "live_calls_approved": false,
+ "as_of": "2026-12-24T00:00:00Z",
+ "note": "Sample mode: the workflow is handed frozen portfolio rows, quote responses and a recorded model reply, never a Google Sheets read, an Alpha Vantage call or a Groq call. as_of fixes the run's date so reruns are byte-identical."
+}
