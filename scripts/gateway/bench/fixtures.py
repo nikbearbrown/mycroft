@@ -16,7 +16,10 @@ It is a judgment, not the router's rule applied by hand.
 
 A json task may also carry expected.values: acceptable answers per field.
 The key check alone cannot tell a right value from an invented one, so these
-are what make extraction gradeable (Sprint 5).
+are what make extraction gradeable (Sprint 5). A field's entry is a list --
+any one of them will do -- or {"all": [...]}, where every one must appear.
+Use all-of where the field has to carry several things at once; any-of
+cannot tell a complete answer from one that quietly left something out.
 """
 
 from __future__ import annotations
@@ -77,6 +80,14 @@ def _check_values(expected: dict[str, Any], where: str) -> None:
         raise FixtureError(f"{where}: 'values' names fields that are not in "
                            f"required_keys: {unknown}")
     for field, accepted in values.items():
+        # A list is any-of. {"all": [...]} is all-of -- every entry must
+        # appear, which is the only way the key can see an omission.
+        if isinstance(accepted, dict):
+            if set(accepted) != {"all"}:
+                raise FixtureError(f"{where}: values[{field!r}] is an object, so "
+                                   f"its only key may be 'all'; got "
+                                   f"{sorted(accepted)}")
+            accepted = accepted["all"]
         if (not isinstance(accepted, list) or not accepted
                 or not all(isinstance(x, str) and x.strip() for x in accepted)):
             raise FixtureError(f"{where}: values[{field!r}] must be a non-empty "

@@ -15,6 +15,12 @@ A value matches if any of the labeller's acceptable answers appears inside it,
 after both are lowercased and stripped of punctuation. "full-year 2026"
 matches "full year", so the labeller does not have to predict the model's
 phrasing -- only to list what they would accept.
+
+Where the field must carry several things rather than any one of them, the
+key writes `{"all": [...]}` and every entry has to appear. Any-of is blind to
+omission, which is the failure a structured report is most likely to have:
+answer one of two flagged contradictions fluently, say nothing about the
+other, and an any-of key sees an accepted value and passes it.
 """
 
 from __future__ import annotations
@@ -34,11 +40,27 @@ def normalize(value: Any) -> str:
     return " ".join(_PUNCTUATION.sub(" ", str(value).lower()).split())
 
 
-def value_matches(got: Any, accepted: list[str]) -> bool:
-    """True if the model's value contains any wording the labeller allowed."""
+def value_matches(got: Any, accepted: list[str] | dict[str, list[str]]) -> bool:
+    """True if the model's value carries wording the labeller allowed.
+
+    A plain list means ANY-OF: the field is right if it contains any one of
+    them. That is the original behaviour, and the frozen extraction fixtures
+    depend on it -- a labeller listing "full-year 2026" and "full year" means
+    either will do, not both.
+
+    `{"all": [...]}` means ALL-OF: every string must appear. Any-of cannot
+    catch an omission. A report answering one of a request's two flagged
+    contradictions contains an accepted value, so it passes, and nothing
+    anywhere records that the second was never addressed. A wrong value
+    argues with the key; a missing one is silent. Added 2026-12-27.
+    """
     if got is None:
         return False
     normalized = normalize(got)
+    if isinstance(accepted, dict):
+        required = [a for a in (accepted.get("all") or []) if str(a).strip()]
+        return bool(required) and all(normalize(a) in normalized
+                                      for a in required)
     return any(normalize(a) in normalized for a in accepted if str(a).strip())
 
 
