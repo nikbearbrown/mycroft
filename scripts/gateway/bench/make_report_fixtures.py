@@ -14,12 +14,15 @@ carries Alpha's ticker, name and resolve id, and a report that carries Delta's
 is wrong however well-formed it is. Those three come straight out of the
 request header.
 
-`flags` is checked by pattern name, which is the weakest of the four and is
-the honest limit of this mechanism: `grading.value_matches` passes when ANY
-accepted string appears, so for the two requests carrying two flags the key
-can confirm the report mentions one of them and cannot require both. Dropping
-a flag is the most likely real failure on this task and the answer key as
-specified cannot see it. Recorded rather than worked around.
+`flags` is checked by pattern name, and as of 2026-12-27 it is checked
+all-of: every pattern the request flagged must appear. Until then the grader
+only did any-of, so the two requests carrying two flags could be answered
+half-way -- respond to one contradiction, say nothing about the other, and
+the key saw an accepted value and passed it. A wrong value argues with the
+key; a missing one is silent, which is why it survived a sprint.
+
+It is still the weakest of the four, because it matches on pattern name
+rather than on anything the report concluded.
 
 Difficulty is derived from flag count -- one flag easy, two hard. That is a
 stand-in for a judgment, not a judgment, and the labeller may overrule it.
@@ -100,7 +103,10 @@ def build() -> list[dict]:
                     "ticker": [ticker],
                     "company": [company],
                     "resolve_id": [resolve_id],
-                    "flags": patterns,
+                    # all-of: every pattern the request flagged has to be
+                    # mentioned. Answering one of FXC's two contradictions and
+                    # dropping the other used to grade correct.
+                    "flags": {"all": patterns},
                 },
             },
             "difficulty": "easy" if len(patterns) == 1 else "hard",
@@ -111,8 +117,8 @@ def build() -> list[dict]:
             "notes": (
                 f"{len(patterns)} flag(s). Identity fields derived from the request "
                 f"header; flags checked by pattern name. "
-                + ("Two flags: value_matches is any-of, so the key cannot require "
-                   "both appear. " if len(patterns) > 1 else "")
+                + ("Two flags, checked all-of: both pattern names must appear. "
+                   if len(patterns) > 1 else "")
                 + "Difficulty derived from flag count, not judged. "
                   "Needs a human: expected_tier, and whether this request's "
                   "evidence is thin enough that the report should say "

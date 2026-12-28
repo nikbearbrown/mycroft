@@ -1735,3 +1735,51 @@
   over both sets cannot complete. A completed sample run (needed for RUNNABLE-SAMPLE) will be a run
   whose envelope names only the clean set; the defective set exists to prove the halts.
 - **Next:** step 4 (transform and quality check): D05-D11 and D14.
+## 2026-12-27 -- Gateway Sprint 18: the check that could not see what was missing
+
+- **Recipe:** `recipes/contradiction-detection-agent.md` (gateway step). No
+  model calls; nothing spent.
+- **Why:** Sprint 17 shipped an answer key for `contradiction_report` with a
+  hole in it, held open by a test rather than fixed. `grading.value_matches`
+  passed when ANY accepted value appeared, so a report answering one of a
+  request's two flagged contradictions and saying nothing about the other
+  contained an accepted value and graded correct. Done before the set is
+  frozen: changing a fixture afterwards means bumping and re-freezing a
+  locked set.
+- **The defect, in one line:** a list of synonyms and a list of requirements
+  look identical in the answer key, and the grader could only read it one way.
+- **Demonstrated:** `report-002` (FXC) flags two contradictions. A report
+  answering only the first -- `required_keys` passed, old key correct, new key
+  **wrong on `flags`**. A report answering both is correct under both.
+- **Changed:** `grading.value_matches` now also accepts `{"all": [...]}`,
+  where every entry must appear. A plain list is unchanged any-of.
+  `fixtures._check_values` validates the new shape and rejects an object
+  carrying any key but `all`. `make_report_fixtures.py` emits all-of for
+  `flags`; the 11 fixtures were regenerated.
+- **Opt-in, deliberately, not a new default.** `value_matches` serves two
+  fixture files. `extract-001` lists seven synonyms for `direction` -- up,
+  above, higher, raise, raised, increase, increased -- and a model says
+  exactly one. Any-of is correct there. Had all-of become the default, all
+  four frozen extraction fixtures would have started failing and Sprint 5's
+  published baseline would have been re-graded in silence. A new test answers
+  each of the four with one accepted value per field and asserts all four
+  still grade correct.
+- **Audited for other instances:** every remaining multi-entry list in the
+  fixture set is a genuine synonym set (checked all 10 across the four
+  extraction fixtures). The defect was specific to `flags`, not systemic.
+- **A test caught its own blind spot.** Changing `flags` from a list to an
+  object broke `test_difficulty_tracks_flag_count`, which read
+  `len(values["flags"])` and silently got 1 for a two-flag fixture. A true
+  positive: the test was right and the shape moved under it. Shape-reading is
+  now in one helper, `_flag_patterns`, so the next change breaks one place.
+- **Checks:** 304 tests pass (302 before; one Sprint 17 test removed, three
+  added). `node scripts/conformance.mjs scripts/gateway` clean on 88 files.
+  `run.py --dry-run` still reports its 24 frozen fixtures, unaffected.
+- **Not done -- the gate, unchanged since 2026-12-20:** all 11 fixtures are
+  still `labeled_by: UNREVIEWED` with no `expected_tier`. Nothing measures
+  correctness until a named human sets them. This sprint made the key
+  stricter; it did not make it usable.
+- **Open issues:** label the 11 fixtures; rotate the Groq key (open since
+  2026-09-10); the repeats, which now measure a stricter key; `check_manifest`
+  still cannot express "being drafted" (P6 defect, 2026-12-20); the duplicated
+  FINDINGS section 16; the two disputed fixtures; the Sprint 5 and 7 backfill.

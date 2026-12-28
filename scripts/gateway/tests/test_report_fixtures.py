@@ -143,34 +143,91 @@ def test_without_acceptable_values_the_key_refuses_to_grade(drafts):
     assert "invented" in graded["reason"]
 
 
-def test_the_key_cannot_require_both_flags_on_a_two_flag_request(drafts):
-    """A known hole, pinned so it cannot be quietly forgotten.
+def _flag_patterns(draft):
+    """The flagged pattern names. Lives in one place so a shape change
+    breaks one helper, not five assertions -- which is how Sprint 18 found
+    test_difficulty_tracks_flag_count reading `len()` of a dict."""
+    return draft["expected"]["values"]["flags"]["all"]
 
-    `value_matches` passes when ANY accepted string appears, so a report that
-    answers one of two flags and drops the other is graded correct. Dropping a
-    flag is the likeliest real failure on this task. Fixing it needs an all-of
-    mode in grading.py, which is a change to the grader, not to the key.
+
+def test_the_key_requires_every_flag_on_a_two_flag_request(drafts):
+    """Sprint 18. Until 2026-12-27 this asserted the opposite.
+
+    `value_matches` was any-of, so a report answering one of FXC's two
+    flagged contradictions and saying nothing about the other contained an
+    accepted value and graded correct. A wrong value argues with the key. A
+    missing one is silent, which is why it survived a sprint.
     """
-    two = [d for d in drafts if len(d["expected"]["values"]["flags"]) == 2]
+    two = [d for d in drafts if len(_flag_patterns(d)) == 2]
     assert len(two) == 2, "FXC and FXP each carry two flags"
 
     draft = two[0]
     values = draft["expected"]["values"]
-    half = json.dumps({
+    patterns = _flag_patterns(draft)
+
+    def report(answered):
+        return json.dumps({
+            "ticker": values["ticker"][0], "company": values["company"][0],
+            "resolve_id": values["resolve_id"][0],
+            "flags": [{"pattern": p, "relevance": 6, "memo": "Answered."}
+                      for p in answered],
+        })
+
+    checked, graded = _both(draft["expected"], report(patterns[:1]))
+    assert checked["passed"] is True, "half an answer is still well-formed"
+    assert graded["correct"] is False
+    assert graded["wrong_fields"] == ["flags"]
+
+    checked, graded = _both(draft["expected"], report(patterns))
+    assert graded["correct"] is True
+    assert graded["wrong_fields"] == []
+
+
+def test_a_single_flag_request_is_unaffected_by_all_of(drafts):
+    one = [d for d in drafts if len(_flag_patterns(d)) == 1][0]
+    values = one["expected"]["values"]
+    text = json.dumps({
         "ticker": values["ticker"][0], "company": values["company"][0],
         "resolve_id": values["resolve_id"][0],
-        "flags": [{"pattern": values["flags"][0], "relevance": 6,
-                   "memo": "Only the first flag was answered."}],
+        "flags": [{"pattern": _flag_patterns(one)[0], "relevance": 5,
+                   "memo": "Answered."}],
     })
-    _, graded = _both(draft["expected"], half)
-    assert graded["correct"] is True, (
-        "if this now fails, grading gained all-of matching -- good; "
-        "delete this test and tighten the two-flag fixtures")
+    _, graded = _both(one["expected"], text)
+    assert graded["correct"] is True
+
+
+def test_any_of_still_governs_the_frozen_extraction_fixtures(policy):
+    """The regression that matters most.
+
+    `value_matches` serves two fixture files. extract-001 lists seven
+    synonyms for `direction` -- up, above, higher, raise, raised, increase,
+    increased -- and a model says exactly one of them. Any-of is not a bug
+    there; it is the point. Had Sprint 18 made all-of the default rather
+    than opt-in, all four of these frozen fixtures would have begun failing
+    and Sprint 5's published baseline would have been re-graded in silence.
+
+    Each fixture is answered with ONE accepted value per field. All four
+    must still grade correct.
+    """
+    frozen = [f for f in fx.validate(fx.load(), policy)
+              if f["task_type"] == "structured_extraction"]
+    assert len(frozen) == 4
+
+    for fixture in frozen:
+        values = fixture["expected"]["values"]
+        assert all(isinstance(v, list) for v in values.values()), (
+            f"{fixture['id']}: a frozen fixture changed shape")
+        text = json.dumps({field: accepted[0]
+                           for field, accepted in values.items()})
+        _, graded = _both(fixture["expected"], text)
+        assert graded["correct"] is True, (
+            f"{fixture['id']} no longer grades correct on one accepted "
+            f"value per field: {graded.get('wrong_fields')}")
 
 
 def test_difficulty_tracks_flag_count_until_a_human_says_otherwise(drafts):
     for draft in drafts:
-        flags = len(draft["expected"]["values"]["flags"])
+        flags = len(_flag_patterns(draft))
         assert draft["difficulty"] == ("easy" if flags == 1 else "hard")
 
 
