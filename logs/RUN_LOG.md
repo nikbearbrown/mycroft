@@ -1783,3 +1783,47 @@
   2026-09-10); the repeats, which now measure a stricter key; `check_manifest`
   still cannot express "being drafted" (P6 defect, 2026-12-20); the duplicated
   FINDINGS section 16; the two disputed fixtures; the Sprint 5 and 7 backfill.
+
+## 2026-12-30 -- retail-investor-anxiety-index: step 4 (transform and quality check) and an original-workflow reference, sample mode
+
+- **Added:**
+  - `scripts/gigo/retail-investor-anxiety-index-transform-quality-check.py` -- rebuilds the original
+    workflow's cleaning nodes 1A (structural clean, dedup) and 1B (linguistic filter) and reports what
+    they do silently. Output per set: `quality-check.json` and `quality-notes.md` beside step 3's data.
+  - `scripts/tools/retail-investor-anxiety-index-original-reference.mjs` and its output
+    `data/raw/retail-investor-anxiety-index/sample/original-reference.json` -- the original's code nodes
+    (1A, 1B, Keyword Pre-Scorer, Aggregate for Claude, Signal Aggregator) run unchanged over the fixtures,
+    with the SHA-256 of the workflow and of every fixture read. It reads only the one quarantined file
+    the maintainer allowed (2026-12-08); keeping the generator in the repo was the maintainer's choice
+    (2026-12-30). Nothing in the pipeline runs it. Its counts and scores agree exactly with the
+    `original_behaviour` recorded in the fixture manifest on 2026-12-08 by an independent harness.
+  - Step-4 checks in the self-test.
+- **Planned in plan mode first** (CLAUDE.md, edits under `data/verified/`); plan approved.
+- **Faithful port, flag-don't-fix:** `verified_records` hold exactly the fields the original node 1B
+  outputs, in its order (r/wallstreetbets, r/investing, r/stocks -- Merge v3 inputs 0/1/2), plus
+  `_provenance` (verified file, raw locator) and `_quality` (flags, duplicate group). **Parity: both
+  sets equal the original's own 1B output post for post** -- same posts, order, cleaned titles,
+  tickers, word counts. Where the original silently changes something it is reproduced and reported:
+  `"1.2k"` becomes null and is flagged.
+- **Caught, each at the manifest's locator:** D05 (id x777 in two subreddits; the original keeps the
+  first and drops the second without reporting it), D06 (two identical id-less posts; the original
+  dedups by id only, so it scores the post twice), D07 (score `"1.2k"`), D08 (created_utc in
+  milliseconds -- 56,877 years after the clock), D09 (216 hours old against a 48-hour window, labelled a
+  fixture assumption), D10 (upvote_ratio 1.7), D11 and D14 (titles 1B drops for having fewer than four
+  words). Clean set: 24 in, 24 kept, no findings. Defective: 13 in, 12 after 1A, 10 after 1B. Rejects
+  carry step 3's three withholdings forward and add the transform's three drops. Nothing of step 5's
+  (slang tickers, empty subreddits) is reported; 1B still extracts YOLO and WSB, as the original does.
+- **Commands:**
+  - `snickerdoodle run retail-investor-anxiety-index --step transform-quality-check --sample`: exit 0.
+    Rerun byte-identical; the reference generator's rerun is byte-identical too.
+  - Self-test: 114/114 as expected (34 new), including a check that the reference was produced from the
+    same workflow file step 1 hashes and from the fixtures on disk.
+  - Mutation check: eight bugs planted in a copy of step 4 -- dedup id-less posts too, repair `"1.2k"`
+    to 1200, ignore the window, read the clock from now(), merge alphabetically, sort tickers, keep
+    three-word titles, report only id-less duplicates; 8/8 caught by a named check. The first is the
+    instructive one: a well-meant "improvement" that diverges from the original fails parity at once.
+  - `snickerdoodle check`: no flag mismatches (5 template gate findings). `list`: 4/6 steps built.
+    `npm run verify`: passed (2,426 files).
+- **Not changed:** the recipe (another author's text); status stays `DRAFT`.
+- **Next:** step 5 (run approved tools): the keyword pre-scorer and signal aggregator, ported against
+  the same reference; the five model calls as approval-required handoffs; D12 and D13.

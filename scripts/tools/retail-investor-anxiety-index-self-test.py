@@ -5,8 +5,9 @@ Side effects: Creates and removes a temporary directory outside the repository. 
 Idempotent: Yes.
 Recipe: recipes/retail-investor-anxiety-index.md
 
-Covers the fixture corpus, step 1 (verify provenance), step 2 (ingest declared inputs) and
-step 3 (validate data shape). Each later step adds its checks here.
+Covers the fixture corpus, step 1 (verify provenance), step 2 (ingest declared inputs),
+step 3 (validate data shape) and step 4 (transform and quality check, including exact parity
+with the original workflow's own output). Each later step adds its checks here.
 """
 
 from __future__ import annotations
@@ -26,6 +27,9 @@ SAMPLE = ROOT / f'data/raw/{SLUG}/sample'
 STEP1 = ROOT / f'scripts/tools/{SLUG}-verify-provenance.py'
 STEP2 = ROOT / f'scripts/ingest/{SLUG}-ingest-inputs.py'
 STEP3 = ROOT / f'scripts/gigo/{SLUG}-validate-data-shape.py'
+STEP4 = ROOT / f'scripts/gigo/{SLUG}-transform-quality-check.py'
+REFERENCE = SAMPLE / 'original-reference.json'
+ORIGINAL_FIELDS = ('id', 'title', 'cleanTitle', 'subreddit', 'tickers', 'isQuestion', 'wordCount', 'score', 'upvoteRatio')
 
 results: list[tuple[bool, str, str]] = []
 
@@ -433,10 +437,136 @@ def step3_checks() -> None:
     check('step 3: imports no network library', not net, f'{net}')
 
 
+# --- step 4 ---------------------------------------------------------------------------
+
+FLAG_FOR_CLASS = {'type_violation': 'type_violation', 'timestamp_unreadable': 'timestamp_in_future',
+                  'stale_timestamp': 'stale', 'range_violation': 'range_violation'}
+
+
+def _caught_at_step4(d: dict, r: dict) -> bool:
+    """Is a catalogued step-4 defect reported in the field the manifest names, at its locator?"""
+    field = d['expected_detection']['output_field']
+    name = Path(d['file'].split(' + ')[0]).name
+    if field == 'duplicates':
+        groups = r['duplicates']['defective']
+        if d['field'] == 'id':
+            wanted = d['locator'].split('"')[1]
+            return any(g['key_basis'] == 'id' and g['identity_key'].get('id') == wanted and g['duplicates'] == 1
+                       and len({o['file'] for o in g['occurrences']}) == 2 for g in groups)
+        return any(g['key_basis'].startswith('fallback') and g['duplicates'] == 1
+                   and [o['locator'] for o in g['occurrences']] == ['data.children[4].data', 'data.children[5].data'] for g in groups)
+    if field == 'flags':
+        return any(f['flag'] == FLAG_FOR_CLASS[d['class']] and f['file'].endswith(name) and f['locator'] == d['locator']
+                   and f['field'] == d['field'] for f in r['flags']['defective'])
+    if field == 'filtered_out':
+        return any(f['file'].endswith(name) and f['locator'] == d['locator'] for f in r['filtered_out']['defective'])
+    return False
+
+
+def step4_checks() -> None:
+    step1, step2, step3, step4 = load(STEP1), load(STEP2), load(STEP3), load(STEP4)
+    manifest = json.loads((SAMPLE / 'fixture-manifest.json').read_text(encoding='utf-8'))
+    reference = json.loads(REFERENCE.read_text(encoding='utf-8'))
+    due = [d for d in manifest['defects'] if d['expected_detection']['step'] == 4]
+
+    # The reference must come from the same original that step 1 fingerprints.
+    wf = next(f for f in step1.verify_provenance({})['source_paths'] if f['path'] == reference['workflow']['path'])
+    check('reference: produced from the same workflow file step 1 hashes (SHA-256 matches)', wf['sha256'] == reference['workflow']['sha256'])
+    check('reference: produced from the fixtures on disk (every fixture SHA-256 matches)',
+          all(__import__('hashlib').sha256((ROOT / p).read_bytes()).hexdigest() == h for p, h in reference['fixtures_read'].items()))
+
+    with tempfile.TemporaryDirectory() as raw:
+        base = mirror(step1, Path(raw) / 'base')
+        step2.ingest_inputs({}, root=base)
+        step3.validate_data_shape({}, root=base)
+        r = step4.transform_quality_check({}, root=base)
+        vdir = base / f'data/verified/{SLUG}/runs'
+
+        check('step 4: status ok, exit path does not halt on findings', r['status'] == 'ok', '; '.join(r['stop_conditions']))
+        check('step 4: the recipe\'s six output fields are present',
+              all(k in r for k in ('verified_records', 'record_count', 'duplicates', 'rejects', 'flags', 'quality_notes')))
+        check('step 4: the manifest assigns exactly D05-D11 and D14 to step 4',
+              [d['id'] for d in due] == ['D05', 'D06', 'D07', 'D08', 'D09', 'D10', 'D11', 'D14'])
+        for d in due:
+            check(f'step 4: catches {d["id"]} ({d["class"]}) in {d["expected_detection"]["output_field"]} at {d["locator"]}',
+                  _caught_at_step4(d, r))
+
+        # Parity: the port outputs exactly what the original's own nodes output.
+        for s in ('clean', 'defective'):
+            port = [{k: rec[k] for k in ORIGINAL_FIELDS} for rec in r['verified_records'][s]]
+            check(f'parity: {s} records equal the original node 1B output, post for post, in order',
+                  port == reference['sets'][s]['node_1B'], f'{len(port)} vs {len(reference["sets"][s]["node_1B"])}')
+            check(f'parity: {s} count after 1A equals the original\'s',
+                  r['record_count'][s]['after_1A'] == len(reference['sets'][s]['node_1A']))
+        check('parity: every record carries exactly the original\'s fields plus _provenance and _quality',
+              all(set(rec) == set(ORIGINAL_FIELDS) | {'_provenance', '_quality'} for s in r['verified_records'] for rec in r['verified_records'][s]))
+        check('step 4: D07 reproduced as the original does it (score becomes null) AND flagged',
+              any(rec['_provenance']['locator'] == 'data.children[2].data' and rec['score'] is None and 'type_violation' in rec['_quality']['flags']
+                  for rec in r['verified_records']['defective']))
+        check('step 4: YOLO and WSB still extracted as tickers, as the original does (D12 is step 5\'s to flag)',
+              any({'YOLO', 'WSB'} <= set(rec['tickers']) for rec in r['verified_records']['defective']))
+
+        c = r['record_count']['clean']
+        check('step 4: clean set -- 24 in, 24 kept, and no duplicates, flags, filtered posts or rejects',
+              (c['in'], c['after_1B']) == (24, 24) and not r['duplicates']['clean'] and not r['flags']['clean']
+              and not r['filtered_out']['clean'] and not r['rejects']['clean'])
+        flagged = sorted((f['locator'], f['field']) for f in r['flags']['defective'])
+        check('step 4: defective flags are exactly D07-D10, nothing else',
+              flagged == [('data.children[2].data', 'score'), ('data.children[3].data', 'created_utc'),
+                          ('data.children[6].data', 'created_utc'), ('data.children[7].data', 'upvote_ratio')], f'{flagged}')
+        check('step 4: reports nothing that belongs to step 5 (no suspect-ticker or empty-subreddit finding)',
+              not any(f['flag'] in ('suspect_ticker', 'empty_bucket') for s in r['flags'] for f in r['flags'][s]))
+        check('step 4: stale flags say the window is a fixture assumption',
+              all(f.get('window_is') == 'a fixture assumption, not a recipe decision' for f in r['flags']['defective'] if f['flag'] == 'stale'))
+        rej = [x['stage'] for x in r['rejects']['defective']]
+        check('step 4: rejects carry step 3\'s withholdings forward and add the transform\'s drops',
+              rej.count('step 3') == 3 and rej.count('step 4 (node 1A)') == 1 and rej.count('step 4 (node 1B)') == 2, f'{rej}')
+        check('step 4: every record names its verified file and raw locator',
+              all(rec['_provenance']['file'].startswith(f'data/verified/{SLUG}/') and rec['_provenance']['locator'].startswith('data.children[')
+                  for s in r['verified_records'] for rec in r['verified_records'][s]))
+        check('step 4: writes only under data/verified/', all(p.startswith(f'data/verified/{SLUG}/') for p in r['verified_output_paths']))
+        notes = (vdir / 'sample-001-defective/quality-notes.md').read_text(encoding='utf-8')
+        check('step 4: quality notes are written and never say "pass"',
+              (vdir / 'sample-001-clean/quality-notes.md').is_file() and not re.search(r'\bpass(ed|es)?\b', notes))
+
+        before = {p: p.read_bytes() for p in vdir.rglob('*') if p.is_file()}
+        step4.transform_quality_check({}, root=base)
+        after = {p: p.read_bytes() for p in vdir.rglob('*') if p.is_file()}
+        check('step 4: a rerun produces byte-identical files', before == after)
+        check('step 4: no written file has CRLF line endings', all(b'\r\n' not in v for v in after.values()))
+
+        # Break 1: step 3 has not run.
+        t = mirror(step1, Path(raw) / 'nostep3')
+        step2.ingest_inputs({}, root=t)
+        r2 = step4.transform_quality_check({}, root=t)
+        check('break: no step-3 output -> stop, says to run step 3, writes nothing',
+              r2['status'] == 'stop' and any('Run step 3' in s for s in r2['stop_conditions']) and not r2['verified_output_paths'])
+
+        # Break 2: no envelope (no clock).
+        t = Path(shutil.copytree(base, Path(raw) / 'noenv'))
+        (t / f'data/raw/{SLUG}/run-envelope.json').unlink()
+        r2 = step4.transform_quality_check({}, root=t)
+        check('break: no run envelope -> stop', r2['status'] == 'stop')
+
+        # Break 3: the clock moves back 12 days -- every clean post is now "in the future". The
+        # checks must follow the envelope's clock, not a remembered one.
+        t = Path(shutil.copytree(base, Path(raw) / 'clock'))
+        env = t / f'data/raw/{SLUG}/run-envelope.json'
+        e = json.loads(env.read_text(encoding='utf-8')); e['as_of'] = '2026-11-26T12:00:00+00:00'
+        env.write_text(json.dumps(e), encoding='utf-8')
+        r2 = step4.transform_quality_check({'fixture_sets': ['clean']}, root=t)
+        check('break: an earlier clock makes all 24 clean posts "in the future" (the clock is read, not assumed)',
+              sum(1 for f in r2['flags']['clean'] if f['flag'] == 'timestamp_in_future') == 24)
+
+    source = STEP4.read_text(encoding='utf-8')
+    net = re.findall(r'^\s*(?:import|from)\s+(requests|urllib|httpx|http\.client|socket|aiohttp)\b', source, re.M)
+    check('step 4: imports no network library', not net, f'{net}')
+
+
 def main() -> int:
     # A section that crashes is reported as a failed check, never as a bare traceback: a crash
     # says something broke without saying what, and the run must still print every result.
-    for section in (fixture_checks, step1_checks, step2_checks, step3_checks):
+    for section in (fixture_checks, step1_checks, step2_checks, step3_checks, step4_checks):
         try:
             section()
         except Exception as error:  # noqa: BLE001 -- reporting, not handling
