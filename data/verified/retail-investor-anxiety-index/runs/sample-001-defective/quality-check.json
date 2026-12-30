@@ -1,0 +1,406 @@
+{
+  "_provenance": {
+    "inputs": [
+      "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-investing.json",
+      "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-wallstreetbets.json"
+    ],
+    "reference": "data/raw/retail-investor-anxiety-index/sample/original-reference.json",
+    "transformed_by": "scripts/gigo/retail-investor-anxiety-index-transform-quality-check.py"
+  },
+  "classification": "gigo",
+  "clock": "2026-12-08T12:00:00+00:00",
+  "duplicates": [
+    {
+      "duplicates": 1,
+      "identity_key": {
+        "id": "x777"
+      },
+      "key_basis": "id",
+      "occurrences": [
+        {
+          "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-wallstreetbets.json",
+          "locator": "data.children[1].data"
+        },
+        {
+          "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-investing.json",
+          "locator": "data.children[1].data"
+        }
+      ],
+      "what_the_original_does": "node 1A keeps the first and drops 1 without reporting it"
+    },
+    {
+      "duplicates": 1,
+      "identity_key": {
+        "created_utc": 1796713200,
+        "subreddit": "investing",
+        "title": "Should I move everything into cash before the holidays?"
+      },
+      "key_basis": "fallback: subreddit + title + created_utc (no id)",
+      "occurrences": [
+        {
+          "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-investing.json",
+          "locator": "data.children[4].data"
+        },
+        {
+          "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-investing.json",
+          "locator": "data.children[5].data"
+        }
+      ],
+      "what_the_original_does": "node 1A deduplicates by id only, so it keeps all 2 and the post is scored 2 times"
+    }
+  ],
+  "filtered_out": [
+    {
+      "cleanTitle": "fakec to zero",
+      "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-wallstreetbets.json",
+      "locator": "data.children[4].data",
+      "reason": "fewer than 4 words after cleaning",
+      "title": "FAKEC to zero",
+      "wordCount": 3
+    },
+    {
+      "cleanTitle": "",
+      "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-wallstreetbets.json",
+      "locator": "data.children[6].data",
+      "reason": "no words left after cleaning",
+      "title": "$FAKEE 🚀🚀🚀",
+      "wordCount": 0
+    }
+  ],
+  "fixture_set": "defective",
+  "flags": [
+    {
+      "detail": "score should be an integer, got str '1.2k'",
+      "field": "score",
+      "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-wallstreetbets.json",
+      "flag": "type_violation",
+      "locator": "data.children[2].data",
+      "value": "1.2k",
+      "what_the_original_does": "node 1A sets score to null, silently"
+    },
+    {
+      "detail": "1796713200000 is 56,877 years after the frozen clock (1796731200); it looks like milliseconds, not seconds",
+      "field": "created_utc",
+      "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-wallstreetbets.json",
+      "flag": "timestamp_in_future",
+      "locator": "data.children[3].data",
+      "value": 1796713200000,
+      "what_the_original_does": "node 1A keeps it; nothing downstream reads it"
+    },
+    {
+      "detail": "posted 216 hours before the frozen clock; the window is 48 hours",
+      "field": "created_utc",
+      "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-investing.json",
+      "flag": "stale",
+      "locator": "data.children[6].data",
+      "value": 1795953600,
+      "what_the_original_does": "node 1A keeps it and it is scored like a fresh post",
+      "window_is": "a fixture assumption, not a recipe decision"
+    },
+    {
+      "detail": "upvote_ratio 1.7 is outside [0, 1]",
+      "field": "upvote_ratio",
+      "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-investing.json",
+      "flag": "range_violation",
+      "locator": "data.children[7].data",
+      "value": 1.7,
+      "what_the_original_does": "node 1A keeps it unchanged"
+    }
+  ],
+  "freshness_window_hours": 48,
+  "freshness_window_is": "a fixture assumption, not a recipe decision",
+  "live_call_performed": false,
+  "merge_order": [
+    "wallstreetbets",
+    "investing",
+    "stocks"
+  ],
+  "node": "Transform and quality check",
+  "original_fields": [
+    "id",
+    "title",
+    "cleanTitle",
+    "subreddit",
+    "tickers",
+    "isQuestion",
+    "wordCount",
+    "score",
+    "upvoteRatio"
+  ],
+  "quality_notes": [
+    "13 posts came in from step 3; the rebuilt nodes 1A and 1B keep 10.",
+    "2 duplicate(s) in 2 group(s); the original drops 1 of them without reporting it and keeps the rest.",
+    "4 value flag(s) the original never checks; 7 kept record(s) carry a flag or a duplicate group.",
+    "2 post(s) filtered out by node 1B, which the original does not count.",
+    "Stale is judged against a 48-hour window, which is the fixture corpus's assumption, not the recipe's."
+  ],
+  "record_count": {
+    "after_1A": 12,
+    "after_1B": 10,
+    "in": 13,
+    "per_subreddit_after_1B": {
+      "investing": 5,
+      "stocks": 0,
+      "wallstreetbets": 5
+    }
+  },
+  "records_note": "Each record holds exactly the fields the original node 1B outputs, in its order, plus _provenance (verified file and raw locator) and _quality (flags, duplicate group).",
+  "rejects": [
+    {
+      "detail": "no data object",
+      "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-investing.json",
+      "locator": "data.children[2]",
+      "reason": "withheld by step 3",
+      "stage": "step 3"
+    },
+    {
+      "detail": "missing title: nothing to score",
+      "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-investing.json",
+      "locator": "data.children[3].data",
+      "reason": "withheld by step 3",
+      "stage": "step 3"
+    },
+    {
+      "detail": "no verified listing for r/stocks; raw: reddit-stocks-unparseable.json.broken (see validate-audit.md)",
+      "reason": "not promoted by step 3",
+      "stage": "step 3",
+      "subreddit": "stocks"
+    },
+    {
+      "detail": "id 'x777' was already seen",
+      "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-investing.json",
+      "locator": "data.children[1].data",
+      "reason": "dropped by node 1A as a repeated id",
+      "stage": "step 4 (node 1A)"
+    },
+    {
+      "detail": "fewer than 4 words after cleaning",
+      "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-wallstreetbets.json",
+      "locator": "data.children[4].data",
+      "reason": "filtered out by node 1B",
+      "stage": "step 4 (node 1B)"
+    },
+    {
+      "detail": "no words left after cleaning",
+      "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-wallstreetbets.json",
+      "locator": "data.children[6].data",
+      "reason": "filtered out by node 1B",
+      "stage": "step 4 (node 1B)"
+    }
+  ],
+  "run_id": "sample-001",
+  "step": 4,
+  "verified_records": [
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-wallstreetbets.json",
+        "locator": "data.children[0].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "fakea puts printing while everyone else panics",
+      "id": "dw1",
+      "isQuestion": false,
+      "score": 1020,
+      "subreddit": "wallstreetbets",
+      "tickers": [
+        "FAKEA"
+      ],
+      "title": "FAKEA puts printing while everyone else panics",
+      "upvoteRatio": 0.84,
+      "wordCount": 7
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-wallstreetbets.json",
+        "locator": "data.children[1].data"
+      },
+      "_quality": {
+        "duplicate_group": 0,
+        "flags": []
+      },
+      "cleanTitle": "crossposting this because fakeb keeps falling hard",
+      "id": "x777",
+      "isQuestion": false,
+      "score": 700,
+      "subreddit": "wallstreetbets",
+      "tickers": [
+        "FAKEB"
+      ],
+      "title": "Crossposting this because FAKEB keeps falling hard",
+      "upvoteRatio": 0.82,
+      "wordCount": 7
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-wallstreetbets.json",
+        "locator": "data.children[2].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": [
+          "type_violation"
+        ]
+      },
+      "cleanTitle": "everyone piling into fakec after the rumour today",
+      "id": "dw3",
+      "isQuestion": false,
+      "score": null,
+      "subreddit": "wallstreetbets",
+      "tickers": [
+        "FAKEC"
+      ],
+      "title": "Everyone piling into FAKEC after the rumour today",
+      "upvoteRatio": 0.8,
+      "wordCount": 8
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-wallstreetbets.json",
+        "locator": "data.children[3].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": [
+          "timestamp_in_future"
+        ]
+      },
+      "cleanTitle": "bag holders of faked where are you all now",
+      "id": "dw4",
+      "isQuestion": false,
+      "score": 450,
+      "subreddit": "wallstreetbets",
+      "tickers": [
+        "FAKED"
+      ],
+      "title": "Bag holders of FAKED where are you all now",
+      "upvoteRatio": 0.77,
+      "wordCount": 9
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-wallstreetbets.json",
+        "locator": "data.children[5].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "yolo wsb style bet on faked this week",
+      "id": "dw6",
+      "isQuestion": false,
+      "score": 1300,
+      "subreddit": "wallstreetbets",
+      "tickers": [
+        "YOLO",
+        "WSB",
+        "FAKED"
+      ],
+      "title": "YOLO WSB style bet on FAKED this week",
+      "upvoteRatio": 0.76,
+      "wordCount": 8
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-investing.json",
+        "locator": "data.children[0].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "worried my bond ladder is too short for this market",
+      "id": "di1",
+      "isQuestion": false,
+      "score": 402,
+      "subreddit": "investing",
+      "tickers": [],
+      "title": "Worried my bond ladder is too short for this market",
+      "upvoteRatio": 0.93,
+      "wordCount": 10
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-investing.json",
+        "locator": "data.children[4].data"
+      },
+      "_quality": {
+        "duplicate_group": 1,
+        "flags": []
+      },
+      "cleanTitle": "should i move everything into cash before the holidays?",
+      "id": null,
+      "isQuestion": true,
+      "score": 230,
+      "subreddit": "investing",
+      "tickers": [],
+      "title": "Should I move everything into cash before the holidays?",
+      "upvoteRatio": 0.94,
+      "wordCount": 9
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-investing.json",
+        "locator": "data.children[5].data"
+      },
+      "_quality": {
+        "duplicate_group": 1,
+        "flags": []
+      },
+      "cleanTitle": "should i move everything into cash before the holidays?",
+      "id": null,
+      "isQuestion": true,
+      "score": 230,
+      "subreddit": "investing",
+      "tickers": [],
+      "title": "Should I move everything into cash before the holidays?",
+      "upvoteRatio": 0.94,
+      "wordCount": 9
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-investing.json",
+        "locator": "data.children[6].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": [
+          "stale"
+        ]
+      },
+      "cleanTitle": "thoughts on rebalancing after a long flat year",
+      "id": "di7",
+      "isQuestion": false,
+      "score": 150,
+      "subreddit": "investing",
+      "tickers": [],
+      "title": "Thoughts on rebalancing after a long flat year",
+      "upvoteRatio": 0.95,
+      "wordCount": 8
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-defective/reddit-investing.json",
+        "locator": "data.children[7].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": [
+          "range_violation"
+        ]
+      },
+      "cleanTitle": "index funds versus picking individual stocks long term",
+      "id": "di8",
+      "isQuestion": false,
+      "score": 260,
+      "subreddit": "investing",
+      "tickers": [],
+      "title": "Index funds versus picking individual stocks long term",
+      "upvoteRatio": 1.7,
+      "wordCount": 8
+    }
+  ],
+  "workflow": "Retail Investor Anxiety Index"
+}

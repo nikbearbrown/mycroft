@@ -1,0 +1,1400 @@
+{
+  "produced_by": "scripts/tools/retail-investor-anxiety-index-original-reference.mjs",
+  "method": "the original workflow's code nodes executed unchanged, n8n globals ($input, $getWorkflowStaticData, $) shimmed",
+  "workflow": {
+    "path": "data/mycroft-main/n8n-workflows/originals/n8n_Workflows/Retail_Investor_Anxiety_Index/workflow.json",
+    "sha256": "1d63af0c0e195baff52f242b581a180601a98e8578db976e0460a7521be27f09",
+    "name": "Retail Investor Anxiety Index"
+  },
+  "nodes_run": [
+    "1A: Raw Merge & Structural Clean",
+    "1B: Linguistic & Relevance Filter",
+    "Keyword Pre-Scorer",
+    "Aggregate for Claude",
+    "Signal Aggregator"
+  ],
+  "model_calls": "none -- sample mode; Signal Aggregator received no model outputs",
+  "removed_fields": [
+    "signal_aggregator.timestamp",
+    "signal_aggregator.date"
+  ],
+  "fixtures_read": {
+    "data/raw/retail-investor-anxiety-index/sample/clean/reddit-wallstreetbets.json": "edbed7f04c122528746886f76304f5caf4e995e36633356ef8d9629e111af2e2",
+    "data/raw/retail-investor-anxiety-index/sample/clean/reddit-investing.json": "97771f864a17cf1922c7f6727341e4a07f982b4d36167848882548ce315b0668",
+    "data/raw/retail-investor-anxiety-index/sample/clean/reddit-stocks.json": "5b37ff053e649fc19b57b164abb0a1f15f6e7b431e7baad32f55f9d533448b10",
+    "data/raw/retail-investor-anxiety-index/sample/defective/reddit-wallstreetbets.json": "ac4677debcff224f03f1e3ab6145a33d2a20c719127789a637210385bd2560dd",
+    "data/raw/retail-investor-anxiety-index/sample/defective/reddit-investing.json": "68ba249246743c5deb1f27572599af64cea0055bdd85475a6700d3c4a0f9ed07",
+    "data/raw/retail-investor-anxiety-index/sample/defective/reddit-stocks-unparseable.json.broken": "05008244baefcc10b37e2dc35eebcc96f001e4d1c75d37b5930ac3bd4fa639c2"
+  },
+  "sets": {
+    "clean": {
+      "merge_order": [
+        "wallstreetbets",
+        "investing",
+        "stocks"
+      ],
+      "unreadable": [],
+      "node_1A": [
+        {
+          "id": "w01",
+          "title": "FAKEA earnings tonight and I am all in on calls",
+          "subreddit": "wallstreetbets",
+          "score": 1840,
+          "numComments": 412,
+          "createdUtc": 1796724000,
+          "upvoteRatio": 0.88
+        },
+        {
+          "id": "w02",
+          "title": "Lost half my account on FAKEB puts this week",
+          "subreddit": "wallstreetbets",
+          "score": 960,
+          "numComments": 233,
+          "createdUtc": 1796720400,
+          "upvoteRatio": 0.91
+        },
+        {
+          "id": "w03",
+          "title": "Is this the start of a real market crash or just noise?",
+          "subreddit": "wallstreetbets",
+          "score": 1210,
+          "numComments": 501,
+          "createdUtc": 1796716800,
+          "upvoteRatio": 0.83
+        },
+        {
+          "id": "w04",
+          "title": "Diamond hands on FAKEC until it goes to the moon",
+          "subreddit": "wallstreetbets",
+          "score": 2730,
+          "numComments": 389,
+          "createdUtc": 1796713200,
+          "upvoteRatio": 0.79
+        },
+        {
+          "id": "w05",
+          "title": "Margin call this morning and I am wiped out completely",
+          "subreddit": "wallstreetbets",
+          "score": 1505,
+          "numComments": 344,
+          "createdUtc": 1796709600,
+          "upvoteRatio": 0.95
+        },
+        {
+          "id": "w06",
+          "title": "Bought the dip on FAKED again because why not",
+          "subreddit": "wallstreetbets",
+          "score": 640,
+          "numComments": 98,
+          "createdUtc": 1796706000,
+          "upvoteRatio": 0.86
+        },
+        {
+          "id": "w07",
+          "title": "Weekly discussion thread for traders who stayed up late",
+          "subreddit": "wallstreetbets",
+          "score": 310,
+          "numComments": 1203,
+          "createdUtc": 1796702400,
+          "upvoteRatio": 0.97
+        },
+        {
+          "id": "w08",
+          "title": "FAKEE short squeeze incoming according to the forum",
+          "subreddit": "wallstreetbets",
+          "score": 880,
+          "numComments": 176,
+          "createdUtc": 1796698800,
+          "upvoteRatio": 0.74
+        },
+        {
+          "id": "i01",
+          "title": "How should a beginner think about index fund allocation?",
+          "subreddit": "investing",
+          "score": 420,
+          "numComments": 156,
+          "createdUtc": 1796724000,
+          "upvoteRatio": 0.96
+        },
+        {
+          "id": "i02",
+          "title": "Worried about inflation eating into my bond returns",
+          "subreddit": "investing",
+          "score": 515,
+          "numComments": 201,
+          "createdUtc": 1796720400,
+          "upvoteRatio": 0.94
+        },
+        {
+          "id": "i03",
+          "title": "Long term holders seeing a healthy correction right now",
+          "subreddit": "investing",
+          "score": 377,
+          "numComments": 88,
+          "createdUtc": 1796716800,
+          "upvoteRatio": 0.92
+        },
+        {
+          "id": "i04",
+          "title": "Rebalancing my retirement portfolio before the end of year",
+          "subreddit": "investing",
+          "score": 290,
+          "numComments": 64,
+          "createdUtc": 1796713200,
+          "upvoteRatio": 0.97
+        },
+        {
+          "id": "i05",
+          "title": "Recession risk keeps rising according to three new surveys",
+          "subreddit": "investing",
+          "score": 688,
+          "numComments": 240,
+          "createdUtc": 1796709600,
+          "upvoteRatio": 0.89
+        },
+        {
+          "id": "i06",
+          "title": "Dividend growth stocks still look like a solid opportunity",
+          "subreddit": "investing",
+          "score": 455,
+          "numComments": 120,
+          "createdUtc": 1796706000,
+          "upvoteRatio": 0.93
+        },
+        {
+          "id": "i07",
+          "title": "Should I keep dollar cost averaging during this volatility?",
+          "subreddit": "investing",
+          "score": 512,
+          "numComments": 187,
+          "createdUtc": 1796702400,
+          "upvoteRatio": 0.95
+        },
+        {
+          "id": "i08",
+          "title": "Emergency fund first or start investing with what I have?",
+          "subreddit": "investing",
+          "score": 333,
+          "numComments": 140,
+          "createdUtc": 1796698800,
+          "upvoteRatio": 0.98
+        },
+        {
+          "id": "s01",
+          "title": "FAKEA guidance raised and the stock is ripping higher today",
+          "subreddit": "stocks",
+          "score": 1120,
+          "numComments": 302,
+          "createdUtc": 1796724000,
+          "upvoteRatio": 0.9
+        },
+        {
+          "id": "s02",
+          "title": "Tech selloff deepens as FAKEB drops for a fourth session",
+          "subreddit": "stocks",
+          "score": 905,
+          "numComments": 266,
+          "createdUtc": 1796720400,
+          "upvoteRatio": 0.87
+        },
+        {
+          "id": "s03",
+          "title": "Is FAKEC overvalued after a massive run this year?",
+          "subreddit": "stocks",
+          "score": 760,
+          "numComments": 310,
+          "createdUtc": 1796716800,
+          "upvoteRatio": 0.81
+        },
+        {
+          "id": "s04",
+          "title": "Analysts split on whether FAKED can sustain its rally",
+          "subreddit": "stocks",
+          "score": 430,
+          "numComments": 97,
+          "createdUtc": 1796713200,
+          "upvoteRatio": 0.92
+        },
+        {
+          "id": "s05",
+          "title": "Layoffs announced at FAKEE as costs keep climbing",
+          "subreddit": "stocks",
+          "score": 615,
+          "numComments": 158,
+          "createdUtc": 1796709600,
+          "upvoteRatio": 0.9
+        },
+        {
+          "id": "s06",
+          "title": "Quiet week ahead with few earnings reports on deck",
+          "subreddit": "stocks",
+          "score": 210,
+          "numComments": 45,
+          "createdUtc": 1796706000,
+          "upvoteRatio": 0.96
+        },
+        {
+          "id": "s07",
+          "title": "Bullish setup forming on the weekly chart for FAKEA",
+          "subreddit": "stocks",
+          "score": 380,
+          "numComments": 77,
+          "createdUtc": 1796702400,
+          "upvoteRatio": 0.85
+        },
+        {
+          "id": "s08",
+          "title": "Supply chain worries return after new tariff headlines",
+          "subreddit": "stocks",
+          "score": 540,
+          "numComments": 133,
+          "createdUtc": 1796698800,
+          "upvoteRatio": 0.93
+        }
+      ],
+      "node_1B": [
+        {
+          "id": "w01",
+          "title": "FAKEA earnings tonight and I am all in on calls",
+          "cleanTitle": "fakea earnings tonight and i am all in on calls",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "FAKEA"
+          ],
+          "isQuestion": false,
+          "wordCount": 10,
+          "score": 1840,
+          "upvoteRatio": 0.88
+        },
+        {
+          "id": "w02",
+          "title": "Lost half my account on FAKEB puts this week",
+          "cleanTitle": "lost half my account on fakeb puts this week",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "FAKEB"
+          ],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 960,
+          "upvoteRatio": 0.91
+        },
+        {
+          "id": "w03",
+          "title": "Is this the start of a real market crash or just noise?",
+          "cleanTitle": "is this the start of a real market crash or just noise?",
+          "subreddit": "wallstreetbets",
+          "tickers": [],
+          "isQuestion": true,
+          "wordCount": 12,
+          "score": 1210,
+          "upvoteRatio": 0.83
+        },
+        {
+          "id": "w04",
+          "title": "Diamond hands on FAKEC until it goes to the moon",
+          "cleanTitle": "diamond hands on fakec until it goes to the moon",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "FAKEC"
+          ],
+          "isQuestion": false,
+          "wordCount": 10,
+          "score": 2730,
+          "upvoteRatio": 0.79
+        },
+        {
+          "id": "w05",
+          "title": "Margin call this morning and I am wiped out completely",
+          "cleanTitle": "margin call this morning and i am wiped out completely",
+          "subreddit": "wallstreetbets",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 10,
+          "score": 1505,
+          "upvoteRatio": 0.95
+        },
+        {
+          "id": "w06",
+          "title": "Bought the dip on FAKED again because why not",
+          "cleanTitle": "bought the dip on faked again because why not",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "FAKED"
+          ],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 640,
+          "upvoteRatio": 0.86
+        },
+        {
+          "id": "w07",
+          "title": "Weekly discussion thread for traders who stayed up late",
+          "cleanTitle": "weekly discussion thread for traders who stayed up late",
+          "subreddit": "wallstreetbets",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 310,
+          "upvoteRatio": 0.97
+        },
+        {
+          "id": "w08",
+          "title": "FAKEE short squeeze incoming according to the forum",
+          "cleanTitle": "fakee short squeeze incoming according to the forum",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "FAKEE"
+          ],
+          "isQuestion": false,
+          "wordCount": 8,
+          "score": 880,
+          "upvoteRatio": 0.74
+        },
+        {
+          "id": "i01",
+          "title": "How should a beginner think about index fund allocation?",
+          "cleanTitle": "how should a beginner think about index fund allocation?",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": true,
+          "wordCount": 9,
+          "score": 420,
+          "upvoteRatio": 0.96
+        },
+        {
+          "id": "i02",
+          "title": "Worried about inflation eating into my bond returns",
+          "cleanTitle": "worried about inflation eating into my bond returns",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 8,
+          "score": 515,
+          "upvoteRatio": 0.94
+        },
+        {
+          "id": "i03",
+          "title": "Long term holders seeing a healthy correction right now",
+          "cleanTitle": "long term holders seeing a healthy correction right now",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 377,
+          "upvoteRatio": 0.92
+        },
+        {
+          "id": "i04",
+          "title": "Rebalancing my retirement portfolio before the end of year",
+          "cleanTitle": "rebalancing my retirement portfolio before the end of year",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 290,
+          "upvoteRatio": 0.97
+        },
+        {
+          "id": "i05",
+          "title": "Recession risk keeps rising according to three new surveys",
+          "cleanTitle": "recession risk keeps rising according to three new surveys",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 688,
+          "upvoteRatio": 0.89
+        },
+        {
+          "id": "i06",
+          "title": "Dividend growth stocks still look like a solid opportunity",
+          "cleanTitle": "dividend growth stocks still look like a solid opportunity",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 455,
+          "upvoteRatio": 0.93
+        },
+        {
+          "id": "i07",
+          "title": "Should I keep dollar cost averaging during this volatility?",
+          "cleanTitle": "should i keep dollar cost averaging during this volatility?",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": true,
+          "wordCount": 9,
+          "score": 512,
+          "upvoteRatio": 0.95
+        },
+        {
+          "id": "i08",
+          "title": "Emergency fund first or start investing with what I have?",
+          "cleanTitle": "emergency fund first or start investing with what i have?",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": true,
+          "wordCount": 10,
+          "score": 333,
+          "upvoteRatio": 0.98
+        },
+        {
+          "id": "s01",
+          "title": "FAKEA guidance raised and the stock is ripping higher today",
+          "cleanTitle": "fakea guidance raised and the stock is ripping higher today",
+          "subreddit": "stocks",
+          "tickers": [
+            "FAKEA"
+          ],
+          "isQuestion": false,
+          "wordCount": 10,
+          "score": 1120,
+          "upvoteRatio": 0.9
+        },
+        {
+          "id": "s02",
+          "title": "Tech selloff deepens as FAKEB drops for a fourth session",
+          "cleanTitle": "tech selloff deepens as fakeb drops for a fourth session",
+          "subreddit": "stocks",
+          "tickers": [
+            "FAKEB"
+          ],
+          "isQuestion": false,
+          "wordCount": 10,
+          "score": 905,
+          "upvoteRatio": 0.87
+        },
+        {
+          "id": "s03",
+          "title": "Is FAKEC overvalued after a massive run this year?",
+          "cleanTitle": "is fakec overvalued after a massive run this year?",
+          "subreddit": "stocks",
+          "tickers": [
+            "FAKEC"
+          ],
+          "isQuestion": true,
+          "wordCount": 9,
+          "score": 760,
+          "upvoteRatio": 0.81
+        },
+        {
+          "id": "s04",
+          "title": "Analysts split on whether FAKED can sustain its rally",
+          "cleanTitle": "analysts split on whether faked can sustain its rally",
+          "subreddit": "stocks",
+          "tickers": [
+            "FAKED"
+          ],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 430,
+          "upvoteRatio": 0.92
+        },
+        {
+          "id": "s05",
+          "title": "Layoffs announced at FAKEE as costs keep climbing",
+          "cleanTitle": "layoffs announced at fakee as costs keep climbing",
+          "subreddit": "stocks",
+          "tickers": [
+            "FAKEE"
+          ],
+          "isQuestion": false,
+          "wordCount": 8,
+          "score": 615,
+          "upvoteRatio": 0.9
+        },
+        {
+          "id": "s06",
+          "title": "Quiet week ahead with few earnings reports on deck",
+          "cleanTitle": "quiet week ahead with few earnings reports on deck",
+          "subreddit": "stocks",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 210,
+          "upvoteRatio": 0.96
+        },
+        {
+          "id": "s07",
+          "title": "Bullish setup forming on the weekly chart for FAKEA",
+          "cleanTitle": "bullish setup forming on the weekly chart for fakea",
+          "subreddit": "stocks",
+          "tickers": [
+            "FAKEA"
+          ],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 380,
+          "upvoteRatio": 0.85
+        },
+        {
+          "id": "s08",
+          "title": "Supply chain worries return after new tariff headlines",
+          "cleanTitle": "supply chain worries return after new tariff headlines",
+          "subreddit": "stocks",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 8,
+          "score": 540,
+          "upvoteRatio": 0.93
+        }
+      ],
+      "keyword_pre_scorer": [
+        {
+          "id": "w01",
+          "title": "FAKEA earnings tonight and I am all in on calls",
+          "cleanTitle": "fakea earnings tonight and i am all in on calls",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "FAKEA"
+          ],
+          "isQuestion": false,
+          "wordCount": 10,
+          "score": 1840,
+          "upvoteRatio": 0.88,
+          "keywordScore": 20,
+          "keywordConfidence": "medium",
+          "zone": "CLEAR_GREED"
+        },
+        {
+          "id": "w02",
+          "title": "Lost half my account on FAKEB puts this week",
+          "cleanTitle": "lost half my account on fakeb puts this week",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "FAKEB"
+          ],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 960,
+          "upvoteRatio": 0.91,
+          "keywordScore": 60,
+          "keywordConfidence": "medium",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "w03",
+          "title": "Is this the start of a real market crash or just noise?",
+          "cleanTitle": "is this the start of a real market crash or just noise?",
+          "subreddit": "wallstreetbets",
+          "tickers": [],
+          "isQuestion": true,
+          "wordCount": 12,
+          "score": 1210,
+          "upvoteRatio": 0.83,
+          "keywordScore": 70,
+          "keywordConfidence": "medium",
+          "zone": "CLEAR_FEAR"
+        },
+        {
+          "id": "w04",
+          "title": "Diamond hands on FAKEC until it goes to the moon",
+          "cleanTitle": "diamond hands on fakec until it goes to the moon",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "FAKEC"
+          ],
+          "isQuestion": false,
+          "wordCount": 10,
+          "score": 2730,
+          "upvoteRatio": 0.79,
+          "keywordScore": 0,
+          "keywordConfidence": "high",
+          "zone": "CLEAR_GREED"
+        },
+        {
+          "id": "w05",
+          "title": "Margin call this morning and I am wiped out completely",
+          "cleanTitle": "margin call this morning and i am wiped out completely",
+          "subreddit": "wallstreetbets",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 10,
+          "score": 1505,
+          "upvoteRatio": 0.95,
+          "keywordScore": 90,
+          "keywordConfidence": "medium",
+          "zone": "CLEAR_FEAR"
+        },
+        {
+          "id": "w06",
+          "title": "Bought the dip on FAKED again because why not",
+          "cleanTitle": "bought the dip on faked again because why not",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "FAKED"
+          ],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 640,
+          "upvoteRatio": 0.86,
+          "keywordScore": 40,
+          "keywordConfidence": "medium",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "w07",
+          "title": "Weekly discussion thread for traders who stayed up late",
+          "cleanTitle": "weekly discussion thread for traders who stayed up late",
+          "subreddit": "wallstreetbets",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 310,
+          "upvoteRatio": 0.97,
+          "keywordScore": 40,
+          "keywordConfidence": "medium",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "w08",
+          "title": "FAKEE short squeeze incoming according to the forum",
+          "cleanTitle": "fakee short squeeze incoming according to the forum",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "FAKEE"
+          ],
+          "isQuestion": false,
+          "wordCount": 8,
+          "score": 880,
+          "upvoteRatio": 0.74,
+          "keywordScore": 20,
+          "keywordConfidence": "high",
+          "zone": "CLEAR_GREED"
+        },
+        {
+          "id": "i01",
+          "title": "How should a beginner think about index fund allocation?",
+          "cleanTitle": "how should a beginner think about index fund allocation?",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": true,
+          "wordCount": 9,
+          "score": 420,
+          "upvoteRatio": 0.96,
+          "keywordScore": 50,
+          "keywordConfidence": "low",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "i02",
+          "title": "Worried about inflation eating into my bond returns",
+          "cleanTitle": "worried about inflation eating into my bond returns",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 8,
+          "score": 515,
+          "upvoteRatio": 0.94,
+          "keywordScore": 70,
+          "keywordConfidence": "medium",
+          "zone": "CLEAR_FEAR"
+        },
+        {
+          "id": "i03",
+          "title": "Long term holders seeing a healthy correction right now",
+          "cleanTitle": "long term holders seeing a healthy correction right now",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 377,
+          "upvoteRatio": 0.92,
+          "keywordScore": 60,
+          "keywordConfidence": "medium",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "i04",
+          "title": "Rebalancing my retirement portfolio before the end of year",
+          "cleanTitle": "rebalancing my retirement portfolio before the end of year",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 290,
+          "upvoteRatio": 0.97,
+          "keywordScore": 50,
+          "keywordConfidence": "low",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "i05",
+          "title": "Recession risk keeps rising according to three new surveys",
+          "cleanTitle": "recession risk keeps rising according to three new surveys",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 688,
+          "upvoteRatio": 0.89,
+          "keywordScore": 80,
+          "keywordConfidence": "medium",
+          "zone": "CLEAR_FEAR"
+        },
+        {
+          "id": "i06",
+          "title": "Dividend growth stocks still look like a solid opportunity",
+          "cleanTitle": "dividend growth stocks still look like a solid opportunity",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 455,
+          "upvoteRatio": 0.93,
+          "keywordScore": 30,
+          "keywordConfidence": "medium",
+          "zone": "CLEAR_GREED"
+        },
+        {
+          "id": "i07",
+          "title": "Should I keep dollar cost averaging during this volatility?",
+          "cleanTitle": "should i keep dollar cost averaging during this volatility?",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": true,
+          "wordCount": 9,
+          "score": 512,
+          "upvoteRatio": 0.95,
+          "keywordScore": 60,
+          "keywordConfidence": "medium",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "i08",
+          "title": "Emergency fund first or start investing with what I have?",
+          "cleanTitle": "emergency fund first or start investing with what i have?",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": true,
+          "wordCount": 10,
+          "score": 333,
+          "upvoteRatio": 0.98,
+          "keywordScore": 50,
+          "keywordConfidence": "low",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "s01",
+          "title": "FAKEA guidance raised and the stock is ripping higher today",
+          "cleanTitle": "fakea guidance raised and the stock is ripping higher today",
+          "subreddit": "stocks",
+          "tickers": [
+            "FAKEA"
+          ],
+          "isQuestion": false,
+          "wordCount": 10,
+          "score": 1120,
+          "upvoteRatio": 0.9,
+          "keywordScore": 40,
+          "keywordConfidence": "medium",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "s02",
+          "title": "Tech selloff deepens as FAKEB drops for a fourth session",
+          "cleanTitle": "tech selloff deepens as fakeb drops for a fourth session",
+          "subreddit": "stocks",
+          "tickers": [
+            "FAKEB"
+          ],
+          "isQuestion": false,
+          "wordCount": 10,
+          "score": 905,
+          "upvoteRatio": 0.87,
+          "keywordScore": 60,
+          "keywordConfidence": "medium",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "s03",
+          "title": "Is FAKEC overvalued after a massive run this year?",
+          "cleanTitle": "is fakec overvalued after a massive run this year?",
+          "subreddit": "stocks",
+          "tickers": [
+            "FAKEC"
+          ],
+          "isQuestion": true,
+          "wordCount": 9,
+          "score": 760,
+          "upvoteRatio": 0.81,
+          "keywordScore": 62,
+          "keywordConfidence": "medium",
+          "zone": "CLEAR_FEAR"
+        },
+        {
+          "id": "s04",
+          "title": "Analysts split on whether FAKED can sustain its rally",
+          "cleanTitle": "analysts split on whether faked can sustain its rally",
+          "subreddit": "stocks",
+          "tickers": [
+            "FAKED"
+          ],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 430,
+          "upvoteRatio": 0.92,
+          "keywordScore": 40,
+          "keywordConfidence": "medium",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "s05",
+          "title": "Layoffs announced at FAKEE as costs keep climbing",
+          "cleanTitle": "layoffs announced at fakee as costs keep climbing",
+          "subreddit": "stocks",
+          "tickers": [
+            "FAKEE"
+          ],
+          "isQuestion": false,
+          "wordCount": 8,
+          "score": 615,
+          "upvoteRatio": 0.9,
+          "keywordScore": 60,
+          "keywordConfidence": "medium",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "s06",
+          "title": "Quiet week ahead with few earnings reports on deck",
+          "cleanTitle": "quiet week ahead with few earnings reports on deck",
+          "subreddit": "stocks",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 210,
+          "upvoteRatio": 0.96,
+          "keywordScore": 50,
+          "keywordConfidence": "low",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "s07",
+          "title": "Bullish setup forming on the weekly chart for FAKEA",
+          "cleanTitle": "bullish setup forming on the weekly chart for fakea",
+          "subreddit": "stocks",
+          "tickers": [
+            "FAKEA"
+          ],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 380,
+          "upvoteRatio": 0.85,
+          "keywordScore": 40,
+          "keywordConfidence": "medium",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "s08",
+          "title": "Supply chain worries return after new tariff headlines",
+          "cleanTitle": "supply chain worries return after new tariff headlines",
+          "subreddit": "stocks",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 8,
+          "score": 540,
+          "upvoteRatio": 0.93,
+          "keywordScore": 60,
+          "keywordConfidence": "medium",
+          "zone": "AMBIGUOUS"
+        }
+      ],
+      "aggregate_for_claude": {
+        "tickersBySubreddit": {
+          "wallstreetbets": {
+            "FAKEA": 1,
+            "FAKEB": 1,
+            "FAKEC": 1,
+            "FAKED": 1,
+            "FAKEE": 1
+          },
+          "investing": {},
+          "stocks": {
+            "FAKEA": 2,
+            "FAKEB": 1,
+            "FAKEC": 1,
+            "FAKED": 1,
+            "FAKEE": 1
+          }
+        },
+        "previousTopics": [],
+        "post_count": 24
+      },
+      "signal_aggregator": {
+        "anxietyScores": [],
+        "narrativeVelocity": [],
+        "herdDetection": [],
+        "conviction": {},
+        "cycleStage": {},
+        "averageAnxietyScore": 50,
+        "anxietyScore": 50,
+        "subredditScores": {
+          "wallstreetbets": 43,
+          "investing": 56,
+          "stocks": 52
+        },
+        "top3FearfulPosts": [
+          {
+            "title": "margin call this morning and i am wiped out completely",
+            "score": 90
+          },
+          {
+            "title": "recession risk keeps rising according to three new surveys",
+            "score": 80
+          },
+          {
+            "title": "is this the start of a real market crash or just noise?",
+            "score": 70
+          }
+        ],
+        "postCount": 24
+      }
+    },
+    "defective": {
+      "merge_order": [
+        "wallstreetbets",
+        "investing",
+        "stocks"
+      ],
+      "unreadable": [
+        {
+          "file": "data/raw/retail-investor-anxiety-index/sample/defective/reddit-stocks-unparseable.json.broken",
+          "error": "Unterminated string in JSON at position 144 (line 1 column 145)"
+        }
+      ],
+      "node_1A": [
+        {
+          "id": "dw1",
+          "title": "FAKEA puts printing while everyone else panics",
+          "subreddit": "wallstreetbets",
+          "score": 1020,
+          "numComments": 210,
+          "createdUtc": 1796724000,
+          "upvoteRatio": 0.84
+        },
+        {
+          "id": "x777",
+          "title": "Crossposting this because FAKEB keeps falling hard",
+          "subreddit": "wallstreetbets",
+          "score": 700,
+          "numComments": 150,
+          "createdUtc": 1796720400,
+          "upvoteRatio": 0.82
+        },
+        {
+          "id": "dw3",
+          "title": "Everyone piling into FAKEC after the rumour today",
+          "subreddit": "wallstreetbets",
+          "score": null,
+          "numComments": 90,
+          "createdUtc": 1796716800,
+          "upvoteRatio": 0.8
+        },
+        {
+          "id": "dw4",
+          "title": "Bag holders of FAKED where are you all now",
+          "subreddit": "wallstreetbets",
+          "score": 450,
+          "numComments": 60,
+          "createdUtc": 1796713200000,
+          "upvoteRatio": 0.77
+        },
+        {
+          "id": "dw5",
+          "title": "FAKEC to zero",
+          "subreddit": "wallstreetbets",
+          "score": 390,
+          "numComments": 41,
+          "createdUtc": 1796709600,
+          "upvoteRatio": 0.7
+        },
+        {
+          "id": "dw6",
+          "title": "YOLO WSB style bet on FAKED this week",
+          "subreddit": "wallstreetbets",
+          "score": 1300,
+          "numComments": 220,
+          "createdUtc": 1796706000,
+          "upvoteRatio": 0.76
+        },
+        {
+          "id": "dw7",
+          "title": "$FAKEE 🚀🚀🚀",
+          "subreddit": "wallstreetbets",
+          "score": 810,
+          "numComments": 95,
+          "createdUtc": 1796702400,
+          "upvoteRatio": 0.72
+        },
+        {
+          "id": "di1",
+          "title": "Worried my bond ladder is too short for this market",
+          "subreddit": "investing",
+          "score": 402,
+          "numComments": 99,
+          "createdUtc": 1796724000,
+          "upvoteRatio": 0.93
+        },
+        {
+          "id": null,
+          "title": "Should I move everything into cash before the holidays?",
+          "subreddit": "investing",
+          "score": 230,
+          "numComments": 77,
+          "createdUtc": 1796713200,
+          "upvoteRatio": 0.94
+        },
+        {
+          "id": null,
+          "title": "Should I move everything into cash before the holidays?",
+          "subreddit": "investing",
+          "score": 230,
+          "numComments": 77,
+          "createdUtc": 1796713200,
+          "upvoteRatio": 0.94
+        },
+        {
+          "id": "di7",
+          "title": "Thoughts on rebalancing after a long flat year",
+          "subreddit": "investing",
+          "score": 150,
+          "numComments": 40,
+          "createdUtc": 1795953600,
+          "upvoteRatio": 0.95
+        },
+        {
+          "id": "di8",
+          "title": "Index funds versus picking individual stocks long term",
+          "subreddit": "investing",
+          "score": 260,
+          "numComments": 70,
+          "createdUtc": 1796709600,
+          "upvoteRatio": 1.7
+        }
+      ],
+      "node_1B": [
+        {
+          "id": "dw1",
+          "title": "FAKEA puts printing while everyone else panics",
+          "cleanTitle": "fakea puts printing while everyone else panics",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "FAKEA"
+          ],
+          "isQuestion": false,
+          "wordCount": 7,
+          "score": 1020,
+          "upvoteRatio": 0.84
+        },
+        {
+          "id": "x777",
+          "title": "Crossposting this because FAKEB keeps falling hard",
+          "cleanTitle": "crossposting this because fakeb keeps falling hard",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "FAKEB"
+          ],
+          "isQuestion": false,
+          "wordCount": 7,
+          "score": 700,
+          "upvoteRatio": 0.82
+        },
+        {
+          "id": "dw3",
+          "title": "Everyone piling into FAKEC after the rumour today",
+          "cleanTitle": "everyone piling into fakec after the rumour today",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "FAKEC"
+          ],
+          "isQuestion": false,
+          "wordCount": 8,
+          "score": null,
+          "upvoteRatio": 0.8
+        },
+        {
+          "id": "dw4",
+          "title": "Bag holders of FAKED where are you all now",
+          "cleanTitle": "bag holders of faked where are you all now",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "FAKED"
+          ],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 450,
+          "upvoteRatio": 0.77
+        },
+        {
+          "id": "dw6",
+          "title": "YOLO WSB style bet on FAKED this week",
+          "cleanTitle": "yolo wsb style bet on faked this week",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "YOLO",
+            "WSB",
+            "FAKED"
+          ],
+          "isQuestion": false,
+          "wordCount": 8,
+          "score": 1300,
+          "upvoteRatio": 0.76
+        },
+        {
+          "id": "di1",
+          "title": "Worried my bond ladder is too short for this market",
+          "cleanTitle": "worried my bond ladder is too short for this market",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 10,
+          "score": 402,
+          "upvoteRatio": 0.93
+        },
+        {
+          "id": null,
+          "title": "Should I move everything into cash before the holidays?",
+          "cleanTitle": "should i move everything into cash before the holidays?",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": true,
+          "wordCount": 9,
+          "score": 230,
+          "upvoteRatio": 0.94
+        },
+        {
+          "id": null,
+          "title": "Should I move everything into cash before the holidays?",
+          "cleanTitle": "should i move everything into cash before the holidays?",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": true,
+          "wordCount": 9,
+          "score": 230,
+          "upvoteRatio": 0.94
+        },
+        {
+          "id": "di7",
+          "title": "Thoughts on rebalancing after a long flat year",
+          "cleanTitle": "thoughts on rebalancing after a long flat year",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 8,
+          "score": 150,
+          "upvoteRatio": 0.95
+        },
+        {
+          "id": "di8",
+          "title": "Index funds versus picking individual stocks long term",
+          "cleanTitle": "index funds versus picking individual stocks long term",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 8,
+          "score": 260,
+          "upvoteRatio": 1.7
+        }
+      ],
+      "keyword_pre_scorer": [
+        {
+          "id": "dw1",
+          "title": "FAKEA puts printing while everyone else panics",
+          "cleanTitle": "fakea puts printing while everyone else panics",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "FAKEA"
+          ],
+          "isQuestion": false,
+          "wordCount": 7,
+          "score": 1020,
+          "upvoteRatio": 0.84,
+          "keywordScore": 50,
+          "keywordConfidence": "medium",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "x777",
+          "title": "Crossposting this because FAKEB keeps falling hard",
+          "cleanTitle": "crossposting this because fakeb keeps falling hard",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "FAKEB"
+          ],
+          "isQuestion": false,
+          "wordCount": 7,
+          "score": 700,
+          "upvoteRatio": 0.82,
+          "keywordScore": 50,
+          "keywordConfidence": "low",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "dw3",
+          "title": "Everyone piling into FAKEC after the rumour today",
+          "cleanTitle": "everyone piling into fakec after the rumour today",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "FAKEC"
+          ],
+          "isQuestion": false,
+          "wordCount": 8,
+          "score": null,
+          "upvoteRatio": 0.8,
+          "keywordScore": 50,
+          "keywordConfidence": "low",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "dw4",
+          "title": "Bag holders of FAKED where are you all now",
+          "cleanTitle": "bag holders of faked where are you all now",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "FAKED"
+          ],
+          "isQuestion": false,
+          "wordCount": 9,
+          "score": 450,
+          "upvoteRatio": 0.77,
+          "keywordScore": 50,
+          "keywordConfidence": "low",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "dw6",
+          "title": "YOLO WSB style bet on FAKED this week",
+          "cleanTitle": "yolo wsb style bet on faked this week",
+          "subreddit": "wallstreetbets",
+          "tickers": [
+            "YOLO",
+            "WSB",
+            "FAKED"
+          ],
+          "isQuestion": false,
+          "wordCount": 8,
+          "score": 1300,
+          "upvoteRatio": 0.76,
+          "keywordScore": 30,
+          "keywordConfidence": "medium",
+          "zone": "CLEAR_GREED"
+        },
+        {
+          "id": "di1",
+          "title": "Worried my bond ladder is too short for this market",
+          "cleanTitle": "worried my bond ladder is too short for this market",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 10,
+          "score": 402,
+          "upvoteRatio": 0.93,
+          "keywordScore": 70,
+          "keywordConfidence": "medium",
+          "zone": "CLEAR_FEAR"
+        },
+        {
+          "id": null,
+          "title": "Should I move everything into cash before the holidays?",
+          "cleanTitle": "should i move everything into cash before the holidays?",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": true,
+          "wordCount": 9,
+          "score": 230,
+          "upvoteRatio": 0.94,
+          "keywordScore": 50,
+          "keywordConfidence": "low",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": null,
+          "title": "Should I move everything into cash before the holidays?",
+          "cleanTitle": "should i move everything into cash before the holidays?",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": true,
+          "wordCount": 9,
+          "score": 230,
+          "upvoteRatio": 0.94,
+          "keywordScore": 50,
+          "keywordConfidence": "low",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "di7",
+          "title": "Thoughts on rebalancing after a long flat year",
+          "cleanTitle": "thoughts on rebalancing after a long flat year",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 8,
+          "score": 150,
+          "upvoteRatio": 0.95,
+          "keywordScore": 50,
+          "keywordConfidence": "low",
+          "zone": "AMBIGUOUS"
+        },
+        {
+          "id": "di8",
+          "title": "Index funds versus picking individual stocks long term",
+          "cleanTitle": "index funds versus picking individual stocks long term",
+          "subreddit": "investing",
+          "tickers": [],
+          "isQuestion": false,
+          "wordCount": 8,
+          "score": 260,
+          "upvoteRatio": 1.7,
+          "keywordScore": 50,
+          "keywordConfidence": "low",
+          "zone": "AMBIGUOUS"
+        }
+      ],
+      "aggregate_for_claude": {
+        "tickersBySubreddit": {
+          "wallstreetbets": {
+            "FAKEA": 1,
+            "FAKEB": 1,
+            "FAKEC": 1,
+            "FAKED": 2,
+            "YOLO": 1,
+            "WSB": 1
+          },
+          "investing": {}
+        },
+        "previousTopics": [],
+        "post_count": 10
+      },
+      "signal_aggregator": {
+        "anxietyScores": [],
+        "narrativeVelocity": [],
+        "herdDetection": [],
+        "conviction": {},
+        "cycleStage": {},
+        "averageAnxietyScore": 50,
+        "anxietyScore": 50,
+        "subredditScores": {
+          "wallstreetbets": 46,
+          "investing": 54,
+          "stocks": 50
+        },
+        "top3FearfulPosts": [
+          {
+            "title": "worried my bond ladder is too short for this market",
+            "score": 70
+          },
+          {
+            "title": "fakea puts printing while everyone else panics",
+            "score": 50
+          },
+          {
+            "title": "crossposting this because fakeb keeps falling hard",
+            "score": 50
+          }
+        ],
+        "postCount": 10
+      }
+    }
+  }
+}

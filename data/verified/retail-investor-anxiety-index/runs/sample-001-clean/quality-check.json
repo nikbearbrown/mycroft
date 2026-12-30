@@ -1,0 +1,539 @@
+{
+  "_provenance": {
+    "inputs": [
+      "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-investing.json",
+      "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-stocks.json",
+      "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-wallstreetbets.json"
+    ],
+    "reference": "data/raw/retail-investor-anxiety-index/sample/original-reference.json",
+    "transformed_by": "scripts/gigo/retail-investor-anxiety-index-transform-quality-check.py"
+  },
+  "classification": "gigo",
+  "clock": "2026-12-08T12:00:00+00:00",
+  "duplicates": [],
+  "filtered_out": [],
+  "fixture_set": "clean",
+  "flags": [],
+  "freshness_window_hours": 48,
+  "freshness_window_is": "a fixture assumption, not a recipe decision",
+  "live_call_performed": false,
+  "merge_order": [
+    "wallstreetbets",
+    "investing",
+    "stocks"
+  ],
+  "node": "Transform and quality check",
+  "original_fields": [
+    "id",
+    "title",
+    "cleanTitle",
+    "subreddit",
+    "tickers",
+    "isQuestion",
+    "wordCount",
+    "score",
+    "upvoteRatio"
+  ],
+  "quality_notes": [
+    "24 posts came in from step 3; the rebuilt nodes 1A and 1B keep 24.",
+    "0 duplicate(s) in 0 group(s); the original drops 0 of them without reporting it and keeps the rest.",
+    "0 value flag(s) the original never checks; 0 kept record(s) carry a flag or a duplicate group.",
+    "0 post(s) filtered out by node 1B, which the original does not count.",
+    "Stale is judged against a 48-hour window, which is the fixture corpus's assumption, not the recipe's."
+  ],
+  "record_count": {
+    "after_1A": 24,
+    "after_1B": 24,
+    "in": 24,
+    "per_subreddit_after_1B": {
+      "investing": 8,
+      "stocks": 8,
+      "wallstreetbets": 8
+    }
+  },
+  "records_note": "Each record holds exactly the fields the original node 1B outputs, in its order, plus _provenance (verified file and raw locator) and _quality (flags, duplicate group).",
+  "rejects": [],
+  "run_id": "sample-001",
+  "step": 4,
+  "verified_records": [
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-wallstreetbets.json",
+        "locator": "data.children[0].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "fakea earnings tonight and i am all in on calls",
+      "id": "w01",
+      "isQuestion": false,
+      "score": 1840,
+      "subreddit": "wallstreetbets",
+      "tickers": [
+        "FAKEA"
+      ],
+      "title": "FAKEA earnings tonight and I am all in on calls",
+      "upvoteRatio": 0.88,
+      "wordCount": 10
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-wallstreetbets.json",
+        "locator": "data.children[1].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "lost half my account on fakeb puts this week",
+      "id": "w02",
+      "isQuestion": false,
+      "score": 960,
+      "subreddit": "wallstreetbets",
+      "tickers": [
+        "FAKEB"
+      ],
+      "title": "Lost half my account on FAKEB puts this week",
+      "upvoteRatio": 0.91,
+      "wordCount": 9
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-wallstreetbets.json",
+        "locator": "data.children[2].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "is this the start of a real market crash or just noise?",
+      "id": "w03",
+      "isQuestion": true,
+      "score": 1210,
+      "subreddit": "wallstreetbets",
+      "tickers": [],
+      "title": "Is this the start of a real market crash or just noise?",
+      "upvoteRatio": 0.83,
+      "wordCount": 12
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-wallstreetbets.json",
+        "locator": "data.children[3].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "diamond hands on fakec until it goes to the moon",
+      "id": "w04",
+      "isQuestion": false,
+      "score": 2730,
+      "subreddit": "wallstreetbets",
+      "tickers": [
+        "FAKEC"
+      ],
+      "title": "Diamond hands on FAKEC until it goes to the moon",
+      "upvoteRatio": 0.79,
+      "wordCount": 10
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-wallstreetbets.json",
+        "locator": "data.children[4].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "margin call this morning and i am wiped out completely",
+      "id": "w05",
+      "isQuestion": false,
+      "score": 1505,
+      "subreddit": "wallstreetbets",
+      "tickers": [],
+      "title": "Margin call this morning and I am wiped out completely",
+      "upvoteRatio": 0.95,
+      "wordCount": 10
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-wallstreetbets.json",
+        "locator": "data.children[5].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "bought the dip on faked again because why not",
+      "id": "w06",
+      "isQuestion": false,
+      "score": 640,
+      "subreddit": "wallstreetbets",
+      "tickers": [
+        "FAKED"
+      ],
+      "title": "Bought the dip on FAKED again because why not",
+      "upvoteRatio": 0.86,
+      "wordCount": 9
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-wallstreetbets.json",
+        "locator": "data.children[6].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "weekly discussion thread for traders who stayed up late",
+      "id": "w07",
+      "isQuestion": false,
+      "score": 310,
+      "subreddit": "wallstreetbets",
+      "tickers": [],
+      "title": "Weekly discussion thread for traders who stayed up late",
+      "upvoteRatio": 0.97,
+      "wordCount": 9
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-wallstreetbets.json",
+        "locator": "data.children[7].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "fakee short squeeze incoming according to the forum",
+      "id": "w08",
+      "isQuestion": false,
+      "score": 880,
+      "subreddit": "wallstreetbets",
+      "tickers": [
+        "FAKEE"
+      ],
+      "title": "FAKEE short squeeze incoming according to the forum",
+      "upvoteRatio": 0.74,
+      "wordCount": 8
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-investing.json",
+        "locator": "data.children[0].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "how should a beginner think about index fund allocation?",
+      "id": "i01",
+      "isQuestion": true,
+      "score": 420,
+      "subreddit": "investing",
+      "tickers": [],
+      "title": "How should a beginner think about index fund allocation?",
+      "upvoteRatio": 0.96,
+      "wordCount": 9
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-investing.json",
+        "locator": "data.children[1].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "worried about inflation eating into my bond returns",
+      "id": "i02",
+      "isQuestion": false,
+      "score": 515,
+      "subreddit": "investing",
+      "tickers": [],
+      "title": "Worried about inflation eating into my bond returns",
+      "upvoteRatio": 0.94,
+      "wordCount": 8
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-investing.json",
+        "locator": "data.children[2].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "long term holders seeing a healthy correction right now",
+      "id": "i03",
+      "isQuestion": false,
+      "score": 377,
+      "subreddit": "investing",
+      "tickers": [],
+      "title": "Long term holders seeing a healthy correction right now",
+      "upvoteRatio": 0.92,
+      "wordCount": 9
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-investing.json",
+        "locator": "data.children[3].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "rebalancing my retirement portfolio before the end of year",
+      "id": "i04",
+      "isQuestion": false,
+      "score": 290,
+      "subreddit": "investing",
+      "tickers": [],
+      "title": "Rebalancing my retirement portfolio before the end of year",
+      "upvoteRatio": 0.97,
+      "wordCount": 9
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-investing.json",
+        "locator": "data.children[4].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "recession risk keeps rising according to three new surveys",
+      "id": "i05",
+      "isQuestion": false,
+      "score": 688,
+      "subreddit": "investing",
+      "tickers": [],
+      "title": "Recession risk keeps rising according to three new surveys",
+      "upvoteRatio": 0.89,
+      "wordCount": 9
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-investing.json",
+        "locator": "data.children[5].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "dividend growth stocks still look like a solid opportunity",
+      "id": "i06",
+      "isQuestion": false,
+      "score": 455,
+      "subreddit": "investing",
+      "tickers": [],
+      "title": "Dividend growth stocks still look like a solid opportunity",
+      "upvoteRatio": 0.93,
+      "wordCount": 9
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-investing.json",
+        "locator": "data.children[6].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "should i keep dollar cost averaging during this volatility?",
+      "id": "i07",
+      "isQuestion": true,
+      "score": 512,
+      "subreddit": "investing",
+      "tickers": [],
+      "title": "Should I keep dollar cost averaging during this volatility?",
+      "upvoteRatio": 0.95,
+      "wordCount": 9
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-investing.json",
+        "locator": "data.children[7].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "emergency fund first or start investing with what i have?",
+      "id": "i08",
+      "isQuestion": true,
+      "score": 333,
+      "subreddit": "investing",
+      "tickers": [],
+      "title": "Emergency fund first or start investing with what I have?",
+      "upvoteRatio": 0.98,
+      "wordCount": 10
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-stocks.json",
+        "locator": "data.children[0].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "fakea guidance raised and the stock is ripping higher today",
+      "id": "s01",
+      "isQuestion": false,
+      "score": 1120,
+      "subreddit": "stocks",
+      "tickers": [
+        "FAKEA"
+      ],
+      "title": "FAKEA guidance raised and the stock is ripping higher today",
+      "upvoteRatio": 0.9,
+      "wordCount": 10
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-stocks.json",
+        "locator": "data.children[1].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "tech selloff deepens as fakeb drops for a fourth session",
+      "id": "s02",
+      "isQuestion": false,
+      "score": 905,
+      "subreddit": "stocks",
+      "tickers": [
+        "FAKEB"
+      ],
+      "title": "Tech selloff deepens as FAKEB drops for a fourth session",
+      "upvoteRatio": 0.87,
+      "wordCount": 10
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-stocks.json",
+        "locator": "data.children[2].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "is fakec overvalued after a massive run this year?",
+      "id": "s03",
+      "isQuestion": true,
+      "score": 760,
+      "subreddit": "stocks",
+      "tickers": [
+        "FAKEC"
+      ],
+      "title": "Is FAKEC overvalued after a massive run this year?",
+      "upvoteRatio": 0.81,
+      "wordCount": 9
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-stocks.json",
+        "locator": "data.children[3].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "analysts split on whether faked can sustain its rally",
+      "id": "s04",
+      "isQuestion": false,
+      "score": 430,
+      "subreddit": "stocks",
+      "tickers": [
+        "FAKED"
+      ],
+      "title": "Analysts split on whether FAKED can sustain its rally",
+      "upvoteRatio": 0.92,
+      "wordCount": 9
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-stocks.json",
+        "locator": "data.children[4].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "layoffs announced at fakee as costs keep climbing",
+      "id": "s05",
+      "isQuestion": false,
+      "score": 615,
+      "subreddit": "stocks",
+      "tickers": [
+        "FAKEE"
+      ],
+      "title": "Layoffs announced at FAKEE as costs keep climbing",
+      "upvoteRatio": 0.9,
+      "wordCount": 8
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-stocks.json",
+        "locator": "data.children[5].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "quiet week ahead with few earnings reports on deck",
+      "id": "s06",
+      "isQuestion": false,
+      "score": 210,
+      "subreddit": "stocks",
+      "tickers": [],
+      "title": "Quiet week ahead with few earnings reports on deck",
+      "upvoteRatio": 0.96,
+      "wordCount": 9
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-stocks.json",
+        "locator": "data.children[6].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "bullish setup forming on the weekly chart for fakea",
+      "id": "s07",
+      "isQuestion": false,
+      "score": 380,
+      "subreddit": "stocks",
+      "tickers": [
+        "FAKEA"
+      ],
+      "title": "Bullish setup forming on the weekly chart for FAKEA",
+      "upvoteRatio": 0.85,
+      "wordCount": 9
+    },
+    {
+      "_provenance": {
+        "file": "data/verified/retail-investor-anxiety-index/runs/sample-001-clean/reddit-stocks.json",
+        "locator": "data.children[7].data"
+      },
+      "_quality": {
+        "duplicate_group": null,
+        "flags": []
+      },
+      "cleanTitle": "supply chain worries return after new tariff headlines",
+      "id": "s08",
+      "isQuestion": false,
+      "score": 540,
+      "subreddit": "stocks",
+      "tickers": [],
+      "title": "Supply chain worries return after new tariff headlines",
+      "upvoteRatio": 0.93,
+      "wordCount": 8
+    }
+  ],
+  "workflow": "Retail Investor Anxiety Index"
+}
