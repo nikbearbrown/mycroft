@@ -7,6 +7,10 @@
 # model directory), the job starts the project's own Ollama on a second port (OLLAMA_JOB_PORT in .env, default 11435)
 # and points live.py at it through OLLAMA_HOST, which config.py reads; v2's frozen files are not touched.
 #
+# From week 12 the job runs v2 from its frozen copy outside the repository (AI_DEBT_V2_DIR in .env, made by
+# scripts/v2_copy.py), so v3's changes here cannot stop it; the day's docs/live.md is copied back into this repository.
+# Without AI_DEBT_V2_DIR it runs from this repository, as before.
+#
 # Run by hand:     powershell -NoProfile -ExecutionPolicy Bypass -File scripts\live_daily.ps1
 # Scheduled:       Windows Task Scheduler, task "AI Debt Tracker daily" (see README, "The daily job")
 
@@ -29,6 +33,11 @@ foreach ($k in "AI_DEBT_DATA", "UV_PROJECT_ENVIRONMENT", "OLLAMA_MODELS") {
     if (-not $cfg.ContainsKey($k)) { throw "$k is not set in .env" }
 }
 $python = Join-Path $cfg["UV_PROJECT_ENVIRONMENT"] "Scripts\python.exe"
+$RunRoot = $Root
+if ($cfg.ContainsKey("AI_DEBT_V2_DIR")) {
+    $RunRoot = $cfg["AI_DEBT_V2_DIR"]
+    if (-not (Test-Path (Join-Path $RunRoot "copy_manifest.json"))) { throw "AI_DEBT_V2_DIR has no v2 copy (run scripts\v2_copy.py make)" }
+}
 $logDir = Join-Path $cfg["AI_DEBT_DATA"] "logs"
 New-Item -ItemType Directory -Force $logDir | Out-Null
 $log = Join-Path $logDir ("live_daily_{0}.log" -f (Get-Date -Format "yyyy-MM-dd"))
@@ -80,13 +89,18 @@ try {
     $env:PYTHONIOENCODING = "utf-8"
     # Python's output and errors go to files beside the log, then into it (PowerShell 5.1 turns a program's stderr into errors)
     $out = "$log.out"; $err = "$log.err"
-    $proc = Start-Process -FilePath $python -ArgumentList "-u", "scripts\live.py", "daily", "4" -WorkingDirectory $Root `
+    if ($RunRoot -ne $Root) { Write-Log "running v2 from its frozen copy (AI_DEBT_V2_DIR)" }
+    $proc = Start-Process -FilePath $python -ArgumentList "-u", "scripts\live.py", "daily", "4" -WorkingDirectory $RunRoot `
         -RedirectStandardOutput $out -RedirectStandardError $err -NoNewWindow -Wait -PassThru
     $code = $proc.ExitCode
     foreach ($f in $out, $err) {
         if (Test-Path $f) { Get-Content $f -Encoding utf8 | Add-Content -Path $log -Encoding utf8; Remove-Item $f }
     }
     Write-Log "live.py daily exited with $code"
+    if ($RunRoot -ne $Root) {
+        Copy-Item (Join-Path $RunRoot "docs\live.md") (Join-Path $Root "docs\live.md") -Force
+        Write-Log "copied docs\live.md from the copy into the repository"
+    }
 } catch {
     Write-Log "failed: $($_.Exception.Message)"
     $code = 1

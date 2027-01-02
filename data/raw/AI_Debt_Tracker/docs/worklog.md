@@ -4,6 +4,25 @@ Newest first.
 
 ---
 
+## 2027-01-01 — Week 12: fixing the agent's reading of existing debt; gate cleared
+
+**The daily job is protected.** It now runs v2 from a frozen copy outside the repository, checked against v2's freeze,
+so this week's code changes cannot stop it. It was run by hand from the copy (the scheduled run this morning was
+interrupted before it started reading).
+
+**The fixes** (Om's choice, 25 December), all in the opening reader:
+- rows that clearly name a bond are kept as bonds: an effective rate or a note in brackets no longer makes a bond look
+  like a group of bonds, and a due date with a day ("September 15, 2024") is read;
+- Hertz-style securitisation notes are not bonds, wherever the opening is read;
+- a due date in its own column is read when the heading does not line up with the rows, but never on a loan.
+
+**Result on practice data only.** Outside AI, v3 finds 87% of bonds against v2's 77% (+9.9 points, interval +6.7 to
++13.5), still 6.7 points below copying forward. On the AI-25 it is level with v2. The third fix first turned Core
+Scientific's loans into bonds; it was narrowed and re-run. All three tries are kept.
+
+**Reviewed and frozen.** Om reviewed `docs/v3_dev.md` and approved freezing v3 as measured (`manifests/v3_freeze.json`)
+for its one run on new reports in week 13; week 12 gate cleared by Om Mali, 2027-01-01.
+
 ## 2026-12-25 — Week 11: testing the agent on practice data for the other companies; gate cleared
 
 **Why.** Every fix so far was made on the AI-25 only, because the practice (dev) data held no other companies. The

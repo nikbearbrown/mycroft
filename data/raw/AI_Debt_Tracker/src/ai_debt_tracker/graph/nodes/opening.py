@@ -200,6 +200,35 @@ def year_in_cell(cell: str) -> int | None:
     return years.pop() if len(years) == 1 else None
 
 
+# v3 (week 12, DESIGN.md §11.1; chosen by Om Mali, 2026-12-25). The label parser is shared with the answer key, so
+# these fixes sit here, on the agent's side only; the key and the grader are unchanged.
+#   - A label's second number that is not a second bond — an effective rate ("3.550% Senior Notes due 2026, effective
+#     interest rate of 3.636%", O'Reilly) or a note in brackets ("(€4.0 million par value as of June 30, 2024)", AMC) —
+#     made the parser read the row as several bonds (an offering). Both are set aside before the coupon, due year and
+#     kind are read; the currency is still read from the whole label.
+#   - A due date with a day ("5.25% due September 15, 2024", Devon; "due 11/15/2029") left the due year unread.
+#   - P75: securitisation and asset-backed series (Hertz's "HVF III Series 2021-A") are not corporate bonds; the answer
+#     key leaves them out, so the reader keeps them as "other", wherever the opening is read (not only under P73).
+EFFECTIVE_RATE = re.compile(r",?\s*\(?\s*(?:with\s+an?\s+|at\s+an?\s+)?effective\s+(?:interest\s+)?(?:rates?|yields?)\b"
+                            r"[^,;)]*?\d+(?:\.\d+)?\s*%\)?", re.I)
+BRACKETS = re.compile(r"\([^()]*\)")
+DUE_DATE = re.compile(r"\b(?:due|matur\w*)\b\s*(?:on\s+|in\s+)?(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"
+                      r"\s+\d{1,2},?\s+|\d{1,2}/\d{1,2}/)((?:19|20)\d\d)\b", re.I)
+SECURITISATION = re.compile(r"\bHVF\b|\bseries\s+20\d\d-\w|asset[- ]backed|securiti[sz]|\bABS\b|"
+                            r"vehicle\s+(?:debt|financing|funding)|fleet\s+(?:debt|financing)", re.I)
+
+
+# a row naming a loan, a financing, a facility or a lease is not a bond, whatever its columns say (dev: Core
+# Scientific's "Bremer loan" and "ACM financing" sit under the same maturity header as its notes)
+NOT_A_BOND = re.compile(r"\bloans?\b|financ|facilit|\blease|borrowing|\bcredit\b|^\s*other\b", re.I)
+
+
+def label_text(label: str) -> str:
+    """The label without an effective rate or a bracketed note (a bracket that names the due date is kept)."""
+    t = EFFECTIVE_RATE.sub(" ", label)
+    return BRACKETS.sub(lambda m: m.group(0) if re.search(r"\bdue\b|matur", m.group(0), re.I) else " ", t)
+
+
 def parse_row(row: list[str], amount_cell: int, units: float, period_end: str, table=None) -> dict | None:
     """One instrument from one table row: code reads every value from the row's own words. With `table`, a due year
     the label does not state is read from the row's maturity column (P69)."""
@@ -213,15 +242,31 @@ def parse_row(row: list[str], amount_cell: int, units: float, period_end: str, t
     extra = [c for c in row[1:amount_cell] if _is_year(c) or re.search(r"(19|20)\d\d\s*[–-]\s*(19|20)\d\d", c)]
     if not V.RATE.search(row[0]):
         extra += [c for c in row[1:amount_cell] if V.RATE.search(c)][:1]
-    text = " ".join([row[0]] + extra)
+    text = " ".join([label_text(row[0])] + extra)
     year, month = int(period_end[:4]), int(period_end[:4] + period_end[5:7])
     pm = P._parse_text(text, year, month)
+    pm.currency = P._parse_text(" ".join([row[0]] + extra), year, month).currency
     year_from = None
+    if pm.maturity_year is None and not pm.offering:
+        m = DUE_DATE.search(row[0])
+        if m and int(m.group(1)) >= year:
+            pm.maturity_year, year_from = int(m.group(1)), "due date in the label (v3)"
     if pm.maturity_year is None and not pm.offering:
         k = maturity_column(table, row)
         y = year_in_cell(row[k]) if k is not None and k != amount_cell else None
         if y and y >= year:                      # a bond outstanding at the period end is not due before its year
             pm.maturity_year, year_from = y, f"maturity column c{k} (P69)"
+    if pm.maturity_year is None and not pm.offering and table is not None and pm.rate is not None \
+            and not NOT_A_BOND.search(row[0]):
+        # v3: a header names the maturity but has fewer cells than the data rows, so P69 cannot line it up (HF
+        # Sinclair: "Maturity Date" over "5.875% Senior Notes | April 2026 | $154"; Optimum: "Date Issued | Maturity
+        # Date" over "May 23, 2014 | June 1, 2024 | 5.250%"). With such a header, a row with a coupon whose cells before
+        # the amount hold exactly one date in or after the report's year takes that year as its due year.
+        if any(MATURITY_HEAD.match(c) for h in table.rows[:5] if h is not row for c in h):
+            ys = [(k, year_in_cell(row[k])) for k in range(1, amount_cell)]
+            ys = [(k, y) for k, y in ys if y and y >= year and not V.RATE.search(row[k]) and "$" not in row[k]]
+            if len(ys) == 1:
+                pm.maturity_year, year_from = ys[0][1], f"maturity date in column c{ys[0][0]}, header unaligned (v3)"
     usd = amt * units
     cur = pm.currency or "USD"
     principal = usd if cur == "USD" else None
@@ -236,12 +281,18 @@ def parse_row(row: list[str], amount_cell: int, units: float, period_end: str, t
            "label": row[0], "parsed_kind": pm.kind}
     if year_from:
         out["maturity_year_from"] = year_from
+    if SECURITISATION.search(row[0]):
+        out["kind"], out["securitisation"] = "other", True
     return out
 
 
 def _kind(parsed: dict, said: str | None) -> str:
+    if parsed.get("securitisation"):
+        return "other"                    # P75 (v3): not a corporate bond; the key leaves it out
     if parsed["kind"] == "offering":
         return "offering"
+    if parsed.get("parsed_kind") in ("notes", "convertible") and parsed["maturity_year"] and parsed["coupon_pct"] is not None:
+        return "bond"                     # v3: the label names a note, its coupon and due year; it outweighs the model's kind
     if said in ("term_loan", "revolving_facility", "commercial_paper") or parsed["kind"] == "facility":
         return "facility"
     if said == "finance_lease":

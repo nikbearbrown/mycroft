@@ -453,3 +453,30 @@
 - **Review (Om Mali, 2026-12-25):** `data/raw/AI_Debt_Tracker/docs/gen_dev.md` reviewed and found good.
 - **Decision (Om Mali, 2026-12-25):** v3's fixes for week 12: (1) keep opening rows that name a coupon or notes and a due year as bonds; (2) P75: leave securitisation and asset-backed series out at every opening reading, not only P73's switch; (3) the remaining opening misses after (1). Measured on the non-AI practice set and the AI-25 dev split only (DESIGN.md §11.1).
 - **Gate:** `manifests/week11_gate.json` CLEARED by Om Mali, 2026-12-25.
+
+## 2027-01-01 -- AI Debt Tracker: the daily job on 2027-01-01, interrupted
+
+- **Run:** the scheduled job started at 11:58 and stopped before `live.py` wrote anything; Task Scheduler's last result is 0xC000013A (the process was ended, as when its console is closed). The Ollama it started on port 11435 was left running (not stopped by the job, since the job ended). Run again by hand at 18:12 (entry below).
+
+## 2027-01-01 -- AI Debt Tracker: week 12, the daily job moved to a frozen copy of v2
+
+- **New:** `data/raw/AI_Debt_Tracker/scripts/v2_copy.py`. `make` refuses unless the tree is v2 as frozen, then copies src/, scripts/, contracts/, manifests/, the root metadata and .env to AI_DEBT_V2_DIR (the local .env; outside the repository) with `copy_manifest.json`; `check` compares the copy with `manifests/v2_freeze.json` and the copy manifest. Result: 53 of 53 v2 files match, 145 files copied.
+- **Changed:** `scripts/live_daily.ps1` runs `live.py daily` from the copy when AI_DEBT_V2_DIR is set, and copies the day's `docs/live.md` back; `.env.example` documents AI_DEBT_V2_DIR.
+- **Check:** the job run by hand from the copy (2027-01-01 18:12): exit 0; 25 companies, 1 run, 24 unchanged; v2's freeze check passed in the copy; `docs/live.md` copied back. It used the Ollama already on port 11435 and left it running. The December 2026 notes data is not out yet.
+
+## 2027-01-01 -- AI Debt Tracker: week 12, v3 measured on the practice sets
+
+- **Fixes** (chosen by Om Mali, 2026-12-25), all in `src/ai_debt_tracker/graph/nodes/opening.py`, marked v3; the shared label parser, answer key and grader unchanged: (1) a label's effective rate or bracketed note no longer makes a bond an offering; a due date with a day is read; a label naming a note with coupon and due year outweighs the model's loan kind; (2) P75: securitisation and asset-backed series kept as "other" wherever an opening is read; (3) a due date under a maturity header that does not line up with the data rows (HF Sinclair, Optimum), not on rows naming a loan, financing, facility, lease or "other".
+- **Runs:** `scripts/run_week12.py openings` re-read 112 (dev) and 359 (practice set) opening reports, the model's saved answer reused for all (asked again 0); `run`: dev 95 of 95 and practice set 300 of 300, 0 crashes, v2's triage and readings copied in, investigators live (Ollama on port 11435). `grade` -> `data/raw/AI_Debt_Tracker/docs/v3_dev.md`, `$AI_DEBT_DATA/week12/v3_grades.json`.
+- **Result, practice set:** v3 L1 recall 87.2% (83.6-90.4) vs v2 77.2%; paired +9.9 points (+6.7 to +13.5), precision +0.3 (-0.0 to +0.7). Still below B0 (93.8%): -6.7 (-10.3 to -3.5). Opening misses 621 -> 345; Hertz securitisation series held as bonds 4 episodes -> 0.
+- **Result, AI-25 dev:** recall unchanged (96.2%); precision 93.5% vs 93.7% (-0.2, -0.6 to +0.0; Core Scientific -1).
+- **Tries (all on practice data; earlier runs kept under `$AI_DEBT_DATA/week12/try1_fixes_1_2/` and `try2_fix3_loans_as_bonds/`):** fixes 1-2 alone +6.8 points (+4.2 to +9.8); fix 3 added +9.9, but on dev it read Core Scientific's loans as bonds (-10 matched minus extra, precision -1.4); fix 3 then kept off rows naming a loan: the result above.
+- **Checks:** 8 new tests (`tests/test_opening_v3.py`), 226 pass.
+- **Open:** Om's review of `docs/v3_dev.md`; the v3 freeze; the week 12 gate (`manifests/week12_gate.json`, PENDING).
+
+## 2027-01-01 -- AI Debt Tracker: v3 frozen; week 12 gate cleared by Om Mali
+
+- **Review (Om Mali, 2027-01-01):** `data/raw/AI_Debt_Tracker/docs/v3_dev.md` reviewed and found good.
+- **Freeze:** `scripts/run_week12.py freeze 2027-01-01` -> `data/raw/AI_Debt_Tracker/manifests/v3_freeze.json`: 56 files; changed since v2: the opening reader; new since v2: `manifests/gen_dev.csv`, `scripts/run_week11.py`, `scripts/run_week12.py`; tree sha256 3a24d121...; model qwen3:4b, digest 359d7dd4.... `check`: frozen, nothing changed, model the same. The git tag is the owner's.
+- **Decision (Om Mali, 2027-01-01):** v3 frozen as measured, to be run once on the Q3 2026 replay in week 13.
+- **Gate:** `manifests/week12_gate.json` CLEARED by Om Mali, 2027-01-01.

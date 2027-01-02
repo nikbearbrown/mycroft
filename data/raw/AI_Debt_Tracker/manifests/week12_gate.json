@@ -1,0 +1,22 @@
+{
+ "gate": "Week 12 check (extension, DESIGN.md §11.1): v3 fixes the causes Om Mali chose on 2026-12-25, measured on the non-AI practice set and the AI-25 dev split only; the daily job moved to a frozen copy of v2; v3 beats v2 on the practice set by an interval clear of zero, or the fixes are recorded as not helping; v3 frozen",
+ "status": "CLEARED",
+ "cleared_by": "Om Mali",
+ "date": "2027-01-01",
+ "delegation": "Om Mali set the week's work and chose the fixes (2026-12-25), and delegated parts of it to Claude Code (the fixes, the v2 copy for the daily job, the runs and the records); Om reviews it before clearing.",
+ "handoff_condition": "the daily job runs v2 from a copy outside the repository whose 53 v2 files match manifests/v2_freeze.json; v3's fixes are in the opening reader only, the answer key and grader unchanged; every opening report re-read with the model's saved answer; v3 run on manifests/gen_dev.csv and manifests/dev.csv and graded beside v2 and B0 with paired intervals (docs/v3_dev.md); no test quarter and no Q3 2026 replay report used; manifests/v3_freeze.json written after Om's review",
+ "measured": "Daily job: scripts/v2_copy.py make: 53 of 53 v2 files match the freeze, 145 files copied; the job run by hand from the copy on 2027-01-01: exit 0, 1 company re-run, 24 unchanged, docs/live.md copied back. Openings re-read: 112 (dev) and 359 (practice set), model asked again 0. v3 runs: dev 95 of 95, practice set 300 of 300, 0 crashes. Practice set (249 graded bond by bond): v3 L1 recall 87.2% (83.6-90.4), v2 77.2%, B0 93.8%; paired v3 - v2 +9.9 points (+6.7 to +13.5), precision +0.3 (-0.0 to +0.7); v3 - B0 -6.7 (-10.3 to -3.5). Opening misses 621 -> 345; rows naming a bond not kept as one 240 -> 77; securitisation series held as bonds 4 episodes -> 0. AI-25 dev (45 graded bond by bond): recall 96.2% both; precision 93.5% vs 93.7% (paired -0.2, -0.6 to +0.0; Core Scientific -1). Side effects on the practice set: bonds kept that the report no longer holds 62 -> 69, bonds held at the start removed or changed 5 -> 10, principal right 90.5% -> 88.4%. Three tries, all on practice data and kept: fixes 1-2 (+6.8 points); fix 3 added (+9.9, but Core Scientific's loans read as bonds on dev, -10); fix 3 kept off rows naming a loan (final). Tests: 226 passed. Freeze: manifests/v3_freeze.json, 56 files (changed since v2: the opening reader; new: gen_dev.csv, run_week11.py, run_week12.py), tree sha256 3a24d121..., model qwen3:4b digest 359d7dd4...",
+ "decisions_needed": [],
+ "carried_forward": [
+  "The remaining practice-set gap to B0 (-6.7 points): Mastercard's issue-year groups, wrong tables or reports picked (Owens Corning, Novelis, AMC)",
+  "The first grade of a ledger made before its report existed: the daily ledgers, due with the Q4 2026 reports",
+  "8 Q3 2026 replay episodes wait for the December 2026 notes data (not published on 2027-01-01)",
+  "P74, P66, P67, P71 open",
+  "The PR to the main branch (owner's)"
+ ],
+ "decisions": [
+  "docs/v3_dev.md reviewed and found good -- Om Mali, 2027-01-01",
+  "v3 frozen as measured (manifests/v3_freeze.json) so week 13 runs it once on the Q3 2026 replay -- Om Mali, 2027-01-01",
+  "The week 12 gate cleared -- Om Mali, 2027-01-01"
+ ]
+}
